@@ -1,0 +1,25 @@
+{
+  "channel": "https://t.me/employerchannel",
+  "bot": "https://t.me/Employer99_bot",
+  "botUsername": "Employer99_bot",
+  "api": "https://employer99.balandinoalex.workers.dev",
+  "testMode": true,
+  "lessons": [
+    {
+      "title": "Sample lesson: remove me later",
+      "note": "Test lesson",
+      "url": "https://t.me/employerchannel"
+    }
+  ],
+  "quizzes": [
+    {
+      "question": "Sample quiz: what is 2 + 2?",
+      "options": [
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1
+    }
+  ]
+}

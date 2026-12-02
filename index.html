@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employer99 Daily challenges</title>
+<meta name="description" content="Employer99 Daily challenges: lessons and quizzes from our Telegram channel.">
+<meta name="theme-color" content="#05070d">
+<style>
+:root{--bg:#05070d;--ink:#e6eefc;--muted:#8da2c8;--card:#0c1424;--accent:#2f7bff;--accent-ink:#fff;--line:#1b2a4a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header{padding:44px 0 16px}
+h1{font-size:clamp(2.1rem,9vw,3.2rem);line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:34px 0 14px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font:600 1rem system-ui,sans-serif;text-decoration:none;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:7px 12px;font-size:.88rem;border-radius:8px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.empty{color:var(--muted)}
+/* login */
+#login{margin-top:8px}
+#login p{margin:0 0 16px;color:var(--muted)}
+/* top bar */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:.95rem system-ui,sans-serif;color:var(--muted);margin-bottom:6px}
+.bar b{color:var(--ink)}
+.pts{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0}
+/* intro */
+#intro{position:fixed;inset:0;z-index:20;background:var(--bg);border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .4s}
+#intro.hide{opacity:0}
+#stepNum{font:.9rem system-ui,sans-serif;color:var(--muted);margin:0 0 8px}
+#typed{font-size:1.4rem;min-height:3.6em;max-width:20em;margin:0 0 22px}
+#typed.typing::after{content:"|";margin-left:2px;color:var(--accent);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#stepBtn{visibility:hidden}#stepBtn.show{visibility:visible}
+/* alert */
+#alert{border:0;background:none;padding:0;margin-top:8px}
+#alert h3{margin:0 0 6px;font-size:1.05rem}
+#alert p{margin:0 0 12px;color:var(--muted);font-size:.98rem}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+/* lessons & quizzes */
+.lesson{margin-bottom:12px}
+.lesson a.t{color:var(--ink);text-decoration:none;font-size:1.08rem}
+.lesson a.t:hover{color:var(--accent)}
+.lesson small{display:block;color:var(--muted);margin-bottom:10px}
+.quiz{margin-bottom:14px}
+.quiz h3{margin:0 0 10px;font-size:1.05rem}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:1rem system-ui,sans-serif;cursor:pointer}
+.opt.right{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.opt.wrong{border-color:#ff5c5c;color:#ff5c5c}
+pre.snip{background:#070b14;border-radius:8px;padding:12px;overflow:auto;max-height:180px;font:.85rem/1.5 ui-monospace,Menlo,monospace;margin:0 0 12px;white-space:pre-wrap}
+.toprow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
+footer{padding:44px 0 40px;color:var(--muted);font:.9rem system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Employer99 Daily challenges</h1></header>
+
+  <section id="login" class="card" hidden>
+    <p>Log in with Telegram to start earning points.</p>
+    <div id="tgBox"></div>
+    <button class="btn ghost" id="testBtn" hidden style="margin-top:12px">Test login (no Telegram)</button>
+  </section>
+
+  <div id="app" hidden>
+    <div class="bar">
+      <span>Hi, <b id="who"></b></span>
+      <span><span class="pts"><span id="pts">0</span> points</span> <button class="linkbtn" id="logout">Log out</button></span>
+    </div>
+
+    <section id="intro" class="card" hidden>
+      <p id="stepNum"></p>
+      <p id="typed" aria-live="polite"></p>
+      <a class="btn" id="stepBtn" href="#" target="_blank" rel="noopener"></a>
+    </section>
+
+    <section id="alert" class="card" role="alert" hidden>
+      <h3>How to start</h3>
+      <p>Join the channel, open the bot and press Start. Finish lessons and quizzes, like and comment to earn more points.</p>
+      <div class="row">
+        <a class="btn sm" id="aJoin" href="#" target="_blank" rel="noopener">Join the channel</a>
+        <a class="btn sm ghost" id="aBot" href="#" target="_blank" rel="noopener">Open the bot</a>
+        <button class="btn sm ghost" id="aClose">Got it</button>
+      </div>
+    </section>
+
+    <main>
+      <h2>Lessons</h2>
+      <div id="lessons"></div>
+      <h2>Quizzes</h2>
+      <div id="quizzes"></div>
+      <h2 id="topH" hidden>Top users</h2>
+      <div id="top"></div>
+    </main>
+  </div>
+
+  <footer>© <span id="year"></span> Employer99</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+/* ---------- storage (safe) ---------- */
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+let cfg = {}, links = {channel:"#", bot:"#"}, data = {lessons:[], quizzes:[]};
+let user = null, state = {pts:0, done:{}};
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- points ---------- */
+function saveState(){ ls.set("e99_state_" + user.id, JSON.stringify(state)); $("pts").textContent = state.pts; }
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
+function award(key, pts){
+  if (state.done[key]) return false;
+  state.done[key] = 1; state.pts += pts; saveState(); toast("+" + pts + " points"); return true;
+}
+
+/* ---------- login ---------- */
+window.onTelegramAuth = function(u){
+  login({ id: u.id, name: u.first_name || u.username || "friend", username: u.username || "", auth: u });
+};
+function login(u){ ls.set("e99_user", JSON.stringify(u)); syncMe(u).then(() => enterApp(u)); }
+
+function mountLogin(){
+  $("login").hidden = false;
+  const bu = cfg.botUsername;
+  if (bu && bu !== "YOUR_BOT_USERNAME"){
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://telegram.org/js/telegram-widget.js?22";
+    s.setAttribute("data-telegram-login", bu);
+    s.setAttribute("data-size", "large");
+    s.setAttribute("data-radius", "10");
+    s.setAttribute("data-request-access", "write");
+    s.setAttribute("data-onauth", "onTelegramAuth(user)");
+    $("tgBox").appendChild(s);
+  } else {
+    $("tgBox").innerHTML = '<p class="empty">Add your bot username to data.json to show the Telegram login button.</p>';
+  }
+  if (cfg.testMode){
+    $("testBtn").hidden = false;
+    $("testBtn").onclick = () => login({ id: "test", name: "Tester", username: "" });
+  }
+}
+
+$("logout").onclick = () => { ls.del("e99_user"); location.reload(); };
+
+/* ---------- app ---------- */
+function enterApp(u){
+  user = u;
+  try { state = JSON.parse(ls.get("e99_state_" + u.id)) || state; } catch(e){}
+  if (!state.done) state.done = {};
+  $("login").hidden = true; $("app").hidden = false;
+  $("who").textContent = u.name; $("pts").textContent = state.pts;
+  $("aJoin").href = links.channel; $("aBot").href = links.bot;
+  renderLessons(data.lessons || []); renderQuizzes(data.quizzes || []); renderTop(data.top);
+  const seen = ls.get("e99_seen_" + u.id) === "1" && location.search.indexOf("intro") === -1;
+  if (seen){ $("alert").hidden = false; } else { startIntro(); }
+}
+$("aClose").onclick = () => { $("alert").hidden = true; };
+
+/* ---------- how to start (first time, typewriter) ---------- */
+const STEPS = [
+  { text: "Step 1: Join the channel to get new lessons.", btn: "Join the channel", link: "channel" },
+  { text: "Step 2: Open the bot and press Start.", btn: "Open the bot", link: "bot" }
+];
+function typeText(el, text, done){
+  if (reduce){ el.textContent = text; done(); return; }
+  el.textContent = ""; el.classList.add("typing");
+  let i = 0;
+  const t = setInterval(() => {
+    el.textContent = text.slice(0, ++i);
+    if (i >= text.length){ clearInterval(t); el.classList.remove("typing"); done(); }
+  }, 30);
+}
+function runStep(n){
+  const s = STEPS[n], btn = $("stepBtn");
+  btn.classList.remove("show");
+  $("stepNum").textContent = "Start here (" + (n + 1) + " of " + STEPS.length + ")";
+  typeText($("typed"), s.text, () => {
+    btn.textContent = s.btn; btn.href = links[s.link]; btn.classList.add("show");
+    btn.onclick = () => { if (n + 1 < STEPS.length) runStep(n + 1); else finishIntro(); };
+  });
+}
+function finishIntro(){
+  ls.set("e99_seen_" + user.id, "1");
+  const intro = $("intro"); intro.classList.add("hide");
+  setTimeout(() => intro.hidden = true, 400);
+}
+function startIntro(){ $("intro").hidden = false; $("intro").classList.remove("hide"); runStep(0); }
+
+/* ---------- server (likes, feed) ---------- */
+const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
+const liked = new Set();
+function apiPost(path, body){
+  return fetch(cfg.api + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
+}
+function syncMe(u){
+  if (!apiOn() || !u.auth) return Promise.resolve();
+  return apiPost("/me", { auth: u.auth }).then(r => (r.liked || []).forEach(i => liked.add(i))).catch(() => {});
+}
+
+/* ---------- lessons ---------- */
+const ACTIONS = [
+  { k: "learn",   label: "Learned",  pts: 5 },
+  { k: "like",    label: "Like",     pts: 2 },
+  { k: "comment", label: "Comment",  pts: 5 }
+];
+function renderLessons(list){
+  const box = $("lessons"); box.innerHTML = "";
+  if (!list.length){ box.innerHTML = '<p class="empty">Lessons will appear here.</p>'; return; }
+  list.slice().reverse().forEach(l => {
+    const id = "lesson:" + (l.id || l.url || l.title);
+    const d = document.createElement("div"); d.className = "card lesson";
+    const a = document.createElement("a"); a.className = "t"; a.href = l.url || "#"; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.title; d.appendChild(a);
+    const sm = document.createElement("small"); sm.textContent = l.note || ""; d.appendChild(sm);
+    if (l.text){ const p = document.createElement("pre"); p.className = "snip"; p.textContent = l.text; d.appendChild(p); }
+    const row = document.createElement("div"); row.className = "row";
+    ACTIONS.forEach(x => {
+      const key = id + ":" + x.k, remote = x.k === "like" && l.api;
+      const b = document.createElement("button"); b.className = "btn sm ghost";
+      const paint = () => {
+        const done = remote ? liked.has(l.id) : !!state.done[key];
+        b.textContent = remote ? (done ? "✓ Liked" : "Like +2") + " (" + l.likes + ")" : (done ? "✓ " + x.label : x.label + " +" + x.pts);
+        b.disabled = done;
+      };
+      paint();
+      b.onclick = () => {
+        if (remote){
+          if (!user.auth){ toast("Log in with Telegram to like"); return; }
+          apiPost("/like", { auth: user.auth, postId: l.id }).then(r => {
+            if (r.error){ toast("Could not like. Try again."); return; }
+            liked.add(l.id); l.likes = r.likes;
+            if (!r.already){ state.pts += 2; saveState(); toast("+2 points"); }
+            paint();
+          }).catch(() => toast("Could not like. Try again."));
+          return;
+        }
+        if (x.k === "comment" && l.url) window.open(l.url, "_blank", "noopener");
+        award(key, x.pts); paint();
+      };
+      row.appendChild(b);
+    });
+    d.appendChild(row); box.appendChild(d);
+  });
+}
+
+function renderTop(list){
+  const box = $("top"); box.innerHTML = "";
+  if (!apiOn() || !list || !list.length){ $("topH").hidden = true; return; }
+  $("topH").hidden = false;
+  list.forEach((u, i) => {
+    const r = document.createElement("div"); r.className = "toprow";
+    const n = document.createElement("span"); n.textContent = (i + 1) + ". " + u.name;
+    const c = document.createElement("span"); c.textContent = u.likes + (u.likes === 1 ? " like" : " likes");
+    r.appendChild(n); r.appendChild(c); box.appendChild(r);
+  });
+}
+
+/* ---------- quizzes ---------- */
+function renderQuizzes(list){
+  const box = $("quizzes"); box.innerHTML = "";
+  if (!list.length){ box.innerHTML = '<p class="empty">Quizzes will appear here.</p>'; return; }
+  list.slice().reverse().forEach(q => {
+    const key = "quiz:" + (q.id || q.question);
+    const d = document.createElement("div"); d.className = "card quiz";
+    const h = document.createElement("h3"); h.textContent = q.question; d.appendChild(h);
+    q.options.forEach((o, i) => {
+      const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+      b.onclick = () => {
+        d.querySelectorAll(".opt").forEach((x, j) => { x.disabled = true; if (j === q.answer) x.classList.add("right"); });
+        if (i === q.answer) award(key, 10); else b.classList.add("wrong");
+      };
+      d.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+}
+
+/* ---------- start ---------- */
+fetch("data.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    cfg = d; data = d;
+    if (d.channel) links.channel = d.channel;
+    if (d.bot) links.bot = d.bot;
+    if (apiOn()){
+      return fetch(cfg.api + "/feed").then(r => r.json()).then(f => {
+        data.lessons = (f.posts || []).map(p => ({
+          id: p.id, title: p.title, text: p.text, url: p.url, likes: p.likes, api: true,
+          note: new Date(p.date * 1000).toLocaleDateString()
+        }));
+        data.top = f.top || [];
+      }).catch(() => {});
+    }
+  })
+  .catch(() => {})
+  .finally(() => {
+    let u = null;
+    try { u = JSON.parse(ls.get("e99_user")); } catch(e){}
+    if (u && u.id) syncMe(u).then(() => enterApp(u)); else mountLogin();
+  });
+</script>
+</body>
+</html>
