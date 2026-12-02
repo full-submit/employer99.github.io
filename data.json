@@ -1,0 +1,9 @@
+{
+  "channel": "https://t.me/employerchannel",
+  "bot": "https://t.me/Employer99_bot",
+  "botUsername": "Employer99_bot",
+  "api": "https://employer99.balandinoalex.workers.dev",
+  "testMode": true,
+  "lessons": [],
+  "quizzes": []
+}
