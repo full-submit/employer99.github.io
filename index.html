@@ -22,8 +22,10 @@ h2{font-size:1.5rem;margin:34px 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
 .empty{color:var(--muted)}
 /* login */
-#login{margin-top:8px}
-#login p{margin:0 0 16px;color:var(--muted)}
+#login{position:fixed;inset:0;z-index:30;background:var(--bg);border:0;border-radius:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#login .msg{margin:0 0 16px;color:var(--muted)}
+.hero{margin-bottom:30px}
+.hero h1{font-size:clamp(1.9rem,8vw,2.7rem)}
 /* top bar */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:.95rem system-ui,sans-serif;color:var(--muted);margin-bottom:6px}
 .bar b{color:var(--ink)}
@@ -66,7 +68,8 @@ footer{padding:44px 0 40px;color:var(--muted);font:.9rem system-ui,sans-serif}
   <header><h1>Employer99 Daily challenges</h1><p class="sub">Proof of work</p></header>
 
   <section id="login" class="card" hidden>
-    <p>Log in with Telegram to start earning points.</p>
+    <div class="hero"><h1>Employer99 Daily challenges</h1><p class="sub">Proof of work</p></div>
+    <p class="msg">Log in with Telegram to start earning points.</p>
     <div id="tgBox"></div>
     <button class="btn ghost" id="testBtn" hidden style="margin-top:12px">Test login (no Telegram)</button>
   </section>
@@ -80,6 +83,7 @@ footer{padding:44px 0 40px;color:var(--muted);font:.9rem system-ui,sans-serif}
     <div id="dayBar" hidden></div>
 
     <section id="intro" class="card" hidden>
+      <div class="hero"><h1>Employer99 Daily challenges</h1><p class="sub">Proof of work</p></div>
       <p id="stepNum"></p>
       <p id="typed" aria-live="polite"></p>
       <a class="btn" id="stepBtn" href="#" target="_blank" rel="noopener"></a>
@@ -96,9 +100,9 @@ footer{padding:44px 0 40px;color:var(--muted);font:.9rem system-ui,sans-serif}
     </section>
 
     <main>
-      <h2>Lessons</h2>
+      <h2>Snippet Lessons</h2>
       <div id="lessons"></div>
-      <h2>Quizzes</h2>
+      <h2>Snippet Quizzes</h2>
       <div id="quizzes"></div>
       <h2 id="topH" hidden>Top users</h2>
       <div id="top"></div>
@@ -225,7 +229,7 @@ function syncMe(u){
   }).catch(() => {});
 }
 function loadFeed(){
-  return fetch(cfg.api + "/feed" + (cfg.testMode ? "?test=1" : "")).then(r => r.json()).then(f => {
+  return fetch(cfg.api + "/feed?" + (cfg.testMode ? "test=1&" : "") + "_=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(f => {
     const np = "w" + f.week + "d" + f.day;
     if (np !== per) doneToday = new Set();
     per = np;
@@ -254,13 +258,20 @@ function renderBar(){
 }
 function tick(){
   renderBar();
-  if (sched && remaining() <= 0 && !refreshing && Date.now() - lastTry > 5000){
+  if (sched && remaining() <= 0 && !refreshing && Date.now() - lastTry > 2000){
     refreshing = true; lastTry = Date.now();
+    const before = per;
+    $("lessons").innerHTML = '<p class="empty">Loading the new set…</p>';
+    $("quizzes").innerHTML = '<p class="empty">Loading the new set…</p>';
     loadFeed().then(() => (user && user.auth) ? syncMe(user) : null).catch(() => {})
-      .then(() => { renderAll(); refreshing = false; });
+      .then(() => { renderAll(); refreshing = false; if (per !== before) toast("New set is live"); });
   }
 }
-function startTimer(){ if (!timerId) timerId = setInterval(tick, 1000); }
+function startTimer(){
+  if (timerId) return;
+  timerId = setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+}
 
 function seededShuffle(arr, seed){
   const a = arr.slice(); let x = (seed * 2654435761 + 12345) >>> 0;
@@ -353,6 +364,7 @@ function renderQuizzes(list){
     const key = "quiz:" + qid + ":" + per;
     const d = document.createElement("div"); d.className = "card quiz";
     const h = document.createElement("h3"); h.textContent = q.question; d.appendChild(h);
+    if (q.code){ const p = document.createElement("pre"); p.className = "snip"; p.textContent = q.code; d.appendChild(p); }
     q.options.forEach((o, i) => {
       const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
       b.onclick = () => {
