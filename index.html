@@ -67,11 +67,10 @@ header{padding:36px 0 8px}
 </head>
 <body>
 
-<!-- Non-Telegram notice screen (no browser login flow, no login button) -->
+<!-- Non-Telegram notice screen (no login prompt or button) -->
 <section id="tgOnlyScreen" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
-  <p class="msg0" id="tgOnlyText">Login to Telegram to use the app. Open this app inside Telegram to continue.</p>
-  <a class="btn" id="openTgAppBtn" href="https://full-submit.github.io/employer99.github.io/">Open in Telegram</a>
+  <p class="msg0" id="tgOnlyText">Open this app inside Telegram to continue.</p>
 </section>
 
 <!-- Splash screen with typewriter text; Next button pops up when typing finishes -->
@@ -151,7 +150,7 @@ function apiPost(path, body){
   .then(r => {
     if (r && r.error === "login"){
       user = null;
-      showTelegramRequiredScreen("Login to Telegram to use the app.");
+      showTelegramRequiredScreen();
     }
     return r;
   });
@@ -164,9 +163,7 @@ function getWebApp(){
 function getWebAppUser(){
   const wa = getWebApp();
   if (!wa) return null;
-  const hasInit = typeof wa.initData === "string" && wa.initData.length > 0;
   const u = wa.initDataUnsafe && wa.initDataUnsafe.user;
-  if (!hasInit && (!u || !u.id)) return null;
   if (!u || !u.id) return null;
   return {
     id: u.id,
@@ -177,20 +174,13 @@ function getWebAppUser(){
   };
 }
 
-function showTelegramRequiredScreen(msg){
+function showTelegramRequiredScreen(){
   clearInterval(typeTimer);
   $("splashScreen").hidden = true;
   $("app").hidden = true;
   $("composer").hidden = true;
   $("tgOnlyScreen").hidden = false;
-  $("tgOnlyText").textContent = msg || "Login to Telegram to use the app.";
-  const appUrl = (cfg && cfg.appUrl) || "https://full-submit.github.io/employer99.github.io/";
-  const bot = (cfg && cfg.botUsername) || "Employer99_bot";
-  const btn = $("openTgAppBtn");
-  if (btn){
-    btn.href = "https://t.me/" + bot + "?startapp=open";
-    btn.dataset.fallbackUrl = appUrl;
-  }
+  $("tgOnlyText").textContent = "Open this app inside Telegram to continue.";
 }
 
 /* ---------- Splash screen with typewriter text -> Next button ---------- */
@@ -222,7 +212,7 @@ function showSplashScreen(u){
 }
 
 function onNextClicked(){
-  if (!user || !user.id) return showTelegramRequiredScreen("Login to Telegram to use the app.");
+  if (!user || !user.id) return showTelegramRequiredScreen();
   $("splashScreen").hidden = true;
   $("app").hidden = false;
   show("chat");
@@ -235,14 +225,14 @@ function onNextClicked(){
 $("nextBtn").onclick = onNextClicked;
 
 $("resetView").onclick = () => {
-  if (!user) return showTelegramRequiredScreen("Login to Telegram to use the app.");
+  if (!user) return showTelegramRequiredScreen();
   show("chat");
   poll(true);
 };
 
 /* ---------- background session setup ---------- */
 function initSession(){
-  if (!user || !user.id) return showTelegramRequiredScreen("Login to Telegram to use the app.");
+  if (!user || !user.id) return showTelegramRequiredScreen();
   $("who").textContent = formatUsername(user);
   if (!apiOn()){
     showSplashScreen(user);
@@ -374,7 +364,7 @@ $("msgIn").addEventListener("input", suggest);
 $("msgIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); send(); } });
 
 /* ---------- boot ---------- */
-fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).catch(() => {}).finally(() => {
+function bootApp(){
   const wa = getWebApp();
   if (wa){
     try { wa.ready(); wa.expand(); } catch(e){}
@@ -385,7 +375,14 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).c
     showSplashScreen(user);
     initSession();
   } else {
-    showTelegramRequiredScreen("Login to Telegram to use the app.");
+    showTelegramRequiredScreen();
+  }
+}
+
+fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).catch(() => {}).finally(() => {
+  bootApp();
+  if (!user){
+    setTimeout(() => { if (!user) bootApp(); }, 350);
   }
 });
 </script>
