@@ -21,7 +21,7 @@ header{padding:36px 0 8px}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn.sm{padding:6px 12px;font-size:.85rem;border-radius:8px}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-/* full screen overlays (status / greeting) */
+/* full screen overlays (login & greeting) */
 .screen{position:fixed;inset:0;z-index:30;background:var(--bg);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .hero{margin-bottom:24px}
 .msg0{margin:0 0 18px;color:var(--muted);font-family:system-ui,sans-serif;max-width:380px}
@@ -67,22 +67,23 @@ header{padding:36px 0 8px}
 </head>
 <body>
 
-<!-- 1. Automatic Telegram redirect / check screen (no Telegram login button) -->
+<!-- 1. Browser / Unauthenticated screen: ONLY shown when not logged into Telegram -->
 <section id="login" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
-  <p class="msg0" id="statusMsg">Checking your Telegram account…</p>
+  <p class="msg0" id="statusMsg">Telegram not detected. Log in to Telegram from the browser or continue in Telegram.</p>
   <div class="login-actions">
-    <a class="btn" id="openBotBtn" href="https://t.me/Employer99_bot">Continue in Telegram Bot</a>
-    <button class="btn ghost" id="retryBtn" type="button">Next</button>
+    <a class="btn" id="browserLoginBtn" href="https://t.me/Employer99_bot">Log in to Telegram from browser</a>
+    <a class="btn ghost" id="openBotBtn" href="https://t.me/Employer99_bot">Open Telegram Bot</a>
   </div>
 </section>
 
-<!-- 1b. Greeting screen with arrow button to enter messages -->
+<!-- 1b. Greeting / Next screen: ONLY shown once logged into Telegram -->
 <section id="greetScreen" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
   <div class="greet-card">
     <p class="greet-user" id="greetTitle">Logged into Telegram</p>
-    <p class="greet-sub" id="greetStatus">Tap the arrow to view messages.</p>
+    <p class="greet-sub" id="greetStatus">Tap Next to enter the app and notify your Telegram bot.</p>
+    <button class="btn" id="nextBtn" type="button">Next</button>
     <button class="btn arrow-btn" id="toMessagesArrow" type="button" aria-label="Go to messages">&rarr;</button>
   </div>
 </section>
@@ -94,7 +95,7 @@ header{padding:36px 0 8px}
     <p class="sub">Proof of work</p>
     <div class="bar">
       <span>Hi, <b id="who"></b></span>
-      <button class="linkbtn" id="logout">Switch / Re-check</button>
+      <button class="linkbtn" id="logout">Log out</button>
     </div>
     <div class="tabs">
       <button class="tab" id="tabUsers">Users</button>
@@ -147,12 +148,16 @@ function botUrl(){
 }
 function isTelegramWebApp(){
   const wa = getWebApp();
-  return !!(wa && typeof wa.initData === "string" && wa.initData.length > 0);
+  if (!wa) return false;
+  if (typeof wa.initData === "string" && wa.initData.length > 0) return true;
+  if (wa.initDataUnsafe && wa.initDataUnsafe.user && wa.initDataUnsafe.user.id) return true;
+  return false;
 }
 function redirectToBot(){
   if (autoRedirected) return;
   autoRedirected = true;
   const url = botUrl();
+  $("browserLoginBtn").href = url;
   $("openBotBtn").href = url;
   window.location.href = url;
 }
@@ -172,7 +177,7 @@ function apiPost(path, body){
     if (r && r.error === "login"){
       ls.del("e99_user");
       user = null;
-      mountAutoScreen();
+      mountBrowserLoginScreen();
     }
     return r;
   });
@@ -184,7 +189,7 @@ function getWebApp(){
 }
 function getWebAppUser(){
   const wa = getWebApp();
-  if (!wa || !wa.initData) return null;
+  if (!wa) return null;
   const u = wa.initDataUnsafe && wa.initDataUnsafe.user;
   if (!u || !u.id) return null;
   return {
@@ -192,49 +197,34 @@ function getWebAppUser(){
     name: u.username ? "@" + u.username : (u.first_name || "friend"),
     first_name: u.first_name || "",
     username: u.username || "",
-    initData: wa.initData
+    initData: wa.initData || ""
   };
 }
 
-function mountAutoScreen(customMsg){
+/* Browser-only login view: hidden once logged into Telegram */
+function mountBrowserLoginScreen(customMsg){
   $("greetScreen").hidden = true;
   $("app").hidden = true;
   $("composer").hidden = true;
   $("login").hidden = false;
-  $("openBotBtn").href = botUrl();
+  const url = botUrl();
+  $("browserLoginBtn").href = url;
+  $("openBotBtn").href = url;
 
   if (!apiOn()){
     $("statusMsg").textContent = 'Add your Worker link as "api" in data.json.';
     return;
   }
 
-  // In a regular browser (not inside Telegram WebApp), automatically direct to Telegram bot
   if (!isTelegramWebApp()){
-    $("statusMsg").textContent = customMsg || "Opening Telegram Bot for your account…";
-    setTimeout(redirectToBot, 250);
-    return;
+    $("statusMsg").textContent = customMsg || "Telegram not detected. Log in to Telegram from the browser or continue to Telegram.";
+    setTimeout(redirectToBot, 400);
   }
-
-  $("statusMsg").textContent = customMsg || "Connecting your Telegram account…";
 }
 
-$("retryBtn").onclick = () => {
-  const waUser = getWebAppUser();
-  if (waUser && apiOn()){
-    user = waUser;
-    ls.set("e99_user", JSON.stringify(user));
-    showGreetScreen(user);
-    start("chat", { showGreetFirst: true });
-    return;
-  }
-  let u = null;
-  try { u = JSON.parse(ls.get("e99_user")); } catch(e){}
-  if (u && u.id && (u.auth || u.initData) && apiOn()){
-    user = u;
-    showGreetScreen(user);
-    start("chat", { showGreetFirst: true });
-    return;
-  }
+$("browserLoginBtn").onclick = (e) => {
+  e.preventDefault();
+  autoRedirected = false;
   redirectToBot();
 };
 
@@ -245,30 +235,37 @@ $("logout").onclick = () => {
   loaded = false;
   after = 0;
   $("msgs").innerHTML = "";
-  mountAutoScreen();
+  mountBrowserLoginScreen();
 };
 
-/* ---------- greet screen -> messages screen ---------- */
+/* ---------- greet screen (shown ONLY when logged into Telegram) -> messages screen ---------- */
 function showGreetScreen(u){
+  if (!u || !u.id) return mountBrowserLoginScreen();
   $("login").hidden = true;
   $("app").hidden = true;
   $("composer").hidden = true;
   $("greetTitle").textContent = "Logged into Telegram: " + formatUsername(u);
-  $("greetStatus").textContent = "Tap the arrow to view messages.";
+  $("greetStatus").textContent = "Tap Next to enter the app and send a confirmation to your Telegram bot.";
   $("greetScreen").hidden = false;
 }
 function goToMessagesScreen(){
+  if (!user || !user.id) return mountBrowserLoginScreen();
   $("greetScreen").hidden = true;
   $("app").hidden = false;
   show("chat");
   poll(true);
+  if (apiOn()){
+    apiPost("/login", { notifyBot: true }).catch(() => {});
+  }
 }
+$("nextBtn").onclick = goToMessagesScreen;
 $("toMessagesArrow").onclick = goToMessagesScreen;
 
 /* ---------- enter the app ---------- */
 function start(first, options = {}){
-  if (!apiOn()) return mountAutoScreen();
-  apiPost("/login", {}).then(r => {
+  if (!user || !user.id) return mountBrowserLoginScreen();
+  if (!apiOn()) return mountBrowserLoginScreen();
+  apiPost("/login", { notifyBot: false }).then(r => {
     if (!r || r.error) return;
     users = r.users || [];
     $("who").textContent = formatUsername(user);
@@ -418,15 +415,7 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).c
     start("chat", { showGreetFirst: true });
     return;
   }
-  let u = null;
-  try { u = JSON.parse(ls.get("e99_user")); } catch(e){}
-  if (u && u.id && (u.auth || u.initData) && apiOn()){
-    user = u;
-    showGreetScreen(user);
-    start("chat", { showGreetFirst: true });
-  } else {
-    mountAutoScreen();
-  }
+  mountBrowserLoginScreen();
 });
 </script>
 </body>
