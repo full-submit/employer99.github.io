@@ -4,161 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employer99</title>
-<meta name="description" content="Employer99 group chat.">
+<meta name="description" content="Employer99 voice workspace.">
 <meta name="theme-color" content="#05070d">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#05070d;--ink:#e6eefc;--muted:#8da2c8;--card:#0c1424;--accent:#2f7bff;--accent-ink:#fff;--line:#1b2a4a}
+:root{--bg:#05070d;--ink:#e6eefc;--muted:#9fb2d4;--accent:#2f7bff;--accent-ink:#fff;--line:#1b2a4a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at 20% 15%, #0e1d3b 0%, #05070d 55%, #03050a 100%);
+  color:var(--ink);
+  font:17px/1.5 Georgia,"Times New Roman",serif;
+}
 .wrap{max-width:640px;margin:0 auto;padding:0 20px}
 h2.brand{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.05;margin:0;letter-spacing:-.02em}
 .sub{margin:8px 0 0;font:600 .95rem system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
-header{padding:36px 0 8px}
+header{padding:32px 0 12px}
 .empty{color:var(--muted);margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:10px;font:600 1rem system-ui,sans-serif;text-decoration:none;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}
-.btn.sm{padding:6px 12px;font-size:.85rem;border-radius:8px}
-.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-/* full screen overlays (splash & status) */
-.screen{position:fixed;inset:0;z-index:30;background:var(--bg);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:12px 24px;
+  border-radius:10px;
+  font:600 1rem system-ui,sans-serif;
+  text-decoration:none;
+  border:2px solid var(--accent);
+  background:var(--accent);
+  color:var(--accent-ink);
+  cursor:pointer;
+}
+.btn.sm{padding:6px 12px;font-size:.82rem;border-radius:8px}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Full screen overlays */
+.screen{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:radial-gradient(circle at 50% 25%, #0f2144 0%, #05070d 70%);
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
 .hero{margin-bottom:24px}
 .msg0{margin:0 0 18px;color:var(--muted);font-family:system-ui,sans-serif;max-width:380px}
-.splash-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;max-width:420px;width:100%}
+.splash-card{
+  background:rgba(12,20,36,.78);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:28px 24px;
+  max-width:420px;
+  width:100%;
+}
 .splash-title{margin:0 0 10px;font:700 1.35rem system-ui,sans-serif;color:var(--ink)}
 .typewriter-box{min-height:78px;margin:0 0 20px;font:.98rem/1.55 system-ui,sans-serif;color:var(--muted);text-align:left}
 .caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:text-bottom;margin-left:2px;animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-/* top bar and tabs */
+
+/* Splash Next button with explicit background and border */
+#nextBtn{
+  background:linear-gradient(135deg, #2f7bff 0%, #1c58c7 100%);
+  border:2px solid #7fb0ff;
+  color:#ffffff;
+  box-shadow:0 6px 20px rgba(47,123,255,.35);
+}
+
+/* Top bar */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:.95rem system-ui,sans-serif;color:var(--muted);margin-top:6px}
 .bar b{color:var(--ink)}
 .linkbtn{color:var(--accent);background:none;border:0;font:inherit;cursor:pointer;padding:0}
-.tabs{display:flex;gap:8px;margin:16px 0 4px}
-.tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 .95rem system-ui,sans-serif;cursor:pointer}
-.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-/* users */
-.user{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.av{width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 1.05rem system-ui,sans-serif;color:var(--accent);flex:none}
-.uinfo{flex:1;min-width:0}
-.uinfo b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.uinfo small{color:var(--muted);font-family:system-ui,sans-serif}
-/* chat */
-#msgs{padding:8px 0 150px}
-.msg{max-width:86%;margin:10px 0;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer}
-.msg.mine{margin-left:auto;background:#10234a}
-.msg.hit{border-color:var(--accent)}
-.who{display:block;font:700 .8rem system-ui,sans-serif;color:var(--accent);margin-bottom:2px}
-.quote{font:.85rem system-ui,sans-serif;color:var(--muted);border-left:3px solid var(--accent);padding-left:8px;margin:2px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.txt{white-space:pre-wrap;word-wrap:break-word}
-.txt .m{color:var(--accent);font-weight:700}
-.msg small{display:block;margin-top:4px;color:var(--muted);font:.75rem system-ui,sans-serif}
-.acts{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
-.msg.open .acts{display:flex}
-/* composer */
-/* voice paired cards: AI card on left, User card on right, centered vertically on page */
-#voiceStage{max-width:640px;margin:28px auto 190px;padding:0 20px}
-.voice-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin:14px 0}
-.voice-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:84px;display:flex;flex-direction:column;justify-content:center}
-.voice-card.ai{border-color:#233b6b}
-.voice-card.user{border-color:var(--accent);background:#10234a}
-.voice-card.live{box-shadow:0 0 0 2px rgba(47,123,255,.35)}
-.voice-role{display:block;font:700 .76rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
-.voice-card.user .voice-role{color:var(--accent)}
-.voice-body{font:1rem/1.45 system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;word-break:break-word}
-/* bottom composer + centered mic button */
-#composer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
-#composer .in{max-width:640px;margin:0 auto}
-#sugg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.cwrap{display:flex;gap:8px;align-items:center}
-#msgIn{flex:1;min-width:0;background:#070b14;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:1rem system-ui,sans-serif}
-.mic-row{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
-.mic-btn{width:52px;height:52px;border-radius:50%;border:2px solid var(--accent);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.25rem}
+
+/* Frosted glass stacked cards: User card on top of A.I. card, no borders */
+#voiceStage{
+  max-width:520px;
+  margin:28px auto 150px;
+  padding:0 20px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.frost-card{
+  position:relative;
+  border:none;
+  border-radius:18px;
+  padding:18px 20px 38px;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 12px 32px rgba(0,0,0,.35);
+  height:132px;
+  min-height:132px;
+  max-height:132px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.frost-card.user-card{
+  background:rgba(47,123,255,.16);
+}
+.frost-card.ai-card{
+  background:rgba(255,255,255,.07);
+}
+.card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font:700 .78rem system-ui,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+}
+.user-card .card-head{color:#9ec2ff}
+.lyric-line{
+  font:600 1.15rem/1.35 system-ui,sans-serif;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  letter-spacing:.01em;
+}
+.lyric-sub{
+  font:.76rem system-ui,sans-serif;
+  color:var(--muted);
+}
+.dl-txt-btn{
+  position:absolute;
+  right:12px;
+  bottom:10px;
+  border:none;
+  border-radius:8px;
+  padding:5px 10px;
+  font:600 .76rem system-ui,sans-serif;
+  background:rgba(255,255,255,.14);
+  color:var(--ink);
+  cursor:pointer;
+}
+.dl-txt-btn:hover{background:rgba(47,123,255,.35)}
+
+/* Bottom centered microphone dock (messaging input and send removed) */
+#micDock{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:20;
+  background:linear-gradient(to top, rgba(5,7,13,.96), rgba(5,7,13,.75));
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.mic-btn{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  border:2px solid var(--accent);
+  background:#0c1424;
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:1.35rem;
+}
 .mic-btn.rec{background:#8b1e2b;border-color:#ff5c77;color:#fff}
 .mic-status{font:.82rem system-ui,sans-serif;color:var(--muted)}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 #toast.show{opacity:1}
 </style>
 </head>
 <body>
 
-<!-- Non-Telegram notice screen (no login prompt or button) -->
+<!-- Non-Telegram notice screen -->
 <section id="tgOnlyScreen" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
   <p class="msg0" id="tgOnlyText">Open this app inside Telegram to continue.</p>
 </section>
 
-<!-- Splash screen with typewriter text; Next button pops up when typing finishes -->
+<!-- Splash screen greeting new user by username with typewriter text -> Next button -->
 <section id="splashScreen" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
   <div class="splash-card">
-    <p class="splash-title" id="splashUser">Employer99</p>
+    <p class="splash-title" id="splashUser">Welcome</p>
     <div class="typewriter-box" id="typewriterBox"><span id="typedText"></span><span class="caret" id="typeCaret"></span></div>
     <button class="btn" id="nextBtn" type="button" hidden>Next</button>
   </div>
 </section>
 
-<!-- Main app: users page and chat screen -->
+<!-- Main voice screen -->
 <div class="wrap" id="app" hidden>
   <header>
     <h2 class="brand">Employer99</h2>
     <p class="sub">Proof of work</p>
     <div class="bar">
       <span>Hi, <b id="who"></b></span>
-      <div style="display:flex;gap:14px;align-items:center">
-        <button class="linkbtn" id="clearChatsBtn" type="button">Clear chats</button>
-        <button class="linkbtn" id="resetView" type="button">Refresh</button>
-      </div>
-    </div>
-    <div class="tabs">
-      <button class="tab" id="tabUsers">Users</button>
-      <button class="tab" id="tabChat">Chat</button>
+      <button class="linkbtn" id="clearVoiceBtn" type="button">Clear</button>
     </div>
   </header>
-
-  <section id="usersView" hidden>
-    <p class="empty" style="margin:8px 0 12px">Tap Mention to message someone in the group. They get an alert from the bot.</p>
-    <button class="btn" id="goChat" style="margin-bottom:8px">Go to chat</button>
-    <div id="users"></div>
-  </section>
-
-  <section id="chatView" hidden>
-    <div id="msgs"></div>
-  </section>
 </div>
 
-<div id="voiceStage" aria-live="polite"></div>
-
-<div id="composer" hidden>
-  <div class="in">
-    <div id="sugg"></div>
-    <div class="cwrap">
-      <input id="msgIn" maxlength="500" placeholder="Message the group…" autocomplete="off">
-      <button class="btn" id="sendBtn">Send</button>
+<!-- User card on top of A.I. card -->
+<main id="voiceStage" hidden>
+  <div class="frost-card user-card" id="userCard">
+    <div class="card-head">
+      <span id="userCardLabel">You</span>
+      <span id="userLyricPos">0 / 20</span>
     </div>
-    <div class="mic-row">
-      <button class="mic-btn" id="micBtn" type="button" aria-label="Microphone speech to text" title="Tap to speak">🎙️</button>
-      <span class="mic-status" id="micStatus">Tap mic for speech to text</span>
-    </div>
+    <div class="lyric-line" id="userLyricText">Tap the mic and speak…</div>
+    <div class="lyric-sub" id="userRecState">7s speech + audio capture</div>
+    <button class="dl-txt-btn" id="downloadTxtBtn" type="button" title="Download transcript text file">Download .txt</button>
   </div>
+
+  <div class="frost-card ai-card" id="aiCard">
+    <div class="card-head">
+      <span>A.I.</span>
+      <span id="aiLyricPos">Standby</span>
+    </div>
+    <div class="lyric-line" id="aiLyricText">A.I. module coming soon…</div>
+    <div class="lyric-sub">A.I. voice reply slot</div>
+  </div>
+</main>
+
+<!-- Centered bottom microphone -->
+<div id="micDock" hidden>
+  <button class="mic-btn" id="micBtn" type="button" aria-label="Microphone speech to text and audio recorder" title="Tap to speak (7s)">🎙️</button>
+  <span class="mic-status" id="micStatus">Tap mic to speak (7s max)</span>
 </div>
+
 <div id="toast"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-let cfg = {}, user = null, users = [], after = 0, view = "chat", unread = 0, timer = null, ticks = 0, loaded = false, started = false, typeTimer = null, notifiedNext = false, activeUserKey = "";
+let cfg = {}, user = null, typeTimer = null, notifiedNext = false, activeUserKey = "";
 const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
 
-function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
-function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
 function formatUsername(u){
   if (!u) return "friend";
   return u.username ? "@" + u.username : (u.first_name || "friend");
-}
-function botUrl(){
-  if (cfg.bot) return cfg.bot;
-  if (cfg.botUsername) return "https://t.me/" + cfg.botUsername;
-  return "https://t.me/Employer99_bot";
 }
 
 function apiPost(path, body){
@@ -170,14 +268,7 @@ function apiPost(path, body){
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
-  })
-  .then(r => r.json())
-  .then(r => {
-    if (r && r.error === "login"){
-      toast("Session check failed. Tap Next to continue.");
-    }
-    return r;
-  });
+  }).then(r => r.json());
 }
 
 /* ---------- Telegram WebApp detection ---------- */
@@ -202,12 +293,13 @@ function showTelegramRequiredScreen(){
   clearInterval(typeTimer);
   $("splashScreen").hidden = true;
   $("app").hidden = true;
-  $("composer").hidden = true;
+  $("voiceStage").hidden = true;
+  $("micDock").hidden = true;
   $("tgOnlyScreen").hidden = false;
   $("tgOnlyText").textContent = "Open this app inside Telegram to continue.";
 }
 
-/* ---------- Splash screen with typewriter text -> Next button ---------- */
+/* ---------- Splash screen greeting user by username -> Next button ---------- */
 function startTypewriter(fullText){
   clearInterval(typeTimer);
   $("nextBtn").hidden = true;
@@ -226,12 +318,14 @@ function startTypewriter(fullText){
 }
 
 function showSplashScreen(u){
+  const uname = formatUsername(u);
   $("tgOnlyScreen").hidden = true;
   $("app").hidden = true;
-  $("composer").hidden = true;
+  $("voiceStage").hidden = true;
+  $("micDock").hidden = true;
   $("splashScreen").hidden = false;
-  $("splashUser").textContent = "Welcome, " + formatUsername(u);
-  const message = "Welcome to Employer99 Proof of Work. Tap Next to continue into the group chat and confirm your session in Telegram.";
+  $("splashUser").textContent = "Welcome, " + uname;
+  const message = "Hello " + uname + "! Welcome to Employer99 Proof of Work. Tap Next to continue to your voice workspace.";
   startTypewriter(message);
 }
 
@@ -241,249 +335,231 @@ function onNextClicked(){
   $("typeCaret").hidden = true;
   $("splashScreen").hidden = true;
   $("app").hidden = false;
-  show("chat");
-  if (apiOn()){
-    poll(true);
-    if (!notifiedNext){
-      notifiedNext = true;
-      apiPost("/login", { loggedInWebApp: true }).catch(() => {});
-    }
+  $("voiceStage").hidden = false;
+  $("micDock").hidden = false;
+  $("userCardLabel").textContent = formatUsername(user);
+  if (apiOn() && !notifiedNext){
+    notifiedNext = true;
+    apiPost("/login", { loggedInWebApp: true }).catch(() => {});
   }
 }
 $("nextBtn").onclick = onNextClicked;
 
-$("resetView").onclick = () => {
-  if (!user) return showTelegramRequiredScreen();
-  show("chat");
-  if (apiOn()) poll(true);
-};
-
-/* ---------- background session setup ---------- */
+/* ---------- Login-only session sync with Worker ---------- */
 function initSession(){
   if (!user || !user.id) return showTelegramRequiredScreen();
   $("who").textContent = formatUsername(user);
   if (!apiOn()) return;
-  apiPost("/login", { loggedInWebApp: false }).then(r => {
-    if (!r || r.error) return;
-    users = r.users || [];
-    if (!started){
-      started = true;
-      renderUsers();
-      poll(true);
-      if (!timer){
-        timer = setInterval(() => { ticks++; if (!document.hidden) poll(ticks % 8 === 0); }, 4000);
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(true); });
-      }
-    }
-  }).catch(() => {});
+  apiPost("/login", { loggedInWebApp: false }).catch(() => {});
 }
 
-/* ---------- views ---------- */
-function show(v){
-  view = v;
-  $("usersView").hidden = v !== "users"; $("chatView").hidden = v !== "chat"; $("composer").hidden = v !== "chat";
-  $("tabUsers").classList.toggle("on", v === "users"); $("tabChat").classList.toggle("on", v === "chat");
-  if (v === "chat"){ unread = 0; label(); window.scrollTo(0, document.body.scrollHeight); }
-}
-function label(){ $("tabChat").textContent = unread ? "Chat (" + unread + ")" : "Chat"; }
-$("tabUsers").onclick = () => show("users");
-$("tabChat").onclick = () => show("chat");
-$("goChat").onclick = () => show("chat");
-
-/* ---------- users page ---------- */
-function renderUsers(){
-  const box = $("users"); box.innerHTML = "";
-  if (!users.length){ box.innerHTML = '<p class="empty">No one has joined yet.</p>'; return; }
-  users.forEach(u => {
-    const r = el("div", "user");
-    r.appendChild(el("div", "av", (u.name || "?").charAt(0).toUpperCase()));
-    const info = el("div", "uinfo");
-    info.appendChild(el("b", "", u.id === user.id ? u.name + " (you)" : u.name));
-    info.appendChild(el("small", "", u.username ? "@" + u.username : "no username, can't be mentioned"));
-    r.appendChild(info);
-    if (u.username){
-      const b = el("button", "btn sm ghost", u.id === user.id ? "Mention self" : "Mention");
-      b.onclick = () => { addMention(u.username); show("chat"); $("msgIn").focus(); };
-      r.appendChild(b);
-    }
-    box.appendChild(r);
-  });
-}
-function addMention(name){
-  const v = $("msgIn").value;
-  $("msgIn").value = (v && !/\s$/.test(v) ? v + " " : v) + "@" + name + " ";
-  suggest();
+/* ---------- 20-character lyric-style windowing ---------- */
+const WINDOW_SIZE = 20;
+function getLyricSlice(text, chunkIndex){
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return { slice: "", page: 0, totalPages: 0 };
+  const totalPages = Math.ceil(clean.length / WINDOW_SIZE);
+  const idx = chunkIndex == null ? totalPages - 1 : Math.max(0, Math.min(chunkIndex, totalPages - 1));
+  const start = idx * WINDOW_SIZE;
+  return {
+    slice: clean.slice(start, start + WINDOW_SIZE),
+    page: idx + 1,
+    totalPages
+  };
 }
 
-/* ---------- chat ---------- */
-function mentionsMe(m){
-  return (user.username && new RegExp("@" + user.username + "(?=$|[^A-Za-z0-9_])", "i").test(m.text)) || (m.reply && m.reply.uid === user.id);
-}
-function renderText(node, text){
-  text.split(/(@[A-Za-z0-9_]{3,32})/g).forEach(part => {
-    if (/^@[A-Za-z0-9_]{3,32}$/.test(part)) node.appendChild(el("span", "m", part));
-    else if (part) node.appendChild(document.createTextNode(part));
-  });
-}
-function copyText(t){
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast("Copied"), () => toast("Could not copy"));
-  else toast("Could not copy");
-}
-function msgEl(m){
-  const mine = m.uid === user.id;
-  const d = el("div", "msg" + (mine ? " mine" : "") + (mentionsMe(m) ? " hit" : ""));
-  d.appendChild(el("span", "who", mine ? "You" : m.name));
-  if (m.reply) d.appendChild(el("div", "quote", m.reply.name + ": " + m.reply.text));
-  const t = el("div", "txt"); renderText(t, m.text); d.appendChild(t);
-  d.appendChild(el("small", "", new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
-  const acts = el("div", "acts");
-  const rb = el("a", "btn sm", "Reply in bot"); rb.href = botUrl() + "?start=r" + m.id; rb.target = "_blank"; rb.rel = "noopener";
-  acts.appendChild(rb);
-  if (m.username && !mine){ const mb = el("button", "btn sm ghost", "Mention"); mb.onclick = () => { addMention(m.username); $("msgIn").focus(); d.classList.remove("open"); }; acts.appendChild(mb); }
-  const cb = el("button", "btn sm ghost", "Copy"); cb.onclick = () => copyText(m.text); acts.appendChild(cb);
-  d.appendChild(acts);
-  d.onclick = e => { if (!e.target.closest(".acts")) d.classList.toggle("open"); };
-  return d;
-}
-function poll(withUsers){
-  if (!user || !apiOn()) return;
-  apiPost("/sync", { after, users: !!withUsers }).then(r => {
-    if (!r || r.error) return;
-    if (r.users){ users = r.users; renderUsers(); }
-    const box = $("msgs");
-    if (!loaded){ loaded = true; if (!r.msgs.length) box.innerHTML = '<p class="empty" id="none">No messages yet. Say hello!</p>'; }
-    if (!r.msgs.length) return;
-    const none = $("none"); if (none) none.remove();
-    const near = innerHeight + scrollY >= document.body.scrollHeight - 160;
-    r.msgs.forEach(m => { box.appendChild(msgEl(m)); if (m.id > after) after = m.id; if (view !== "chat" && m.uid !== user.id) unread++; });
-    label();
-    if (view === "chat" && near) window.scrollTo(0, document.body.scrollHeight);
-  }).catch(() => {});
+let fullUserTranscript = "";
+let aiFullText = "A.I. module coming soon — we will wire up responses later.";
+let aiPlayTimer = null;
+
+function updateUserLyricCard(text){
+  fullUserTranscript = text;
+  const info = getLyricSlice(text, null);
+  $("userLyricText").textContent = info.slice || "Tap the mic and speak…";
+  $("userLyricPos").textContent = info.totalPages > 1
+    ? "Line " + info.page + "/" + info.totalPages + " (" + info.slice.length + "/20)"
+    : info.slice.length + " / 20";
 }
 
-/* ---------- send, with @mention suggestions ---------- */
-function send(){
-  const text = $("msgIn").value.trim();
-  if (!text) return;
-  $("sendBtn").disabled = true;
-  apiPost("/send", { text }).then(r => {
-    $("sendBtn").disabled = false;
-    if (!r || r.error){ toast(r && r.error === "slow" ? "Slow down a little" : "Could not send"); return; }
-    $("msgIn").value = ""; suggest(); poll(false);
-    setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 300);
-  }).catch(() => { $("sendBtn").disabled = false; toast("Could not send"); });
-}
-function suggest(){
-  const box = $("sugg"); box.innerHTML = "";
-  const m = $("msgIn").value.match(/(^|\s)@([A-Za-z0-9_]*)$/);
-  if (!m) return;
-  const q = m[2].toLowerCase();
-  users.filter(u => u.username && u.username.toLowerCase().startsWith(q)).slice(0, 5).forEach(u => {
-    const b = el("button", "btn sm ghost", "@" + u.username);
-    b.onclick = () => { $("msgIn").value = $("msgIn").value.replace(/@[A-Za-z0-9_]*$/, "@" + u.username + " "); suggest(); $("msgIn").focus(); };
-    box.appendChild(b);
-  });
-}
-$("sendBtn").onclick = send;
-$("msgIn").addEventListener("input", suggest);
-$("msgIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); send(); } });
-
-
-/* ---------- clear chats ---------- */
-function clearChats(){
-  $("msgs").innerHTML = '<p class="empty" id="none">No messages yet. Say hello!</p>';
-  $("voiceStage").innerHTML = "";
-  voicePairs = [];
-  after = 0;
-  loaded = true;
-  unread = 0;
-  label();
-  if (apiOn() && user){
-    apiPost("/clear", {}).catch(() => {});
+function playAiLyricPages(text){
+  clearInterval(aiPlayTimer);
+  aiFullText = text;
+  const total = Math.max(1, Math.ceil(text.length / WINDOW_SIZE));
+  let page = 0;
+  const renderPage = () => {
+    const info = getLyricSlice(text, page);
+    $("aiLyricText").textContent = info.slice;
+    $("aiLyricPos").textContent = "Line " + info.page + "/" + info.totalPages;
+    page++;
+    if (page >= total) clearInterval(aiPlayTimer);
+  };
+  renderPage();
+  if (total > 1){
+    aiPlayTimer = setInterval(renderPage, 1600);
   }
-  toast("Chats cleared");
 }
-$("clearChatsBtn").onclick = clearChats;
 
-/* ---------- speech-to-text microphone + paired AI/User cards ---------- */
-let voicePairs = [];
-let activePair = null;
+/* ---------- Download microphone speech transcript as .txt ---------- */
+function downloadTranscriptTxt(){
+  const content = (fullUserTranscript || "").trim();
+  if (!content){
+    toast("No speech text to download yet");
+    return;
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const blob = new Blob([content + "
+"], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "employer99-speech-" + stamp + ".txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Downloaded .txt");
+}
+$("downloadTxtBtn").onclick = downloadTranscriptTxt;
+
+/* ---------- 7-second microphone: live SpeechRecognition + MediaRecorder voice capture ---------- */
 let recognition = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let audioStream = null;
+let recordedAudioUrl = null;
 let listening = false;
-const AI_REMINDER_TEXT = "A.I. module is coming soon — we will wire up responses later.";
+let stopTimer = null;
+let countdownTimer = null;
 
-function renderVoiceStage(){
-  const stage = $("voiceStage");
-  stage.innerHTML = "";
-  voicePairs.forEach(p => {
-    const row = el("div", "voice-pair");
-    const aiCard = el("div", "voice-card ai");
-    aiCard.appendChild(el("span", "voice-role", "A.I."));
-    aiCard.appendChild(el("div", "voice-body", p.aiText || AI_REMINDER_TEXT));
-
-    const userCard = el("div", "voice-card user" + (p.live ? " live" : ""));
-    userCard.appendChild(el("span", "voice-role", "You"));
-    userCard.appendChild(el("div", "voice-body", p.userText || "Listening…"));
-
-    row.appendChild(aiCard);
-    row.appendChild(userCard);
-    stage.appendChild(row);
-  });
+function cleanupAudioStream(){
+  if (audioStream){
+    audioStream.getTracks().forEach(t => t.stop());
+    audioStream = null;
+  }
 }
 
-function startOrStopMic(){
+function stopRecordingAll(){
+  clearTimeout(stopTimer);
+  clearInterval(countdownTimer);
+  if (recognition){
+    try { recognition.stop(); } catch(e){}
+  }
+  if (mediaRecorder && mediaRecorder.state !== "inactive"){
+    try { mediaRecorder.stop(); } catch(e){}
+  }
+  cleanupAudioStream();
+  listening = false;
+  $("micBtn").classList.remove("rec");
+  $("micStatus").textContent = "Tap mic to speak (7s max)";
+  $("userRecState").textContent = recordedAudioUrl ? "Voice recorded • ready to download .txt" : "7s speech + audio capture";
+}
+
+async function startOrStopMic(){
+  if (listening){
+    stopRecordingAll();
+    return;
+  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){
     toast("Speech recognition not supported here");
     $("micStatus").textContent = "Speech recognition unavailable on this device";
     return;
   }
-  if (listening && recognition){
-    recognition.stop();
-    return;
+
+  // Record voice audio alongside live speech-to-text
+  audioChunks = [];
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
+    try {
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(audioStream);
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        if (audioChunks.length){
+          if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+          recordedAudioUrl = URL.createObjectURL(new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }));
+          $("userRecState").textContent = "Voice recorded • ready to download .txt";
+        }
+        cleanupAudioStream();
+      };
+      mediaRecorder.start();
+    } catch (e) {
+      cleanupAudioStream();
+    }
   }
+
   recognition = new SR();
   recognition.lang = "en-US";
   recognition.interimResults = true;
-  recognition.continuous = false;
+  recognition.continuous = true;
 
-  activePair = { userText: "", aiText: AI_REMINDER_TEXT, live: true };
-  voicePairs.push(activePair);
-  renderVoiceStage();
+  let finalTranscript = "";
+  updateUserLyricCard("");
 
   recognition.onstart = () => {
     listening = true;
+    let left = 7;
     $("micBtn").classList.add("rec");
-    $("micStatus").textContent = "Listening… speak now";
+    $("micStatus").textContent = "Listening… " + left + "s remaining";
+    $("userRecState").textContent = "Recording voice & transcribing live…";
+
+    countdownTimer = setInterval(() => {
+      left--;
+      if (left > 0 && listening){
+        $("micStatus").textContent = "Listening… " + left + "s remaining";
+      }
+    }, 1000);
+
+    stopTimer = setTimeout(() => {
+      if (listening) stopRecordingAll();
+    }, 7000);
   };
+
   recognition.onresult = event => {
-    let transcript = "";
+    let interim = "";
+    finalTranscript = "";
     for (let i = 0; i < event.results.length; i++){
-      transcript += event.results[i][0].transcript;
+      const piece = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalTranscript += piece + " ";
+      else interim += piece;
     }
-    if (activePair){
-      activePair.userText = transcript.trim();
-      renderVoiceStage();
-    }
-    $("msgIn").value = transcript.trim();
-    suggest();
+    const combined = (finalTranscript + interim).trim();
+    updateUserLyricCard(combined);
   };
+
   recognition.onerror = () => {
-    $("micStatus").textContent = "Could not hear speech — tap mic to try again";
+    $("micStatus").textContent = "Speech error — tap mic to try again";
   };
+
   recognition.onend = () => {
+    clearTimeout(stopTimer);
+    clearInterval(countdownTimer);
+    if (mediaRecorder && mediaRecorder.state !== "inactive"){
+      try { mediaRecorder.stop(); } catch(e){}
+    }
     listening = false;
     $("micBtn").classList.remove("rec");
-    if (activePair){
-      activePair.live = false;
-      if (!activePair.userText) activePair.userText = "(No speech detected)";
-      renderVoiceStage();
+    $("micStatus").textContent = "Tap mic to speak (7s max)";
+    if (!fullUserTranscript){
+      $("userLyricText").textContent = "No speech detected";
+      $("userLyricPos").textContent = "0 / 20";
+    } else {
+      playAiLyricPages(aiFullText);
     }
-    $("micStatus").textContent = "Tap mic for speech to text";
   };
+
   recognition.start();
 }
 $("micBtn").onclick = startOrStopMic;
+
+$("clearVoiceBtn").onclick = () => {
+  if (listening) stopRecordingAll();
+  clearInterval(aiPlayTimer);
+  fullUserTranscript = "";
+  updateUserLyricCard("");
+  $("aiLyricText").textContent = "A.I. module coming soon…";
+  $("aiLyricPos").textContent = "Standby";
+  toast("Cleared");
+};
 
 /* ---------- boot ---------- */
 function bootApp(){
@@ -501,7 +577,7 @@ function bootApp(){
       showSplashScreen(user);
       initSession();
     }
-  } else if (!$("splashScreen").hidden ? false : !user){
+  } else if ($("splashScreen").hidden && !user){
     showTelegramRequiredScreen();
   }
 }
