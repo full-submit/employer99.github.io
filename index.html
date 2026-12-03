@@ -21,12 +21,11 @@ header{padding:36px 0 8px}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn.sm{padding:6px 12px;font-size:.85rem;border-radius:8px}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-/* full screen overlays (login & greeting) */
+/* full screen overlays (status / greeting) */
 .screen{position:fixed;inset:0;z-index:30;background:var(--bg);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .hero{margin-bottom:24px}
 .msg0{margin:0 0 18px;color:var(--muted);font-family:system-ui,sans-serif;max-width:380px}
 .login-actions{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:360px}
-.divider{font:.8rem system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .greet-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;max-width:400px;width:100%}
 .greet-user{margin:0 0 8px;font:700 1.45rem system-ui,sans-serif;color:var(--ink)}
 .greet-sub{margin:0 0 22px;font:.95rem system-ui,sans-serif;color:var(--muted)}
@@ -68,14 +67,13 @@ header{padding:36px 0 8px}
 </head>
 <body>
 
-<!-- 1. Login (Browser mode: Telegram Login Widget + Open in Telegram Bot button) -->
+<!-- 1. Automatic Telegram redirect / check screen (no Telegram login button) -->
 <section id="login" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
-  <p class="msg0">Log in here with Telegram, or open the bot directly in Telegram to launch the WebApp.</p>
+  <p class="msg0" id="statusMsg">Checking your Telegram account…</p>
   <div class="login-actions">
-    <div id="tgBox"></div>
-    <span class="divider">or</span>
-    <a class="btn ghost" id="openBotBtn" href="https://t.me/Employer99_bot" target="_blank" rel="noopener">Open in Telegram Bot</a>
+    <a class="btn" id="openBotBtn" href="https://t.me/Employer99_bot">Continue in Telegram Bot</a>
+    <button class="btn ghost" id="retryBtn" type="button">Next</button>
   </div>
 </section>
 
@@ -83,7 +81,7 @@ header{padding:36px 0 8px}
 <section id="greetScreen" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
   <div class="greet-card">
-    <p class="greet-user" id="greetTitle">Welcome</p>
+    <p class="greet-user" id="greetTitle">Logged into Telegram</p>
     <p class="greet-sub" id="greetStatus">Tap the arrow to view messages.</p>
     <button class="btn arrow-btn" id="toMessagesArrow" type="button" aria-label="Go to messages">&rarr;</button>
   </div>
@@ -96,7 +94,7 @@ header{padding:36px 0 8px}
     <p class="sub">Proof of work</p>
     <div class="bar">
       <span>Hi, <b id="who"></b></span>
-      <button class="linkbtn" id="logout">Log out</button>
+      <button class="linkbtn" id="logout">Switch / Re-check</button>
     </div>
     <div class="tabs">
       <button class="tab" id="tabUsers">Users</button>
@@ -133,7 +131,7 @@ const ls = {
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-let cfg = {}, user = null, users = [], after = 0, view = "chat", unread = 0, timer = null, ticks = 0, loaded = false, started = false;
+let cfg = {}, user = null, users = [], after = 0, view = "chat", unread = 0, timer = null, ticks = 0, loaded = false, started = false, autoRedirected = false;
 const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
 
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
@@ -146,6 +144,17 @@ function botUrl(){
   if (cfg.bot) return cfg.bot;
   if (cfg.botUsername) return "https://t.me/" + cfg.botUsername;
   return "https://t.me/Employer99_bot";
+}
+function isTelegramWebApp(){
+  const wa = getWebApp();
+  return !!(wa && typeof wa.initData === "string" && wa.initData.length > 0);
+}
+function redirectToBot(){
+  if (autoRedirected) return;
+  autoRedirected = true;
+  const url = botUrl();
+  $("openBotBtn").href = url;
+  window.location.href = url;
 }
 
 function apiPost(path, body){
@@ -163,7 +172,7 @@ function apiPost(path, body){
     if (r && r.error === "login"){
       ls.del("e99_user");
       user = null;
-      mountLogin();
+      mountAutoScreen();
     }
     return r;
   });
@@ -187,21 +196,7 @@ function getWebAppUser(){
   };
 }
 
-/* ---------- Browser & WebApp login ---------- */
-window.onTelegramAuth = function(u){
-  user = {
-    id: u.id,
-    name: u.username ? "@" + u.username : (u.first_name || "friend"),
-    first_name: u.first_name || "",
-    username: u.username || "",
-    auth: u
-  };
-  ls.set("e99_user", JSON.stringify(user));
-  showGreetScreen(user);
-  start("chat", { showGreetFirst: true });
-};
-
-function mountLogin(){
+function mountAutoScreen(customMsg){
   $("greetScreen").hidden = true;
   $("app").hidden = true;
   $("composer").hidden = true;
@@ -209,21 +204,39 @@ function mountLogin(){
   $("openBotBtn").href = botUrl();
 
   if (!apiOn()){
-    $("tgBox").innerHTML = '<p class="empty">Add your Worker link as "api" in data.json.</p>';
+    $("statusMsg").textContent = 'Add your Worker link as "api" in data.json.';
     return;
   }
-  if ($("tgBox").querySelector("script")) return;
-  const botName = cfg.botUsername || "Employer99_bot";
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = "https://telegram.org/js/telegram-widget.js?22";
-  s.setAttribute("data-telegram-login", botName);
-  s.setAttribute("data-size", "large");
-  s.setAttribute("data-radius", "10");
-  s.setAttribute("data-request-access", "write");
-  s.setAttribute("data-onauth", "onTelegramAuth(user)");
-  $("tgBox").appendChild(s);
+
+  // In a regular browser (not inside Telegram WebApp), automatically direct to Telegram bot
+  if (!isTelegramWebApp()){
+    $("statusMsg").textContent = customMsg || "Opening Telegram Bot for your account…";
+    setTimeout(redirectToBot, 250);
+    return;
+  }
+
+  $("statusMsg").textContent = customMsg || "Connecting your Telegram account…";
 }
+
+$("retryBtn").onclick = () => {
+  const waUser = getWebAppUser();
+  if (waUser && apiOn()){
+    user = waUser;
+    ls.set("e99_user", JSON.stringify(user));
+    showGreetScreen(user);
+    start("chat", { showGreetFirst: true });
+    return;
+  }
+  let u = null;
+  try { u = JSON.parse(ls.get("e99_user")); } catch(e){}
+  if (u && u.id && (u.auth || u.initData) && apiOn()){
+    user = u;
+    showGreetScreen(user);
+    start("chat", { showGreetFirst: true });
+    return;
+  }
+  redirectToBot();
+};
 
 $("logout").onclick = () => {
   ls.del("e99_user");
@@ -232,7 +245,7 @@ $("logout").onclick = () => {
   loaded = false;
   after = 0;
   $("msgs").innerHTML = "";
-  mountLogin();
+  mountAutoScreen();
 };
 
 /* ---------- greet screen -> messages screen ---------- */
@@ -240,7 +253,7 @@ function showGreetScreen(u){
   $("login").hidden = true;
   $("app").hidden = true;
   $("composer").hidden = true;
-  $("greetTitle").textContent = "Welcome, " + formatUsername(u) + "!";
+  $("greetTitle").textContent = "Logged into Telegram: " + formatUsername(u);
   $("greetStatus").textContent = "Tap the arrow to view messages.";
   $("greetScreen").hidden = false;
 }
@@ -254,7 +267,7 @@ $("toMessagesArrow").onclick = goToMessagesScreen;
 
 /* ---------- enter the app ---------- */
 function start(first, options = {}){
-  if (!apiOn()) return mountLogin();
+  if (!apiOn()) return mountAutoScreen();
   apiPost("/login", {}).then(r => {
     if (!r || r.error) return;
     users = r.users || [];
@@ -412,7 +425,7 @@ fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).c
     showGreetScreen(user);
     start("chat", { showGreetFirst: true });
   } else {
-    mountLogin();
+    mountAutoScreen();
   }
 });
 </script>
