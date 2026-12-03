@@ -71,6 +71,7 @@ header{padding:36px 0 8px}
 <section id="tgOnlyScreen" class="screen" hidden>
   <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
   <p class="msg0" id="tgOnlyText">Login to Telegram to use the app. Open this app inside Telegram to continue.</p>
+  <a class="btn" id="openTgAppBtn" href="https://full-submit.github.io/employer99.github.io/">Open in Telegram</a>
 </section>
 
 <!-- Splash screen with typewriter text; Next button pops up when typing finishes -->
@@ -183,6 +184,13 @@ function showTelegramRequiredScreen(msg){
   $("composer").hidden = true;
   $("tgOnlyScreen").hidden = false;
   $("tgOnlyText").textContent = msg || "Login to Telegram to use the app.";
+  const appUrl = (cfg && cfg.appUrl) || "https://full-submit.github.io/employer99.github.io/";
+  const bot = (cfg && cfg.botUsername) || "Employer99_bot";
+  const btn = $("openTgAppBtn");
+  if (btn){
+    btn.href = "https://t.me/" + bot + "?startapp=open";
+    btn.dataset.fallbackUrl = appUrl;
+  }
 }
 
 /* ---------- Splash screen with typewriter text -> Next button ---------- */
