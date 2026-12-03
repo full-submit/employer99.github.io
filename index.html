@@ -465,33 +465,37 @@ async function startOrStopMic(){
     return;
   }
 
-  audioChunks = [];
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
-    try {
-      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(audioStream);
-      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-      mediaRecorder.onstop = () => {
-        if (audioChunks.length){
-          if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
-          recordedAudioUrl = URL.createObjectURL(new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }));
-          $("userRecState").textContent = "Voice recorded • ready to download .txt";
-        }
-        cleanupAudioStream();
-      };
-      mediaRecorder.start();
-    } catch (e) {
-      cleanupAudioStream();
-    }
-  }
-
+  // Start SpeechRecognition FIRST so Telegram/Android WebView shows the speech prompt immediately
   recognition = new SR();
-  recognition.lang = "en-US";
+  recognition.lang = navigator.language || "en-US";
   recognition.interimResults = true;
-  recognition.continuous = true;
+  recognition.continuous = false;
 
   let finalTranscript = "";
   updateUserLyricCard("");
+
+  const beginMediaRecorderIfAvailable = async () => {
+    audioChunks = [];
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!listening){ cleanupAudioStream(); return; }
+        mediaRecorder = new MediaRecorder(audioStream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          if (audioChunks.length){
+            if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+            recordedAudioUrl = URL.createObjectURL(new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }));
+            $("userRecState").textContent = "Voice recorded • ready to download .txt";
+          }
+          cleanupAudioStream();
+        };
+        mediaRecorder.start(250);
+      } catch (e) {
+        cleanupAudioStream();
+      }
+    }
+  };
 
   recognition.onstart = () => {
     listening = true;
@@ -499,6 +503,7 @@ async function startOrStopMic(){
     $("micBtn").classList.add("rec");
     $("micStatus").textContent = "Listening… " + left + "s remaining";
     $("userRecState").textContent = "Recording voice & transcribing live…";
+    beginMediaRecorderIfAvailable();
 
     countdownTimer = setInterval(() => {
       left--;
@@ -524,8 +529,10 @@ async function startOrStopMic(){
     updateUserLyricCard(combined);
   };
 
-  recognition.onerror = () => {
-    $("micStatus").textContent = "Speech error — tap mic to try again";
+  recognition.onerror = err => {
+    const code = (err && err.error) ? err.error : "speech error";
+    $("micStatus").textContent = "Mic notice (" + code + ") — tap mic to retry";
+    $("userRecState").textContent = code === "not-allowed" ? "Microphone permission denied" : "Speech service unavailable in WebView";
   };
 
   recognition.onend = () => {
