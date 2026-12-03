@@ -56,11 +56,26 @@ header{padding:36px 0 8px}
 .acts{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
 .msg.open .acts{display:flex}
 /* composer */
+/* voice paired cards: AI card on left, User card on right, centered vertically on page */
+#voiceStage{max-width:640px;margin:28px auto 190px;padding:0 20px}
+.voice-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;margin:14px 0}
+.voice-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+.voice-card.ai{border-color:#233b6b}
+.voice-card.user{border-color:var(--accent);background:#10234a}
+.voice-card.live{box-shadow:0 0 0 2px rgba(47,123,255,.35)}
+.voice-role{display:block;font:700 .76rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.voice-card.user .voice-role{color:var(--accent)}
+.voice-body{font:1rem/1.45 system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+/* bottom composer + centered mic button */
 #composer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
 #composer .in{max-width:640px;margin:0 auto}
 #sugg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.cwrap{display:flex;gap:8px}
+.cwrap{display:flex;gap:8px;align-items:center}
 #msgIn{flex:1;min-width:0;background:#070b14;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:1rem system-ui,sans-serif}
+.mic-row{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
+.mic-btn{width:52px;height:52px;border-radius:50%;border:2px solid var(--accent);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.25rem}
+.mic-btn.rec{background:#8b1e2b;border-color:#ff5c77;color:#fff}
+.mic-status{font:.82rem system-ui,sans-serif;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 #toast.show{opacity:1}
 </style>
@@ -90,7 +105,10 @@ header{padding:36px 0 8px}
     <p class="sub">Proof of work</p>
     <div class="bar">
       <span>Hi, <b id="who"></b></span>
-      <button class="linkbtn" id="resetView">Refresh</button>
+      <div style="display:flex;gap:14px;align-items:center">
+        <button class="linkbtn" id="clearChatsBtn" type="button">Clear chats</button>
+        <button class="linkbtn" id="resetView" type="button">Refresh</button>
+      </div>
     </div>
     <div class="tabs">
       <button class="tab" id="tabUsers">Users</button>
@@ -109,12 +127,18 @@ header{padding:36px 0 8px}
   </section>
 </div>
 
+<div id="voiceStage" aria-live="polite"></div>
+
 <div id="composer" hidden>
   <div class="in">
     <div id="sugg"></div>
     <div class="cwrap">
       <input id="msgIn" maxlength="500" placeholder="Message the group…" autocomplete="off">
       <button class="btn" id="sendBtn">Send</button>
+    </div>
+    <div class="mic-row">
+      <button class="mic-btn" id="micBtn" type="button" aria-label="Microphone speech to text" title="Tap to speak">🎙️</button>
+      <span class="mic-status" id="micStatus">Tap mic for speech to text</span>
     </div>
   </div>
 </div>
@@ -277,8 +301,8 @@ function renderUsers(){
     info.appendChild(el("b", "", u.id === user.id ? u.name + " (you)" : u.name));
     info.appendChild(el("small", "", u.username ? "@" + u.username : "no username, can't be mentioned"));
     r.appendChild(info);
-    if (u.username && u.id !== user.id){
-      const b = el("button", "btn sm ghost", "Mention");
+    if (u.username){
+      const b = el("button", "btn sm ghost", u.id === user.id ? "Mention self" : "Mention");
       b.onclick = () => { addMention(u.username); show("chat"); $("msgIn").focus(); };
       r.appendChild(b);
     }
@@ -293,7 +317,7 @@ function addMention(name){
 
 /* ---------- chat ---------- */
 function mentionsMe(m){
-  return (user.username && new RegExp("@" + user.username + "\b", "i").test(m.text)) || (m.reply && m.reply.uid === user.id && m.uid !== user.id);
+  return (user.username && new RegExp("@" + user.username + "(?=$|[^A-Za-z0-9_])", "i").test(m.text)) || (m.reply && m.reply.uid === user.id);
 }
 function renderText(node, text){
   text.split(/(@[A-Za-z0-9_]{3,32})/g).forEach(part => {
@@ -354,7 +378,7 @@ function suggest(){
   const m = $("msgIn").value.match(/(^|\s)@([A-Za-z0-9_]*)$/);
   if (!m) return;
   const q = m[2].toLowerCase();
-  users.filter(u => u.username && u.id !== user.id && u.username.toLowerCase().startsWith(q)).slice(0, 5).forEach(u => {
+  users.filter(u => u.username && u.username.toLowerCase().startsWith(q)).slice(0, 5).forEach(u => {
     const b = el("button", "btn sm ghost", "@" + u.username);
     b.onclick = () => { $("msgIn").value = $("msgIn").value.replace(/@[A-Za-z0-9_]*$/, "@" + u.username + " "); suggest(); $("msgIn").focus(); };
     box.appendChild(b);
@@ -363,6 +387,103 @@ function suggest(){
 $("sendBtn").onclick = send;
 $("msgIn").addEventListener("input", suggest);
 $("msgIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); send(); } });
+
+
+/* ---------- clear chats ---------- */
+function clearChats(){
+  $("msgs").innerHTML = '<p class="empty" id="none">No messages yet. Say hello!</p>';
+  $("voiceStage").innerHTML = "";
+  voicePairs = [];
+  after = 0;
+  loaded = true;
+  unread = 0;
+  label();
+  if (apiOn() && user){
+    apiPost("/clear", {}).catch(() => {});
+  }
+  toast("Chats cleared");
+}
+$("clearChatsBtn").onclick = clearChats;
+
+/* ---------- speech-to-text microphone + paired AI/User cards ---------- */
+let voicePairs = [];
+let activePair = null;
+let recognition = null;
+let listening = false;
+const AI_REMINDER_TEXT = "A.I. module is coming soon — we will wire up responses later.";
+
+function renderVoiceStage(){
+  const stage = $("voiceStage");
+  stage.innerHTML = "";
+  voicePairs.forEach(p => {
+    const row = el("div", "voice-pair");
+    const aiCard = el("div", "voice-card ai");
+    aiCard.appendChild(el("span", "voice-role", "A.I."));
+    aiCard.appendChild(el("div", "voice-body", p.aiText || AI_REMINDER_TEXT));
+
+    const userCard = el("div", "voice-card user" + (p.live ? " live" : ""));
+    userCard.appendChild(el("span", "voice-role", "You"));
+    userCard.appendChild(el("div", "voice-body", p.userText || "Listening…"));
+
+    row.appendChild(aiCard);
+    row.appendChild(userCard);
+    stage.appendChild(row);
+  });
+}
+
+function startOrStopMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    toast("Speech recognition not supported here");
+    $("micStatus").textContent = "Speech recognition unavailable on this device";
+    return;
+  }
+  if (listening && recognition){
+    recognition.stop();
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+
+  activePair = { userText: "", aiText: AI_REMINDER_TEXT, live: true };
+  voicePairs.push(activePair);
+  renderVoiceStage();
+
+  recognition.onstart = () => {
+    listening = true;
+    $("micBtn").classList.add("rec");
+    $("micStatus").textContent = "Listening… speak now";
+  };
+  recognition.onresult = event => {
+    let transcript = "";
+    for (let i = 0; i < event.results.length; i++){
+      transcript += event.results[i][0].transcript;
+    }
+    if (activePair){
+      activePair.userText = transcript.trim();
+      renderVoiceStage();
+    }
+    $("msgIn").value = transcript.trim();
+    suggest();
+  };
+  recognition.onerror = () => {
+    $("micStatus").textContent = "Could not hear speech — tap mic to try again";
+  };
+  recognition.onend = () => {
+    listening = false;
+    $("micBtn").classList.remove("rec");
+    if (activePair){
+      activePair.live = false;
+      if (!activePair.userText) activePair.userText = "(No speech detected)";
+      renderVoiceStage();
+    }
+    $("micStatus").textContent = "Tap mic for speech to text";
+  };
+  recognition.start();
+}
+$("micBtn").onclick = startOrStopMic;
 
 /* ---------- boot ---------- */
 function bootApp(){
