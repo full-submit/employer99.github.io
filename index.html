@@ -122,7 +122,7 @@ header{padding:36px 0 8px}
 
 <script>
 const $ = id => document.getElementById(id);
-let cfg = {}, user = null, users = [], after = 0, view = "chat", unread = 0, timer = null, ticks = 0, loaded = false, started = false, typeTimer = null, notifiedNext = false;
+let cfg = {}, user = null, users = [], after = 0, view = "chat", unread = 0, timer = null, ticks = 0, loaded = false, started = false, typeTimer = null, notifiedNext = false, activeUserKey = "";
 const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
 
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
@@ -149,8 +149,7 @@ function apiPost(path, body){
   .then(r => r.json())
   .then(r => {
     if (r && r.error === "login"){
-      user = null;
-      showTelegramRequiredScreen();
+      toast("Session check failed. Tap Next to continue.");
     }
     return r;
   });
@@ -213,13 +212,17 @@ function showSplashScreen(u){
 
 function onNextClicked(){
   if (!user || !user.id) return showTelegramRequiredScreen();
+  clearInterval(typeTimer);
+  $("typeCaret").hidden = true;
   $("splashScreen").hidden = true;
   $("app").hidden = false;
   show("chat");
-  poll(true);
-  if (apiOn() && !notifiedNext){
-    notifiedNext = true;
-    apiPost("/login", { loggedInWebApp: true }).catch(() => {});
+  if (apiOn()){
+    poll(true);
+    if (!notifiedNext){
+      notifiedNext = true;
+      apiPost("/login", { loggedInWebApp: true }).catch(() => {});
+    }
   }
 }
 $("nextBtn").onclick = onNextClicked;
@@ -227,17 +230,14 @@ $("nextBtn").onclick = onNextClicked;
 $("resetView").onclick = () => {
   if (!user) return showTelegramRequiredScreen();
   show("chat");
-  poll(true);
+  if (apiOn()) poll(true);
 };
 
 /* ---------- background session setup ---------- */
 function initSession(){
   if (!user || !user.id) return showTelegramRequiredScreen();
   $("who").textContent = formatUsername(user);
-  if (!apiOn()){
-    showSplashScreen(user);
-    return;
-  }
+  if (!apiOn()) return;
   apiPost("/login", { loggedInWebApp: false }).then(r => {
     if (!r || r.error) return;
     users = r.users || [];
@@ -321,7 +321,7 @@ function msgEl(m){
   return d;
 }
 function poll(withUsers){
-  if (!user) return;
+  if (!user || !apiOn()) return;
   apiPost("/sync", { after, users: !!withUsers }).then(r => {
     if (!r || r.error) return;
     if (r.users){ users = r.users; renderUsers(); }
@@ -371,10 +371,15 @@ function bootApp(){
   }
   const waUser = getWebAppUser();
   if (waUser){
-    user = waUser;
-    showSplashScreen(user);
-    initSession();
-  } else {
+    const key = waUser.id + ":" + (waUser.initData || "");
+    if (!user || key !== activeUserKey){
+      activeUserKey = key;
+      user = waUser;
+      notifiedNext = false;
+      showSplashScreen(user);
+      initSession();
+    }
+  } else if (!$("splashScreen").hidden ? false : !user){
     showTelegramRequiredScreen();
   }
 }
@@ -382,7 +387,7 @@ function bootApp(){
 fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).catch(() => {}).finally(() => {
   bootApp();
   if (!user){
-    setTimeout(() => { if (!user) bootApp(); }, 350);
+    setTimeout(() => { if (!user) bootApp(); }, 400);
   }
 });
 </script>
