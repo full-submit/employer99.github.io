@@ -139,7 +139,8 @@ function botUrl(){
 
 function apiPost(path, body){
   const payload = Object.assign({
-    initData: user && user.initData
+    initData: user && user.initData,
+    waUser: user ? { id: user.id, first_name: user.first_name, username: user.username } : null
   }, body);
   return fetch(cfg.api + path, {
     method: "POST",
