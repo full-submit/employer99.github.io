@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#05070d">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#05070d;--ink:#e6eefc;--muted:#9fb2d4;--accent:#2f7bff;--accent-ink:#fff;--card:#0c1424;--line:#1b2a4a}
+:root{--bg:#05070d;--ink:#e6eefc;--muted:#9fb2d4;--accent:#2f7bff;--accent-ink:#fff;--card:#0c1424;--line:#1b2a4a;--gold:#f5b942}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
@@ -119,7 +119,7 @@ header{padding:32px 0 14px}
   color:var(--muted);
 }
 
-/* Top bar & sort control */
+/* Top bar & points badge */
 .bar{
   display:flex;
   flex-wrap:wrap;
@@ -131,6 +131,15 @@ header{padding:32px 0 14px}
   margin-top:8px;
 }
 .bar b{color:var(--ink)}
+.bar-right{display:flex;align-items:center;gap:12px}
+.pts-pill{
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(47,123,255,.16);
+  border:1px solid rgba(47,123,255,.45);
+  color:#bcd6ff;
+  font:700 .84rem system-ui,sans-serif;
+}
 .controls{
   display:flex;
   flex-wrap:wrap;
@@ -160,6 +169,14 @@ header{padding:32px 0 14px}
   border-radius:16px;
   padding:16px 18px;
 }
+.post-card.boost-standard{
+  border-color:rgba(47,123,255,.65);
+  box-shadow:0 0 0 1px rgba(47,123,255,.25);
+}
+.post-card.boost-spotlight{
+  border-color:rgba(245,185,66,.75);
+  box-shadow:0 0 18px rgba(245,185,66,.12);
+}
 .post-head{
   display:flex;
   align-items:center;
@@ -168,7 +185,17 @@ header{padding:32px 0 14px}
   margin-bottom:8px;
   font:700 .88rem system-ui,sans-serif;
 }
+.post-author-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .post-user{color:var(--accent)}
+.badge{
+  font:700 .72rem system-ui,sans-serif;
+  padding:2px 8px;
+  border-radius:999px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+}
+.badge.standard{background:rgba(47,123,255,.2);color:#9ec2ff;border:1px solid rgba(47,123,255,.45)}
+.badge.spotlight{background:rgba(245,185,66,.2);color:#ffd885;border:1px solid rgba(245,185,66,.55)}
 .post-time{color:var(--muted);font-weight:500;font-size:.78rem}
 .post-desc{
   margin:0 0 12px;
@@ -197,6 +224,30 @@ header{padding:32px 0 14px}
   word-break:break-all;
 }
 .post-link:hover{border-color:var(--accent);color:#fff}
+
+.boost-bar{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+}
+.boost-actions{display:flex;flex-wrap:wrap;gap:8px}
+.boost-btn{
+  padding:6px 11px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:#070d1a;
+  color:var(--ink);
+  font:600 .8rem system-ui,sans-serif;
+  cursor:pointer;
+}
+.boost-btn:hover:not(:disabled){border-color:var(--accent)}
+.boost-btn.gold:hover:not(:disabled){border-color:var(--gold);color:#ffd885}
+.boost-btn:disabled{opacity:.45;cursor:not-allowed}
 
 #toast{
   position:fixed;
@@ -261,7 +312,10 @@ header{padding:32px 0 14px}
     <p class="sub">Link promo hub</p>
     <div class="bar">
       <span>Hi, <b id="who"></b></span>
-      <button class="linkbtn" id="refreshPostsBtn" type="button">Refresh</button>
+      <div class="bar-right">
+        <span class="pts-pill" id="pointsBadge">0 pts</span>
+        <button class="linkbtn" id="refreshPostsBtn" type="button">Refresh</button>
+      </div>
     </div>
   </header>
 
@@ -280,7 +334,7 @@ header{padding:32px 0 14px}
 
 <script>
 const $ = id => document.getElementById(id);
-let cfg = {}, user = null, posts = [], oldestFirst = true;
+let cfg = {}, user = null, posts = [], userBalance = 0, oldestFirst = true;
 let typeTimer = null, notifiedNext = false, activeUserKey = "", pollTimer = null;
 const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
 
@@ -289,7 +343,7 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove("show"), 1800);
+  toast.t = setTimeout(() => t.classList.remove("show"), 2200);
 }
 function el(tag, cls, text){
   const e = document.createElement(tag);
@@ -303,6 +357,10 @@ function formatUsername(u){
 }
 function seenKeyForUser(u){
   return "employer99_seen_splash_" + (u && u.id ? u.id : "anon");
+}
+function updateBalanceUI(pts){
+  userBalance = Number(pts || 0);
+  $("pointsBadge").textContent = userBalance + " pts";
 }
 
 function apiPost(path, body){
@@ -383,7 +441,7 @@ function showFirstTimeSplash(u){
   $("app").hidden = true;
   $("splashScreen").hidden = false;
   $("splashUser").textContent = "Welcome, " + uname;
-  const message = "Promote your links with Employer99. Create posts in the Telegram bot (not in the web app). Members are mentioned when they join, and new posts are checked and shared every 8 to 15 minutes (up to 5 active posting users).";
+  const message = "Promote your links with Employer99. Create posts in the Telegram bot to earn points, then spend points here to Boost your cards to the top. New posts are checked every 8 to 15 minutes and auto-expire after 7 days.";
   startTypewriter(message);
 }
 
@@ -428,6 +486,8 @@ function routeUserEntry(u){
   if (apiOn()){
     apiPost("/login", { loggedInWebApp: false }).then(r => {
       if (r && r.ok){
+        if (typeof r.balance === "number") updateBalanceUI(r.balance);
+        if (r.earnedNow > 0) toast("+" + r.earnedNow + " pts earned!");
         if (r.isNew && !alreadySeen){
           showFirstTimeSplash(u);
         } else {
@@ -444,29 +504,69 @@ function routeUserEntry(u){
   }
 }
 
-/* ---------- Posts feed: cards sorted oldest to newest by default ---------- */
+/* ---------- Posts feed: active Spotlight -> Standard Boost -> Oldest/Newest ---------- */
+function boostRank(p, now){
+  if (!p || !p.activeBoost || Number(p.boostUntil || 0) <= now) return 0;
+  return p.activeBoost === "spotlight" ? 2 : 1;
+}
+
 function getSortedPosts(){
+  const now = Date.now();
   const copy = posts.slice();
-  copy.sort((a, b) => oldestFirst ? (a.ts - b.ts || a.id - b.id) : (b.ts - a.ts || b.id - a.id));
+  copy.sort((a, b) => {
+    const ra = boostRank(a, now);
+    const rb = boostRank(b, now);
+    if (rb !== ra) return rb - ra;
+    return oldestFirst ? (a.ts - b.ts || a.id - b.id) : (b.ts - a.ts || b.id - a.id);
+  });
   return copy;
+}
+
+function triggerBoost(postId, tier){
+  if (!user || !apiOn()) return;
+  apiPost("/boost", { postId, tier }).then(r => {
+    if (r && r.ok){
+      if (typeof r.balance === "number") updateBalanceUI(r.balance);
+      if (Array.isArray(r.posts)) posts = r.posts;
+      renderPosts();
+      toast(tier === "spotlight" ? "Spotlight Boost active (48h)!" : "Standard Boost active (24h)!");
+    } else if (r && r.error === "insufficient_points"){
+      toast("Need " + r.required + " pts (you have " + r.balance + " pts)");
+    } else if (r && r.message){
+      toast(r.message);
+    } else {
+      toast("Could not boost right now");
+    }
+  }).catch(() => toast("Network error"));
 }
 
 function renderPosts(){
   const box = $("postsList");
   box.innerHTML = "";
+  const now = Date.now();
   const sorted = getSortedPosts();
   $("postCountLabel").textContent = sorted.length + (sorted.length === 1 ? " post" : " posts");
   $("sortOrderBtn").textContent = oldestFirst ? "Order: Oldest to Newest" : "Order: Newest to Oldest";
 
   if (!sorted.length){
-    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post—the web app is read-only and updates with new posts every 8 to 15 minutes."));
+    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post and earn points—posts auto-delete after 7 days."));
     return;
   }
 
   sorted.forEach(p => {
-    const card = el("article", "post-card");
+    const activeTier = (p.activeBoost && Number(p.boostUntil || 0) > now) ? p.activeBoost : null;
+    const card = el("article", "post-card" + (activeTier ? " boost-" + activeTier : ""));
     const head = el("div", "post-head");
-    head.appendChild(el("span", "post-user", p.username ? "@" + p.username.replace(/^@+/, "") : (p.name || "member")));
+
+    const left = el("div", "post-author-wrap");
+    left.appendChild(el("span", "post-user", p.username ? "@" + p.username.replace(/^@+/, "") : (p.name || "member")));
+    if (activeTier === "spotlight"){
+      left.appendChild(el("span", "badge spotlight", "Spotlight"));
+    } else if (activeTier === "standard"){
+      left.appendChild(el("span", "badge standard", "Boosted"));
+    }
+    head.appendChild(left);
+
     head.appendChild(el("span", "post-time", p.ts ? new Date(p.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""));
     card.appendChild(head);
 
@@ -487,6 +587,31 @@ function renderPosts(){
       card.appendChild(list);
     }
 
+    // Show boost controls on the current user's own posts
+    if (user && Number(p.uid) === Number(user.id)){
+      const bar = el("div", "boost-bar");
+      const statusText = activeTier
+        ? "Boost active until " + new Date(p.boostUntil).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+        : "Boost your card:";
+      bar.appendChild(el("span", "post-time", statusText));
+
+      const actions = el("div", "boost-actions");
+      const stdBtn = el("button", "boost-btn", "Boost 24h (15 pts)");
+      stdBtn.type = "button";
+      stdBtn.disabled = userBalance < 15;
+      stdBtn.onclick = () => triggerBoost(p.id, "standard");
+
+      const spotBtn = el("button", "boost-btn gold", "Spotlight 48h (30 pts)");
+      spotBtn.type = "button";
+      spotBtn.disabled = userBalance < 30;
+      spotBtn.onclick = () => triggerBoost(p.id, "spotlight");
+
+      actions.appendChild(stdBtn);
+      actions.appendChild(spotBtn);
+      bar.appendChild(actions);
+      card.appendChild(bar);
+    }
+
     box.appendChild(card);
   });
 }
@@ -497,6 +622,7 @@ function loadPosts(){
     if (r && r.ok && Array.isArray(r.posts)){
       const weekMs = 7 * 24 * 60 * 60 * 1000;
       posts = r.posts.filter(p => (Date.now() - Number(p.ts || 0)) < weekMs);
+      if (typeof r.balance === "number") updateBalanceUI(r.balance);
       renderPosts();
     }
   }).catch(() => {});
