@@ -266,7 +266,10 @@ header{padding:32px 0 14px}
   </header>
 
   <div class="controls">
-    <span class="empty" id="postCountLabel" style="margin:0">0 posts</span>
+    <div>
+      <span class="empty" id="postCountLabel" style="margin:0">0 posts</span>
+      <span class="empty" id="cadenceLabel" style="margin:0 0 0 8px">• Bot updates every 8–15 min</span>
+    </div>
     <button class="sort-btn" id="sortOrderBtn" type="button">Order: Oldest to Newest</button>
   </div>
 
@@ -380,7 +383,7 @@ function showFirstTimeSplash(u){
   $("app").hidden = true;
   $("splashScreen").hidden = false;
   $("splashUser").textContent = "Welcome, " + uname;
-  const message = "Promote your links with Employer99. Create posts in the Telegram bot (not in the web app). Members are mentioned when they join, and everyone gets notified of new posts every 10 minutes (up to 5 active posting users).";
+  const message = "Promote your links with Employer99. Create posts in the Telegram bot (not in the web app). Members are mentioned when they join, and new posts are checked and shared every 8 to 15 minutes (up to 5 active posting users).";
   startTypewriter(message);
 }
 
@@ -456,7 +459,7 @@ function renderPosts(){
   $("sortOrderBtn").textContent = oldestFirst ? "Order: Oldest to Newest" : "Order: Newest to Oldest";
 
   if (!sorted.length){
-    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post—the web app is read-only and updates with digests every 10 minutes."));
+    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post—the web app is read-only and updates with new posts every 8 to 15 minutes."));
     return;
   }
 
