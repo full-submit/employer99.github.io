@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employer99</title>
-<meta name="description" content="Employer99 voice workspace.">
+<meta name="description" content="Employer99 creator links showcase.">
 <meta name="theme-color" content="#05070d">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#05070d;--ink:#e6eefc;--muted:#9fb2d4;--accent:#2f7bff;--accent-ink:#fff;--line:#1b2a4a}
+:root{--bg:#05070d;--ink:#e6eefc;--muted:#9fb2d4;--accent:#2f7bff;--accent-ink:#fff;--card:#0c1424;--line:#1b2a4a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
@@ -18,20 +18,20 @@ body{
   color:var(--ink);
   font:17px/1.5 Georgia,"Times New Roman",serif;
 }
-.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px 64px}
 h2.brand{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.05;margin:0;letter-spacing:-.02em}
 .sub{margin:8px 0 0;font:600 .95rem system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
-header{padding:32px 0 12px}
-.empty{color:var(--muted);margin:0}
+header{padding:32px 0 14px}
+.empty{color:var(--muted);margin:14px 0;font-family:system-ui,sans-serif}
 
 .btn{
   display:inline-flex;
   align-items:center;
   justify-content:center;
   gap:8px;
-  padding:12px 24px;
+  padding:11px 22px;
   border-radius:10px;
-  font:600 1rem system-ui,sans-serif;
+  font:600 .98rem system-ui,sans-serif;
   text-decoration:none;
   border:2px solid var(--accent);
   background:var(--accent);
@@ -39,7 +39,7 @@ header{padding:32px 0 12px}
   cursor:pointer;
 }
 .btn.sm{padding:6px 12px;font-size:.82rem;border-radius:8px}
-.btn:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 /* Full screen overlays */
 .screen{
@@ -54,137 +54,165 @@ header{padding:32px 0 12px}
   justify-content:center;
   text-align:center;
 }
-.hero{margin-bottom:24px}
+.hero{margin-bottom:20px}
 .msg0{margin:0 0 18px;color:var(--muted);font-family:system-ui,sans-serif;max-width:380px}
+
+/* Single splash card with NO borders and NO background */
 .splash-card{
-  background:rgba(12,20,36,.78);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:28px 24px;
-  max-width:420px;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:12px 16px;
+  max-width:440px;
   width:100%;
 }
 .splash-title{margin:0 0 10px;font:700 1.35rem system-ui,sans-serif;color:var(--ink)}
-.typewriter-box{min-height:78px;margin:0 0 20px;font:.98rem/1.55 system-ui,sans-serif;color:var(--muted);text-align:left}
-.caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:text-bottom;margin-left:2px;animation:blink .8s steps(1) infinite}
+.typewriter-box{
+  min-height:84px;
+  margin:0;
+  font:.98rem/1.55 system-ui,sans-serif;
+  color:var(--muted);
+  text-align:left;
+}
+.caret{
+  display:inline-block;
+  width:2px;
+  height:1em;
+  background:var(--accent);
+  vertical-align:text-bottom;
+  margin-left:2px;
+  animation:blink .8s steps(1) infinite;
+}
 @keyframes blink{50%{opacity:0}}
 
-/* Splash Next button with explicit background and border */
-#nextBtn{
-  background:linear-gradient(135deg, #2f7bff 0%, #1c58c7 100%);
-  border:2px solid #7fb0ff;
-  color:#ffffff;
-  box-shadow:0 6px 20px rgba(47,123,255,.35);
+/* Button in its own separate div so it never changes the splash card size */
+.splash-action-slot{
+  min-height:54px;
+  margin-top:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 
-/* Top bar */
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:.95rem system-ui,sans-serif;color:var(--muted);margin-top:6px}
+/* Returning user progress bar */
+.progress-box{
+  width:100%;
+  max-width:340px;
+  margin-top:14px;
+}
+.progress-track{
+  width:100%;
+  height:8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  transition:width .12s linear;
+}
+.progress-label{
+  margin-top:8px;
+  font:.85rem system-ui,sans-serif;
+  color:var(--muted);
+}
+
+/* Top bar & sort control */
+.bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  font:.95rem system-ui,sans-serif;
+  color:var(--muted);
+  margin-top:8px;
+}
 .bar b{color:var(--ink)}
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  margin:14px 0 18px;
+  font:.9rem system-ui,sans-serif;
+}
+.sort-btn{
+  padding:8px 14px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  font:600 .88rem system-ui,sans-serif;
+  cursor:pointer;
+}
+.sort-btn:hover{border-color:var(--accent)}
 .linkbtn{color:var(--accent);background:none;border:0;font:inherit;cursor:pointer;padding:0}
 
-/* Frosted glass stacked cards: User card on top of A.I. card, no borders */
-#voiceStage{
-  max-width:520px;
-  margin:28px auto 150px;
-  padding:0 20px;
-  display:flex;
-  flex-direction:column;
-  gap:16px;
+/* Posts feed cards */
+#postsList{display:flex;flex-direction:column;gap:14px}
+.post-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px 18px;
 }
-.frost-card{
-  position:relative;
-  border:none;
-  border-radius:18px;
-  padding:18px 20px 38px;
-  background:rgba(255,255,255,.08);
-  backdrop-filter:blur(18px) saturate(140%);
-  -webkit-backdrop-filter:blur(18px) saturate(140%);
-  box-shadow:0 12px 32px rgba(0,0,0,.35);
-  height:132px;
-  min-height:132px;
-  max-height:132px;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-}
-.frost-card.user-card{
-  background:rgba(47,123,255,.16);
-}
-.frost-card.ai-card{
-  background:rgba(255,255,255,.07);
-}
-.card-head{
+.post-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  font:700 .78rem system-ui,sans-serif;
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  color:var(--muted);
+  gap:10px;
+  margin-bottom:8px;
+  font:700 .88rem system-ui,sans-serif;
 }
-.user-card .card-head{color:#9ec2ff}
-.lyric-line{
-  font:600 1.15rem/1.35 system-ui,sans-serif;
+.post-user{color:var(--accent)}
+.post-time{color:var(--muted);font-weight:500;font-size:.78rem}
+.post-desc{
+  margin:0 0 12px;
   color:var(--ink);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  letter-spacing:.01em;
+  font:.98rem/1.5 system-ui,sans-serif;
+  white-space:pre-wrap;
+  word-break:break-word;
 }
-.lyric-sub{
-  font:.76rem system-ui,sans-serif;
-  color:var(--muted);
-}
-.dl-txt-btn{
-  position:absolute;
-  right:12px;
-  bottom:10px;
-  border:none;
-  border-radius:8px;
-  padding:5px 10px;
-  font:600 .76rem system-ui,sans-serif;
-  background:rgba(255,255,255,.14);
-  color:var(--ink);
-  cursor:pointer;
-}
-.dl-txt-btn:hover{background:rgba(47,123,255,.35)}
-
-/* Bottom centered microphone dock (messaging input and send removed) */
-#micDock{
-  position:fixed;
-  left:0;
-  right:0;
-  bottom:0;
-  z-index:20;
-  background:linear-gradient(to top, rgba(5,7,13,.96), rgba(5,7,13,.75));
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));
+.post-links{
   display:flex;
   flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
+  gap:8px;
 }
-.mic-btn{
-  width:56px;
-  height:56px;
-  border-radius:50%;
-  border:2px solid var(--accent);
-  background:#0c1424;
-  color:var(--ink);
+.post-link{
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  cursor:pointer;
-  font-size:1.35rem;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 12px;
+  border-radius:10px;
+  background:#070d1a;
+  border:1px solid var(--line);
+  color:#9ec2ff;
+  text-decoration:none;
+  font:.88rem system-ui,sans-serif;
+  word-break:break-all;
 }
-.mic-btn.rec{background:#8b1e2b;border-color:#ff5c77;color:#fff}
-.mic-status{font:.82rem system-ui,sans-serif;color:var(--muted)}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.post-link:hover{border-color:var(--accent);color:#fff}
+
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:28px;
+  transform:translateX(-50%);
+  background:var(--accent);
+  color:var(--accent-ink);
+  font:600 .95rem system-ui,sans-serif;
+  padding:10px 18px;
+  border-radius:999px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s;
+  z-index:40;
+}
 #toast.show{opacity:1}
 </style>
 </head>
@@ -192,71 +220,86 @@ header{padding:32px 0 12px}
 
 <!-- Non-Telegram notice screen -->
 <section id="tgOnlyScreen" class="screen" hidden>
-  <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
+  <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Link promo hub</p></div>
   <p class="msg0" id="tgOnlyText">Open this app inside Telegram to continue.</p>
 </section>
 
-<!-- Splash screen greeting user by username with typewriter text -> Next button -->
+<!-- First-time login splash screen: one card with no border/background + separate button div -->
 <section id="splashScreen" class="screen" hidden>
-  <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Proof of work</p></div>
+  <div class="hero">
+    <h2 class="brand">Employer99</h2>
+    <p class="sub">Link promo hub</p>
+  </div>
   <div class="splash-card">
     <p class="splash-title" id="splashUser">Welcome</p>
     <div class="typewriter-box" id="typewriterBox"><span id="typedText"></span><span class="caret" id="typeCaret"></span></div>
+  </div>
+  <div class="splash-action-slot" id="splashActionDiv">
     <button class="btn" id="nextBtn" type="button" hidden>Next</button>
   </div>
 </section>
 
-<!-- Main voice screen -->
+<!-- Returning user progress bar screen -->
+<section id="returnLoaderScreen" class="screen" hidden>
+  <div class="hero">
+    <h2 class="brand">Employer99</h2>
+    <p class="sub">Link promo hub</p>
+  </div>
+  <p class="splash-title" id="returnUserTitle">Loading your links…</p>
+  <div class="progress-box">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0%</div>
+  </div>
+</section>
+
+<!-- Main posts showcase screen -->
 <div class="wrap" id="app" hidden>
   <header>
     <h2 class="brand">Employer99</h2>
-    <p class="sub">Proof of work</p>
+    <p class="sub">Link promo hub</p>
     <div class="bar">
       <span>Hi, <b id="who"></b></span>
-      <button class="linkbtn" id="clearVoiceBtn" type="button">Clear</button>
+      <button class="linkbtn" id="refreshPostsBtn" type="button">Refresh</button>
     </div>
   </header>
-</div>
 
-<!-- User card on top of A.I. card -->
-<main id="voiceStage" hidden>
-  <div class="frost-card user-card" id="userCard">
-    <div class="card-head">
-      <span id="userCardLabel">You</span>
-      <span id="userLyricPos">0 / 20</span>
-    </div>
-    <div class="lyric-line" id="userLyricText">Tap the mic and speak…</div>
-    <div class="lyric-sub" id="userRecState">7s speech + audio capture</div>
-    <button class="dl-txt-btn" id="downloadTxtBtn" type="button" title="Download transcript text file">Download .txt</button>
+  <div class="controls">
+    <span class="empty" id="postCountLabel" style="margin:0">0 posts</span>
+    <button class="sort-btn" id="sortOrderBtn" type="button">Order: Oldest to Newest</button>
   </div>
 
-  <div class="frost-card ai-card" id="aiCard">
-    <div class="card-head">
-      <span>A.I.</span>
-      <span id="aiLyricPos">Standby</span>
-    </div>
-    <div class="lyric-line" id="aiLyricText">A.I. module coming soon…</div>
-    <div class="lyric-sub">A.I. voice reply slot</div>
-  </div>
-</main>
-
-<!-- Centered bottom microphone -->
-<div id="micDock" hidden>
-  <button class="mic-btn" id="micBtn" type="button" aria-label="Microphone speech to text and audio recorder" title="Tap to speak (7s)">🎙️</button>
-  <span class="mic-status" id="micStatus">Tap mic to speak (7s max)</span>
+  <main id="postsList" aria-live="polite"></main>
 </div>
 
 <div id="toast"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-let cfg = {}, user = null, typeTimer = null, notifiedNext = false, activeUserKey = "";
+let cfg = {}, user = null, posts = [], oldestFirst = true;
+let typeTimer = null, notifiedNext = false, activeUserKey = "", pollTimer = null;
 const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
 
-function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
 function formatUsername(u){
   if (!u) return "friend";
   return u.username ? "@" + u.username : (u.first_name || "friend");
+}
+function seenKeyForUser(u){
+  return "employer99_seen_splash_" + (u && u.id ? u.id : "anon");
 }
 
 function apiPost(path, body){
@@ -292,14 +335,27 @@ function getWebAppUser(){
 function showTelegramRequiredScreen(){
   clearInterval(typeTimer);
   $("splashScreen").hidden = true;
+  $("returnLoaderScreen").hidden = true;
   $("app").hidden = true;
-  $("voiceStage").hidden = true;
-  $("micDock").hidden = true;
   $("tgOnlyScreen").hidden = false;
   $("tgOnlyText").textContent = "Open this app inside Telegram to continue.";
 }
 
-/* ---------- Splash screen greeting user by username -> Next button ---------- */
+function openMainContent(){
+  clearInterval(typeTimer);
+  $("tgOnlyScreen").hidden = true;
+  $("splashScreen").hidden = true;
+  $("returnLoaderScreen").hidden = true;
+  $("app").hidden = false;
+  $("who").textContent = formatUsername(user);
+  renderPosts();
+  loadPosts();
+  if (!pollTimer){
+    pollTimer = setInterval(() => { if (!document.hidden && user) loadPosts(); }, 6000);
+  }
+}
+
+/* ---------- First-time splash screen (typewriter + separate button div) ---------- */
 function startTypewriter(fullText){
   clearInterval(typeTimer);
   $("nextBtn").hidden = true;
@@ -314,259 +370,145 @@ function startTypewriter(fullText){
       $("typeCaret").hidden = true;
       $("nextBtn").hidden = false;
     }
-  }, 28);
+  }, 26);
 }
 
-function showSplashScreen(u){
+function showFirstTimeSplash(u){
   const uname = formatUsername(u);
   $("tgOnlyScreen").hidden = true;
+  $("returnLoaderScreen").hidden = true;
   $("app").hidden = true;
-  $("voiceStage").hidden = true;
-  $("micDock").hidden = true;
   $("splashScreen").hidden = false;
   $("splashUser").textContent = "Welcome, " + uname;
-  const message = "Hello " + uname + "! Welcome to Employer99 Proof of Work. Tap Next to continue to your voice workspace.";
+  const message = "Promote your links with Employer99. Create posts in the Telegram bot (not in the web app). Members are mentioned when they join, and everyone gets notified of new posts on a 2-hour cycle.";
   startTypewriter(message);
 }
 
 function onNextClicked(){
   if (!user || !user.id) return showTelegramRequiredScreen();
-  clearInterval(typeTimer);
-  $("typeCaret").hidden = true;
-  $("splashScreen").hidden = true;
-  $("app").hidden = false;
-  $("voiceStage").hidden = false;
-  $("micDock").hidden = false;
-  $("userCardLabel").textContent = formatUsername(user);
+  try { localStorage.setItem(seenKeyForUser(user), "1"); } catch (e) {}
   if (apiOn() && !notifiedNext){
     notifiedNext = true;
     apiPost("/login", { loggedInWebApp: true }).catch(() => {});
   }
+  openMainContent();
 }
 $("nextBtn").onclick = onNextClicked;
 
-/* ---------- Login-only session sync with Worker ---------- */
-function initSession(){
-  if (!user || !user.id) return showTelegramRequiredScreen();
-  $("who").textContent = formatUsername(user);
-  if (!apiOn()) return;
-  apiPost("/login", { loggedInWebApp: false }).catch(() => {});
+/* ---------- Returning user progress bar loader ---------- */
+function showReturningLoader(u){
+  $("tgOnlyScreen").hidden = true;
+  $("splashScreen").hidden = true;
+  $("app").hidden = true;
+  $("returnLoaderScreen").hidden = false;
+  $("returnUserTitle").textContent = "Welcome back, " + formatUsername(u);
+  $("progressFill").style.width = "0%";
+  $("progressLabel").textContent = "0%";
+
+  let pct = 0;
+  const start = Date.now();
+  const duration = 850;
+  const iv = setInterval(() => {
+    pct = Math.min(100, Math.round(((Date.now() - start) / duration) * 100));
+    $("progressFill").style.width = pct + "%";
+    $("progressLabel").textContent = pct + "%";
+    if (pct >= 100){
+      clearInterval(iv);
+      openMainContent();
+    }
+  }, 40);
 }
 
-/* ---------- 20-character lyric-style windowing ---------- */
-const WINDOW_SIZE = 20;
-function getLyricSlice(text, chunkIndex){
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (!clean) return { slice: "", page: 0, totalPages: 0 };
-  const totalPages = Math.ceil(clean.length / WINDOW_SIZE);
-  const idx = chunkIndex == null ? totalPages - 1 : Math.max(0, Math.min(chunkIndex, totalPages - 1));
-  const start = idx * WINDOW_SIZE;
-  return {
-    slice: clean.slice(start, start + WINDOW_SIZE),
-    page: idx + 1,
-    totalPages
-  };
-}
-
-let fullUserTranscript = "";
-let aiFullText = "A.I. module coming soon — we will wire up responses later.";
-let aiPlayTimer = null;
-
-function updateUserLyricCard(text){
-  fullUserTranscript = text;
-  const info = getLyricSlice(text, null);
-  $("userLyricText").textContent = info.slice || "Tap the mic and speak…";
-  $("userLyricPos").textContent = info.totalPages > 1
-    ? "Line " + info.page + "/" + info.totalPages + " (" + info.slice.length + "/20)"
-    : info.slice.length + " / 20";
-}
-
-function playAiLyricPages(text){
-  clearInterval(aiPlayTimer);
-  aiFullText = text;
-  const total = Math.max(1, Math.ceil(text.length / WINDOW_SIZE));
-  let page = 0;
-  const renderPage = () => {
-    const info = getLyricSlice(text, page);
-    $("aiLyricText").textContent = info.slice;
-    $("aiLyricPos").textContent = "Line " + info.page + "/" + info.totalPages;
-    page++;
-    if (page >= total) clearInterval(aiPlayTimer);
-  };
-  renderPage();
-  if (total > 1){
-    aiPlayTimer = setInterval(renderPage, 1600);
-  }
-}
-
-/* ---------- Download microphone speech transcript as .txt ---------- */
-function downloadTranscriptTxt(){
-  const content = (fullUserTranscript || "").trim();
-  if (!content){
-    toast("No speech text to download yet");
-    return;
-  }
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const blob = new Blob([content + "\n"], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "employer99-speech-" + stamp + ".txt";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast("Downloaded .txt");
-}
-$("downloadTxtBtn").onclick = downloadTranscriptTxt;
-
-/* ---------- 7-second microphone: live SpeechRecognition + MediaRecorder voice capture ---------- */
-let recognition = null;
-let mediaRecorder = null;
-let audioChunks = [];
-let audioStream = null;
-let recordedAudioUrl = null;
-let listening = false;
-let stopTimer = null;
-let countdownTimer = null;
-
-function cleanupAudioStream(){
-  if (audioStream){
-    audioStream.getTracks().forEach(t => t.stop());
-    audioStream = null;
-  }
-}
-
-function stopRecordingAll(){
-  clearTimeout(stopTimer);
-  clearInterval(countdownTimer);
-  if (recognition){
-    try { recognition.stop(); } catch(e){}
-  }
-  if (mediaRecorder && mediaRecorder.state !== "inactive"){
-    try { mediaRecorder.stop(); } catch(e){}
-  }
-  cleanupAudioStream();
-  listening = false;
-  $("micBtn").classList.remove("rec");
-  $("micStatus").textContent = "Tap mic to speak (7s max)";
-  $("userRecState").textContent = recordedAudioUrl ? "Voice recorded • ready to download .txt" : "7s speech + audio capture";
-}
-
-async function startOrStopMic(){
-  if (listening){
-    stopRecordingAll();
-    return;
-  }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){
-    toast("Speech recognition not supported here");
-    $("micStatus").textContent = "Speech recognition unavailable on this device";
-    return;
-  }
-
-  // Start SpeechRecognition FIRST so Telegram/Android WebView shows the speech prompt immediately
-  recognition = new SR();
-  recognition.lang = navigator.language || "en-US";
-  recognition.interimResults = true;
-  recognition.continuous = false;
-
-  let finalTranscript = "";
-  updateUserLyricCard("");
-
-  const beginMediaRecorderIfAvailable = async () => {
-    audioChunks = [];
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
-      try {
-        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (!listening){ cleanupAudioStream(); return; }
-        mediaRecorder = new MediaRecorder(audioStream);
-        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-          if (audioChunks.length){
-            if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
-            recordedAudioUrl = URL.createObjectURL(new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" }));
-            $("userRecState").textContent = "Voice recorded • ready to download .txt";
-          }
-          cleanupAudioStream();
-        };
-        mediaRecorder.start(250);
-      } catch (e) {
-        cleanupAudioStream();
+function routeUserEntry(u){
+  let alreadySeen = false;
+  try { alreadySeen = localStorage.getItem(seenKeyForUser(u)) === "1"; } catch (e) {}
+  if (apiOn()){
+    apiPost("/login", { loggedInWebApp: false }).then(r => {
+      if (r && r.ok){
+        if (r.isNew && !alreadySeen){
+          showFirstTimeSplash(u);
+        } else {
+          showReturningLoader(u);
+        }
+      } else {
+        alreadySeen ? showReturningLoader(u) : showFirstTimeSplash(u);
       }
-    }
-  };
-
-  recognition.onstart = () => {
-    listening = true;
-    let left = 7;
-    $("micBtn").classList.add("rec");
-    $("micStatus").textContent = "Listening… " + left + "s remaining";
-    $("userRecState").textContent = "Recording voice & transcribing live…";
-    beginMediaRecorderIfAvailable();
-
-    countdownTimer = setInterval(() => {
-      left--;
-      if (left > 0 && listening){
-        $("micStatus").textContent = "Listening… " + left + "s remaining";
-      }
-    }, 1000);
-
-    stopTimer = setTimeout(() => {
-      if (listening) stopRecordingAll();
-    }, 7000);
-  };
-
-  recognition.onresult = event => {
-    let interim = "";
-    finalTranscript = "";
-    for (let i = 0; i < event.results.length; i++){
-      const piece = event.results[i][0].transcript;
-      if (event.results[i].isFinal) finalTranscript += piece + " ";
-      else interim += piece;
-    }
-    const combined = (finalTranscript + interim).trim();
-    updateUserLyricCard(combined);
-  };
-
-  recognition.onerror = err => {
-    const code = (err && err.error) ? err.error : "speech error";
-    $("micStatus").textContent = "Mic notice (" + code + ") — tap mic to retry";
-    $("userRecState").textContent = code === "not-allowed" ? "Microphone permission denied" : "Speech service unavailable in WebView";
-  };
-
-  recognition.onend = () => {
-    clearTimeout(stopTimer);
-    clearInterval(countdownTimer);
-    if (mediaRecorder && mediaRecorder.state !== "inactive"){
-      try { mediaRecorder.stop(); } catch(e){}
-    }
-    listening = false;
-    $("micBtn").classList.remove("rec");
-    $("micStatus").textContent = "Tap mic to speak (7s max)";
-    if (!fullUserTranscript){
-      $("userLyricText").textContent = "No speech detected";
-      $("userLyricPos").textContent = "0 / 20";
-    } else {
-      playAiLyricPages(aiFullText);
-    }
-  };
-
-  recognition.start();
+    }).catch(() => {
+      alreadySeen ? showReturningLoader(u) : showFirstTimeSplash(u);
+    });
+  } else {
+    alreadySeen ? showReturningLoader(u) : showFirstTimeSplash(u);
+  }
 }
-$("micBtn").onclick = startOrStopMic;
 
-$("clearVoiceBtn").onclick = () => {
-  if (listening) stopRecordingAll();
-  clearInterval(aiPlayTimer);
-  fullUserTranscript = "";
-  updateUserLyricCard("");
-  $("aiLyricText").textContent = "A.I. module coming soon…";
-  $("aiLyricPos").textContent = "Standby";
-  toast("Cleared");
+/* ---------- Posts feed: cards sorted oldest to newest by default ---------- */
+function getSortedPosts(){
+  const copy = posts.slice();
+  copy.sort((a, b) => oldestFirst ? (a.ts - b.ts || a.id - b.id) : (b.ts - a.ts || b.id - a.id));
+  return copy;
+}
+
+function renderPosts(){
+  const box = $("postsList");
+  box.innerHTML = "";
+  const sorted = getSortedPosts();
+  $("postCountLabel").textContent = sorted.length + (sorted.length === 1 ? " post" : " posts");
+  $("sortOrderBtn").textContent = oldestFirst ? "Order: Oldest to Newest" : "Order: Newest to Oldest";
+
+  if (!sorted.length){
+    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post—the web app is read-only and updates with digests every 2 hours."));
+    return;
+  }
+
+  sorted.forEach(p => {
+    const card = el("article", "post-card");
+    const head = el("div", "post-head");
+    head.appendChild(el("span", "post-user", p.username ? "@" + p.username.replace(/^@+/, "") : (p.name || "member")));
+    head.appendChild(el("span", "post-time", p.ts ? new Date(p.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""));
+    card.appendChild(head);
+
+    if (p.description){
+      card.appendChild(el("p", "post-desc", p.description));
+    }
+
+    const links = Array.isArray(p.links) ? p.links : [];
+    if (links.length){
+      const list = el("div", "post-links");
+      links.forEach(url => {
+        const a = el("a", "post-link", url);
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        list.appendChild(a);
+      });
+      card.appendChild(list);
+    }
+
+    box.appendChild(card);
+  });
+}
+
+function loadPosts(){
+  if (!user || !apiOn()) return;
+  apiPost("/posts", {}).then(r => {
+    if (r && r.ok && Array.isArray(r.posts)){
+      posts = r.posts;
+      renderPosts();
+    }
+  }).catch(() => {});
+}
+
+$("sortOrderBtn").onclick = () => {
+  oldestFirst = !oldestFirst;
+  renderPosts();
+};
+$("refreshPostsBtn").onclick = () => {
+  if (!user) return showTelegramRequiredScreen();
+  loadPosts();
+  toast("Refreshed");
 };
 
-/* ---------- boot ---------- */
+/* ---------- Boot ---------- */
 function bootApp(){
   const wa = getWebApp();
   if (wa){
@@ -579,10 +521,9 @@ function bootApp(){
       activeUserKey = key;
       user = waUser;
       notifiedNext = false;
-      showSplashScreen(user);
-      initSession();
+      routeUserEntry(user);
     }
-  } else if ($("splashScreen").hidden && !user){
+  } else if ($("splashScreen").hidden && $("returnLoaderScreen").hidden && !user){
     showTelegramRequiredScreen();
   }
 }
