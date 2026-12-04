@@ -380,7 +380,7 @@ function showFirstTimeSplash(u){
   $("app").hidden = true;
   $("splashScreen").hidden = false;
   $("splashUser").textContent = "Welcome, " + uname;
-  const message = "Promote your links with Employer99. Create posts in the Telegram bot (not in the web app). Members are mentioned when they join, and everyone gets notified of new posts on a 2-hour cycle.";
+  const message = "Promote your links with Employer99. Create posts in the Telegram bot (not in the web app). Members are mentioned when they join, and everyone gets notified of new posts every 10 minutes (up to 5 active posting users).";
   startTypewriter(message);
 }
 
@@ -456,7 +456,7 @@ function renderPosts(){
   $("sortOrderBtn").textContent = oldestFirst ? "Order: Oldest to Newest" : "Order: Newest to Oldest";
 
   if (!sorted.length){
-    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post—the web app is read-only and updates with digests every 2 hours."));
+    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post—the web app is read-only and updates with digests every 10 minutes."));
     return;
   }
 
