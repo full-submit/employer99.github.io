@@ -9,32 +9,35 @@
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
-      --bg: #070b08;
-      --card: rgba(16, 28, 20, 0.85);
-      --border: rgba(52, 211, 153, 0.25);
-      --accent: #22c55e;
-      --accent-soft: rgba(34, 197, 94, 0.16);
-      --text: #ecfdf5;
-      --muted: #9ca3af;
+      --bg: #f3f7ff;
+      --surface: #ffffff;
+      --surface-soft: #eef4ff;
+      --border: #d6e4ff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+      --success: #0284c7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 32px;
+      padding-bottom: 36px;
     }
 
     /* Animated Right-to-Left Top Headline Ticker */
     .ticker-wrap {
       width: 100%;
       overflow: hidden;
-      background: linear-gradient(90deg, #052e16, #064e3b, #052e16);
-      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #1e3a8a, #2563eb, #1e3a8a);
       padding: 8px 0;
       position: sticky;
       top: 0;
       z-index: 50;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.18);
     }
     .ticker-track {
       display: inline-block;
@@ -43,7 +46,7 @@
       animation: ticker-rtl 18s linear infinite;
       font-size: 13px;
       font-weight: 600;
-      color: #6ee7b7;
+      color: #ffffff;
     }
     .ticker-wrap:hover .ticker-track,
     .ticker-wrap:active .ticker-track {
@@ -59,116 +62,310 @@
       margin: 0 auto;
       padding: 14px;
     }
-    .header-card, .composer-card {
-      background: var(--card);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
-      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    .top-row {
+
+    /* Profile + Points Header */
+    .profile-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 10px;
     }
-    .brand {
-      font-size: 18px;
-      font-weight: 700;
-      color: #4ade80;
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .avatar-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-info {
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .username-sub {
+      font-size: 12px;
+      color: var(--muted);
     }
     .points-pill {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
-      color: #86efac;
-      padding: 5px 12px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+      transition: transform 0.25s ease;
     }
+    /* Pulse / Big-and-Small Animation on Re-Login */
+    @keyframes points-breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .points-pill.pulse-repeat {
+      animation: points-breathe 0.9s ease-in-out 3;
+    }
+
     .milestone-bar {
       font-size: 12px;
       color: var(--muted);
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
+      background: var(--surface-soft);
+      padding: 7px 10px;
+      border-radius: 10px;
     }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+
+    /* Avatar Setup Drawer */
+    .avatar-drawer {
+      display: none;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
     }
-    .composer-title {
-      font-size: 13px;
+    .avatar-drawer.open {
+      display: block;
+    }
+    .drawer-title {
+      font-size: 12px;
       font-weight: 700;
-      color: #86efac;
+      color: var(--primary);
       margin-bottom: 8px;
     }
+    .drawer-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    /* 7-Day Horizontal Reward Blocks */
+    .streak-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .streak-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .streak-sub {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .day-block {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 7px 2px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .day-block .d-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+    }
+    .day-block .d-pts {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+      margin-top: 2px;
+    }
+    .day-block.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .day-block.checked .d-label,
+    .day-block.checked .d-pts {
+      color: #ffffff;
+    }
+    .day-block.today-ready {
+      border: 2px solid var(--primary);
+      background: #ffffff;
+    }
+
+    /* Flying Number Particle Animation into Points Pill */
+    .fly-num {
+      position: fixed;
+      z-index: 999;
+      font-size: 16px;
+      font-weight: 900;
+      color: #1d4ed8;
+      background: #dbeafe;
+      border: 1px solid #1d4ed8;
+      border-radius: 999px;
+      padding: 2px 8px;
+      pointer-events: none;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Navigation / Screen Switcher */
+    .screen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .screen-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
     input, textarea {
       width: 100%;
-      background: #0a140e;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
-      padding: 9px 10px;
+      padding: 9px 11px;
       font-size: 13px;
       margin-bottom: 8px;
       font-family: inherit;
     }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
     textarea {
       resize: vertical;
-      min-height: 60px;
+      min-height: 74px;
     }
+
     button {
       border: 1px solid var(--border);
-      background: #0f1f15;
-      color: var(--text);
-      padding: 9px 10px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      padding: 9px 12px;
       border-radius: 10px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     button.primary {
-      background: var(--accent);
-      color: #041309;
-      border-color: var(--accent);
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    button.primary:hover {
+      background: var(--primary-hover);
     }
     button.full {
       width: 100%;
     }
     button:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
       cursor: not-allowed;
     }
+
+    /* Post Cards */
     .post-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
     }
     .post-card.boosted {
-      border-color: #4ade80;
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f0f6ff 100%);
     }
     .post-meta {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .author-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .author-chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
     .badge-boost {
-      color: #4ade80;
-      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
     }
     .post-desc {
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
       margin-bottom: 10px;
       word-break: break-word;
+      color: var(--text);
     }
     .post-footer {
       display: flex;
@@ -177,24 +374,30 @@
       gap: 8px;
     }
     .visit-link {
-      color: #6ee7b7;
+      color: var(--primary);
       text-decoration: none;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
     }
+
+    .hidden {
+      display: none !important;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: #052e16;
-      border: 1px solid #22c55e;
-      color: #ecfdf5;
+      background: #1e3a8a;
+      color: #ffffff;
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 13px;
+      font-weight: 600;
       display: none;
       z-index: 100;
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.28);
     }
   </style>
 </head>
@@ -208,31 +411,70 @@
   </div>
 
   <div class="container">
-    <div class="header-card">
-      <div class="top-row">
-        <div class="brand">Employer99</div>
+    <!-- Top Profile, Points & 7-Day Streak Card -->
+    <div class="card">
+      <div class="profile-row">
+        <div class="profile-left">
+          <button id="avatarBtn" class="avatar-btn" onclick="toggleAvatarDrawer()" title="Set GitHub or Upload Photo">
+            <span id="avatarInitial">E</span>
+          </button>
+          <div class="profile-info">
+            <div id="displayNameLabel" class="brand-title">Employer99 Builder</div>
+            <div id="usernameLabel" class="username-sub">Tap photo to link GitHub or upload</div>
+          </div>
+        </div>
         <div id="pointsBadge" class="points-pill">0 Pts</div>
       </div>
+
+      <!-- Collapsible Avatar Settings (GitHub Username or Cloudflare Upload) -->
+      <div id="avatarDrawer" class="avatar-drawer">
+        <div class="drawer-title">Profile Picture (GitHub or Upload to Cloudflare)</div>
+        <div class="drawer-row">
+          <input id="githubUserInput" type="text" placeholder="GitHub username (e.g. full-submit)" style="margin-bottom:0;" />
+          <button class="primary" onclick="saveGithubAvatar()">Use GitHub</button>
+        </div>
+        <div class="drawer-row" style="margin-bottom:0; align-items:center;">
+          <input id="avatarFileInput" type="file" accept="image/*" style="margin-bottom:0; font-size:11px;" onchange="uploadAvatarFile(event)" />
+        </div>
+      </div>
+
       <div class="milestone-bar">
         <span id="memberCountLabel">Members: --</span>
         <span id="nextMilestoneLabel">Next Milestone: --</span>
       </div>
-      <div class="actions">
-        <button id="checkinBtn" onclick="doCheckin()">Daily +5 Pts</button>
-        <button id="watchAdBtn" class="primary" onclick="watchRewardAd()">Watch Ad +3 Pts</button>
-        <button onclick="loadPosts()">Refresh Feed</button>
+
+      <!-- 7-Day Horizontal Reward Blocks -->
+      <div class="streak-header">
+        <span class="streak-title">7-Day Check-In Blocks</span>
+        <span id="streakStatusLabel" class="streak-sub">Day 0 / 7</span>
+      </div>
+      <div id="daysGrid" class="days-grid"></div>
+
+      <div class="actions-row">
+        <button id="checkinBtn" class="primary" onclick="doCheckin()">Check In Today</button>
+        <button id="watchAdBtn" onclick="watchRewardAd()">Watch Ad +3 Pts</button>
       </div>
     </div>
 
-    <!-- Direct In-App Project Submission -->
-    <div class="composer-card">
-      <div class="composer-title">Share a Real Build or Tool (7-Day Card)</div>
-      <textarea id="postDescInput" placeholder="Describe your project or tool (min 15 chars)..."></textarea>
-      <input id="postUrlInput" type="url" placeholder="https://your-project-link.com" />
+    <!-- SCREEN 1: Create / Edit Post Screen (Default when 0 posts, or opened via "+ New Post") -->
+    <div id="createScreen" class="card">
+      <div class="screen-header">
+        <span class="screen-title">Create Project Post (7-Day Card)</span>
+        <button id="backToFeedBtn" class="hidden" onclick="showFeedScreen()">View Feed</button>
+      </div>
+      <textarea id="postDescInput" placeholder="Describe your Java, JS, or Bash tool/project (min 15 chars)..."></textarea>
+      <input id="postUrlInput" type="url" placeholder="https://github.com/your-project" />
       <button id="publishBtn" class="primary full" onclick="submitPost()">Publish to Feed</button>
     </div>
 
-    <div id="feedList"></div>
+    <!-- SCREEN 2: Auto-Updating Feed Screen (Starts here automatically when posts exist) -->
+    <div id="feedScreen" class="hidden">
+      <div class="screen-header" style="padding: 0 2px;">
+        <span class="screen-title">Live Community Feed</span>
+        <button class="primary" onclick="showCreateScreen()">+ Create Post</button>
+      </div>
+      <div id="feedList"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -240,8 +482,9 @@
   <script>
     // === CONFIGURATION ===
     const WORKER_URL = "https://employer99-worker.full-submit.workers.dev";
-    const ADSGRAM_BLOCK_ID = "63792"; // Employer99 Reward Block ID
+    const ADSGRAM_BLOCK_ID = "63792";
     const ADSGRAM_DEBUG = true; // Set to false once verified in production
+    const AUTO_REFRESH_MS = 15000; // Auto-refresh feed every 15 seconds
 
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
@@ -253,10 +496,13 @@
       id: "demo_user_1",
       username: "builder",
       first_name: "Builder",
+      photo_url: "",
     };
 
     let currentUser = null;
     let AdController = null;
+    let userForcedCreateScreen = false;
+    let hasAnimatedFirstLogin = false;
 
     function initAdsGram() {
       if (window.Adsgram && ADSGRAM_BLOCK_ID) {
@@ -277,6 +523,26 @@
       }, 3200);
     }
 
+    function todayUTC() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showCreateScreen() {
+      userForcedCreateScreen = true;
+      document.getElementById("createScreen").classList.remove("hidden");
+      document.getElementById("feedScreen").classList.add("hidden");
+    }
+
+    function showFeedScreen() {
+      userForcedCreateScreen = false;
+      document.getElementById("createScreen").classList.add("hidden");
+      document.getElementById("feedScreen").classList.remove("hidden");
+    }
+
+    function toggleAvatarDrawer() {
+      document.getElementById("avatarDrawer").classList.toggle("open");
+    }
+
     function updateMilestoneUI(milestone) {
       if (!milestone) return;
       document.getElementById("headlineTicker").textContent = milestone.headline;
@@ -284,13 +550,104 @@
       document.getElementById("nextMilestoneLabel").textContent = `Next Milestone: ${milestone.nextMilestone}`;
     }
 
+    function renderSevenDayBlocks(user) {
+      const grid = document.getElementById("daysGrid");
+      const streak = user.streakDays || 0;
+      const checkedToday = user.lastCheckinDate === todayUTC();
+      const nextDayIndex = checkedToday ? streak : (streak % 7) + 1;
+
+      document.getElementById("streakStatusLabel").textContent = `Day ${streak} / 7`;
+      const checkinBtn = document.getElementById("checkinBtn");
+      checkinBtn.textContent = checkedToday ? "Checked In Today ✓" : `Check In (Day ${nextDayIndex})`;
+      checkinBtn.disabled = checkedToday;
+
+      let html = "";
+      for (let d = 1; d <= 7; d++) {
+        const isChecked = d <= streak;
+        const isTodayReady = !checkedToday && d === nextDayIndex;
+        const ptsLabel = d === 7 ? "+8" : "+1";
+        html += `
+          <div id="dayBlock_${d}" class="day-block ${isChecked ? "checked" : ""} ${isTodayReady ? "today-ready" : ""}">
+            <span class="d-label">D${d}</span>
+            <span class="d-pts">${isChecked ? "✓" : ptsLabel}</span>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
     function updateUserUI(user) {
       if (!user) return;
       currentUser = user;
       document.getElementById("pointsBadge").textContent = `${user.points || 0} Pts`;
+
+      const displayName = user.firstName || "Builder";
+      const handleText = user.username ? `@${user.username}` : `ID: ${user.userId}`;
+      document.getElementById("displayNameLabel").textContent = displayName;
+      document.getElementById("usernameLabel").textContent = user.githubUsername
+        ? `${handleText} · github.com/${user.githubUsername}`
+        : handleText;
+
+      if (user.githubUsername) {
+        document.getElementById("githubUserInput").value = user.githubUsername;
+      }
+
+      const avatarBtn = document.getElementById("avatarBtn");
+      if (user.avatarUrl) {
+        avatarBtn.innerHTML = `<img src="${escapeHtml(user.avatarUrl)}" alt="Avatar" />`;
+      } else {
+        avatarBtn.innerHTML = `<span>${escapeHtml(displayName.charAt(0).toUpperCase())}</span>`;
+      }
+
+      renderSevenDayBlocks(user);
+    }
+
+    // Animate numbers flying from the 7-day blocks into the top Points badge
+    function animateNumbersIntoPoints(dayCount, awardedPoints, onComplete) {
+      const badge = document.getElementById("pointsBadge");
+      const targetRect = badge.getBoundingClientRect();
+      const blocksToAnimate = Math.max(1, Math.min(7, dayCount));
+
+      for (let i = 1; i <= blocksToAnimate; i++) {
+        const blockEl = document.getElementById(`dayBlock_${i}`) || document.getElementById("daysGrid");
+        const startRect = blockEl.getBoundingClientRect();
+
+        const particle = document.createElement("div");
+        particle.className = "fly-num";
+        particle.textContent = i === 7 ? "+8" : "+1";
+        particle.style.left = `${startRect.left + startRect.width / 2 - 14}px`;
+        particle.style.top = `${startRect.top}px`;
+        document.body.appendChild(particle);
+
+        const dx = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
+        const dy = targetRect.top + targetRect.height / 2 - startRect.top;
+
+        setTimeout(() => {
+          particle.style.transform = `translate(${dx}px, ${dy}px) scale(0.6)`;
+          particle.style.opacity = "0";
+        }, i * 90);
+
+        setTimeout(() => {
+          particle.remove();
+          if (i === blocksToAnimate && typeof onComplete === "function") {
+            onComplete();
+          }
+        }, i * 90 + 760);
+      }
+    }
+
+    // Trigger big-and-small pulse when user logs in on repeat visits
+    function triggerRepeatLoginPulse() {
+      const badge = document.getElementById("pointsBadge");
+      badge.classList.remove("pulse-repeat");
+      void badge.offsetWidth;
+      badge.classList.add("pulse-repeat");
     }
 
     async function loginUser() {
+      const visitKey = `employer99_visited_${tgUser.id}`;
+      const isRepeatVisit = localStorage.getItem(visitKey) === "1";
+
       try {
         const res = await fetch(`${WORKER_URL}/login`, {
           method: "POST",
@@ -299,16 +656,90 @@
             userId: String(tgUser.id),
             username: tgUser.username || "",
             firstName: tgUser.first_name || "Builder",
+            photoUrl: tgUser.photo_url || "",
           }),
         });
         const data = await res.json();
         if (data.ok) {
           updateUserUI(data.user);
           updateMilestoneUI(data.milestone);
+
+          if (!isRepeatVisit) {
+            // First login: run flying number animation once into points
+            localStorage.setItem(visitKey, "1");
+            animateNumbersIntoPoints(Math.max(1, data.user.streakDays || 1), data.user.points);
+          } else {
+            // Subsequent logins: pulse the points badge big and small
+            triggerRepeatLoginPulse();
+          }
         }
       } catch (e) {
         showToast("Connection error during login");
       }
+    }
+
+    async function saveGithubAvatar() {
+      const gh = document.getElementById("githubUserInput").value.trim();
+      if (!gh) {
+        showToast("Enter your GitHub username first");
+        return;
+      }
+      try {
+        const res = await fetch(`${WORKER_URL}/profile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: String(tgUser.id), githubUsername: gh }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          updateUserUI(data.user);
+          document.getElementById("avatarDrawer").classList.remove("open");
+          showToast("GitHub profile picture saved!");
+        } else {
+          showToast(data.error || "Could not update GitHub avatar");
+        }
+      } catch (e) {
+        showToast("Network error saving avatar");
+      }
+    }
+
+    // Resize uploaded image to 128x128 JPEG and upload to Cloudflare KV
+    function uploadAvatarFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 128, 128);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+
+          try {
+            const res = await fetch(`${WORKER_URL}/profile`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ userId: String(tgUser.id), avatarDataUrl: dataUrl }),
+            });
+            const data = await res.json();
+            if (data.ok) {
+              updateUserUI(data.user);
+              document.getElementById("avatarDrawer").classList.remove("open");
+              showToast("Profile photo uploaded to Cloudflare!");
+            } else {
+              showToast(data.error || "Upload failed");
+            }
+          } catch (err) {
+            showToast("Error uploading image");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     async function submitPost() {
@@ -345,7 +776,8 @@
           urlEl.value = "";
           updateUserUI(data.user);
           showToast("Published to Employer99!");
-          loadPosts();
+          showFeedScreen();
+          await loadPosts(true);
         } else {
           showToast(data.error || "Could not publish post");
         }
@@ -356,27 +788,37 @@
       }
     }
 
-    async function loadPosts() {
+    async function loadPosts(isInitial = false) {
       try {
         const res = await fetch(`${WORKER_URL}/posts`);
         const data = await res.json();
         if (!data.ok) return;
 
         updateMilestoneUI(data.milestone);
-        const list = document.getElementById("feedList");
-        if (!data.posts.length) {
-          list.innerHTML = `<div class="post-card"><div class="post-desc">No active projects yet. Use the form above or message the bot with a 15+ char description and an https:// link!</div></div>`;
-          return;
+        const posts = data.posts || [];
+        const backBtn = document.getElementById("backToFeedBtn");
+
+        if (posts.length > 0) {
+          backBtn.classList.remove("hidden");
+          if (isInitial || !userForcedCreateScreen) {
+            showFeedScreen();
+          }
+        } else {
+          backBtn.classList.add("hidden");
+          showCreateScreen();
         }
 
-        const now = Date.now();
-        list.innerHTML = data.posts
+        const list = document.getElementById("feedList");
+        list.innerHTML = posts
           .map((p) => {
-            const isBoosted = (p.boostUntil || 0) > now;
+            const isBoosted = (p.boostUntil || 0) > Date.now();
+            const avatarHtml = p.authorAvatar
+              ? `<img src="${escapeHtml(p.authorAvatar)}" alt="" />`
+              : "";
             return `
               <div class="post-card ${isBoosted ? "boosted" : ""}">
                 <div class="post-meta">
-                  <span>${escapeHtml(p.authorName)}</span>
+                  <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}</span>
                   <span>${isBoosted ? '<span class="badge-boost">⚡ BOOSTED</span>' : "7d active"}</span>
                 </div>
                 <div class="post-desc">${escapeHtml(p.description)}</div>
@@ -389,7 +831,7 @@
           })
           .join("");
       } catch (e) {
-        showToast("Could not refresh feed");
+        // Silent retry on background auto-refresh
       }
     }
 
@@ -404,21 +846,29 @@
         });
         const data = await res.json();
         if (data.ok) {
-          updateUserUI(data.user);
-          showToast(`+${data.awarded} Daily Points claimed!`);
+          animateNumbersIntoPoints(data.dayNumber, data.awarded, () => {
+            updateUserUI(data.user);
+            triggerRepeatLoginPulse();
+          });
+          if (data.isSeventhDay) {
+            showToast(`🎉 7-Day Streak Complete! +${data.awarded} Pts added to Cloudflare!`);
+          } else if (data.wasSkipped) {
+            showToast(`Streak restarted at Day 1 (+${data.awarded} Pt saved)`);
+          } else {
+            showToast(`Day ${data.dayNumber}/7 checked! +${data.awarded} Pt added!`);
+          }
         } else {
           showToast(data.error || "Check-in unavailable");
+          btn.disabled = false;
         }
-      } finally {
+      } catch (e) {
         btn.disabled = false;
       }
     }
 
     async function watchRewardAd() {
       const btn = document.getElementById("watchAdBtn");
-      if (!AdController) {
-        initAdsGram();
-      }
+      if (!AdController) initAdsGram();
       if (!AdController) {
         showToast("AdsGram SDK not ready yet");
         return;
@@ -426,10 +876,7 @@
 
       btn.disabled = true;
       try {
-        // Show AdsGram rewarded ad and wait for full completion
         await AdController.show();
-
-        // Claim server-verified points after full ad completion
         const res = await fetch(`${WORKER_URL}/reward-ad`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -438,12 +885,12 @@
         const data = await res.json();
         if (data.ok) {
           updateUserUI(data.user);
+          triggerRepeatLoginPulse();
           showToast(`+${data.awarded} Pts earned! (${data.remainingToday} left today)`);
         } else {
           showToast(data.error || "Reward claim blocked");
         }
       } catch (err) {
-        // Handles ad skipped, error, or empty fill gracefully
         showToast("Ad not completed or no ad available right now");
       } finally {
         btn.disabled = false;
@@ -479,7 +926,8 @@
     }
 
     initAdsGram();
-    loginUser().then(loadPosts);
+    loginUser().then(() => loadPosts(true));
+    setInterval(() => loadPosts(false), AUTO_REFRESH_MS);
   </script>
 </body>
 </html>
