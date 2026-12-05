@@ -10,7 +10,7 @@
   <style>
     :root {
       --bg: #070b08;
-      --card: rgba(16, 28, 20, 0.88);
+      --card: rgba(16, 28, 20, 0.85);
       --border: rgba(52, 211, 153, 0.25);
       --accent: #22c55e;
       --accent-soft: rgba(34, 197, 94, 0.16);
@@ -99,11 +99,32 @@
       grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
     }
+    .composer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #86efac;
+      margin-bottom: 8px;
+    }
+    input, textarea {
+      width: 100%;
+      background: #0a140e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
     button {
       border: 1px solid var(--border);
       background: #0f1f15;
       color: var(--text);
-      padding: 9px 8px;
+      padding: 9px 10px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
@@ -114,52 +135,13 @@
       color: #041309;
       border-color: var(--accent);
     }
+    button.full {
+      width: 100%;
+    }
     button:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
-
-    /* In-App Post Composer */
-    .composer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .composer-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #86efac;
-    }
-    .composer-hint {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .field {
-      width: 100%;
-      background: #0a140e;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      padding: 10px;
-      font-size: 13px;
-      margin-bottom: 8px;
-      font-family: inherit;
-    }
-    .field:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    textarea.field {
-      resize: vertical;
-      min-height: 64px;
-    }
-    .submit-btn {
-      width: 100%;
-      padding: 10px;
-      font-size: 13px;
-    }
-
     .post-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -213,8 +195,6 @@
       font-size: 13px;
       display: none;
       z-index: 100;
-      max-width: 90%;
-      text-align: center;
     }
   </style>
 </head>
@@ -244,15 +224,12 @@
       </div>
     </div>
 
-    <!-- In-App Project Submission Card -->
+    <!-- Direct In-App Project Submission -->
     <div class="composer-card">
-      <div class="composer-header">
-        <span class="composer-title">Share a Project or Tool</span>
-        <span class="composer-hint">7d live • 10m cooldown</span>
-      </div>
-      <textarea id="postDesc" class="field" maxlength="240" placeholder="Describe your Java tool, tutorial, or project (min 15 chars)..."></textarea>
-      <input id="postUrl" class="field" type="url" placeholder="https://github.com/yourname/project" />
-      <button id="publishBtn" class="primary submit-btn" onclick="submitPost()">Publish to Feed</button>
+      <div class="composer-title">Share a Real Build or Tool (7-Day Card)</div>
+      <textarea id="postDescInput" placeholder="Describe your project or tool (min 15 chars)..."></textarea>
+      <input id="postUrlInput" type="url" placeholder="https://your-project-link.com" />
+      <button id="publishBtn" class="primary full" onclick="submitPost()">Publish to Feed</button>
     </div>
 
     <div id="feedList"></div>
@@ -263,7 +240,7 @@
   <script>
     // === CONFIGURATION ===
     const WORKER_URL = "https://employer99-worker.full-submit.workers.dev";
-    const ADSGRAM_BLOCK_ID = "YOUR_ADSGRAM_BLOCK_ID"; // Paste numeric blockId from partner.adsgram.ai
+    const ADSGRAM_BLOCK_ID = "63792"; // Employer99 Reward Block ID
     const ADSGRAM_DEBUG = true; // Set to false once verified in production
 
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -282,7 +259,7 @@
     let AdController = null;
 
     function initAdsGram() {
-      if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "YOUR_ADSGRAM_BLOCK_ID") {
+      if (window.Adsgram && ADSGRAM_BLOCK_ID) {
         AdController = window.Adsgram.init({
           blockId: String(ADSGRAM_BLOCK_ID),
           debug: ADSGRAM_DEBUG,
@@ -334,57 +311,20 @@
       }
     }
 
-    async function loadPosts() {
-      try {
-        const res = await fetch(`${WORKER_URL}/posts`);
-        const data = await res.json();
-        if (!data.ok) return;
-
-        updateMilestoneUI(data.milestone);
-        const list = document.getElementById("feedList");
-        if (!data.posts.length) {
-          list.innerHTML = `<div class="post-card"><div class="post-desc">No active projects yet. Use the form above to share your first build!</div></div>`;
-          return;
-        }
-
-        const now = Date.now();
-        list.innerHTML = data.posts
-          .map((p) => {
-            const isBoosted = (p.boostUntil || 0) > now;
-            return `
-              <div class="post-card ${isBoosted ? "boosted" : ""}">
-                <div class="post-meta">
-                  <span>${escapeHtml(p.authorName)}</span>
-                  <span>${isBoosted ? '<span class="badge-boost">BOOSTED</span>' : "7d active"}</span>
-                </div>
-                <div class="post-desc">${escapeHtml(p.description)}</div>
-                <div class="post-footer">
-                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open Link</a>
-                  <button onclick="boostPost('${escapeHtml(p.id)}')">Boost (5 Pts)</button>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-      } catch (e) {
-        showToast("Could not refresh feed");
-      }
-    }
-
     async function submitPost() {
-      const descEl = document.getElementById("postDesc");
-      const urlEl = document.getElementById("postUrl");
+      const descEl = document.getElementById("postDescInput");
+      const urlEl = document.getElementById("postUrlInput");
       const btn = document.getElementById("publishBtn");
 
       const description = descEl.value.trim();
       const url = urlEl.value.trim();
 
       if (description.length < 15) {
-        showToast("Description must be at least 15 characters");
+        showToast("Write at least 15 characters describing your build");
         return;
       }
       if (!/^https:\/\/[^\s]+$/i.test(url)) {
-        showToast("Enter a valid https:// link");
+        showToast("Enter a valid https:// URL");
         return;
       }
 
@@ -404,15 +344,52 @@
           descEl.value = "";
           urlEl.value = "";
           updateUserUI(data.user);
-          showToast("Project published to Employer99!");
+          showToast("Published to Employer99!");
           loadPosts();
         } else {
           showToast(data.error || "Could not publish post");
         }
       } catch (e) {
-        showToast("Network error while publishing");
+        showToast("Network error publishing post");
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    async function loadPosts() {
+      try {
+        const res = await fetch(`${WORKER_URL}/posts`);
+        const data = await res.json();
+        if (!data.ok) return;
+
+        updateMilestoneUI(data.milestone);
+        const list = document.getElementById("feedList");
+        if (!data.posts.length) {
+          list.innerHTML = `<div class="post-card"><div class="post-desc">No active projects yet. Use the form above or message the bot with a 15+ char description and an https:// link!</div></div>`;
+          return;
+        }
+
+        const now = Date.now();
+        list.innerHTML = data.posts
+          .map((p) => {
+            const isBoosted = (p.boostUntil || 0) > now;
+            return `
+              <div class="post-card ${isBoosted ? "boosted" : ""}">
+                <div class="post-meta">
+                  <span>${escapeHtml(p.authorName)}</span>
+                  <span>${isBoosted ? '<span class="badge-boost">⚡ BOOSTED</span>' : "7d active"}</span>
+                </div>
+                <div class="post-desc">${escapeHtml(p.description)}</div>
+                <div class="post-footer">
+                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open Link ↗</a>
+                  <button onclick="boostPost('${escapeHtml(p.id)}')">Boost (5 Pts)</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (e) {
+        showToast("Could not refresh feed");
       }
     }
 
@@ -443,14 +420,16 @@
         initAdsGram();
       }
       if (!AdController) {
-        showToast("Add your AdsGram blockId first");
+        showToast("AdsGram SDK not ready yet");
         return;
       }
 
       btn.disabled = true;
       try {
+        // Show AdsGram rewarded ad and wait for full completion
         await AdController.show();
 
+        // Claim server-verified points after full ad completion
         const res = await fetch(`${WORKER_URL}/reward-ad`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -464,6 +443,7 @@
           showToast(data.error || "Reward claim blocked");
         }
       } catch (err) {
+        // Handles ad skipped, error, or empty fill gracefully
         showToast("Ad not completed or no ad available right now");
       } finally {
         btn.disabled = false;
