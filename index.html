@@ -481,7 +481,7 @@
 
   <script>
     // === CONFIGURATION ===
-    const WORKER_URL = "https://employer99-worker.full-submit.workers.dev";
+    const WORKER_URL = "https://employer99.balandinoalex.workers.dev";
     const ADSGRAM_BLOCK_ID = "63792";
     const ADSGRAM_DEBUG = true; // Set to false once verified in production
     const AUTO_REFRESH_MS = 15000; // Auto-refresh feed every 15 seconds
@@ -502,7 +502,6 @@
     let currentUser = null;
     let AdController = null;
     let userForcedCreateScreen = false;
-    let hasAnimatedFirstLogin = false;
 
     function initAdsGram() {
       if (window.Adsgram && ADSGRAM_BLOCK_ID) {
@@ -665,11 +664,9 @@
           updateMilestoneUI(data.milestone);
 
           if (!isRepeatVisit) {
-            // First login: run flying number animation once into points
             localStorage.setItem(visitKey, "1");
             animateNumbersIntoPoints(Math.max(1, data.user.streakDays || 1), data.user.points);
           } else {
-            // Subsequent logins: pulse the points badge big and small
             triggerRepeatLoginPulse();
           }
         }
