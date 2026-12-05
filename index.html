@@ -1,669 +1,505 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Employer99</title>
-<meta name="description" content="Employer99 creator links showcase.">
-<meta name="theme-color" content="#05070d">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root{--bg:#05070d;--ink:#e6eefc;--muted:#9fb2d4;--accent:#2f7bff;--accent-ink:#fff;--card:#0c1424;--line:#1b2a4a;--gold:#f5b942}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{
-  margin:0;
-  min-height:100vh;
-  background:radial-gradient(circle at 20% 15%, #0e1d3b 0%, #05070d 55%, #03050a 100%);
-  color:var(--ink);
-  font:17px/1.5 Georgia,"Times New Roman",serif;
-}
-.wrap{max-width:640px;margin:0 auto;padding:0 20px 64px}
-h2.brand{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.05;margin:0;letter-spacing:-.02em}
-.sub{margin:8px 0 0;font:600 .95rem system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
-header{padding:32px 0 14px}
-.empty{color:var(--muted);margin:14px 0;font-family:system-ui,sans-serif}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Employer99 — Builder Showcase</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Official AdsGram Mini App SDK -->
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b08;
+      --card: rgba(16, 28, 20, 0.88);
+      --border: rgba(52, 211, 153, 0.25);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --text: #ecfdf5;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 32px;
+    }
 
-.btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  padding:11px 22px;
-  border-radius:10px;
-  font:600 .98rem system-ui,sans-serif;
-  text-decoration:none;
-  border:2px solid var(--accent);
-  background:var(--accent);
-  color:var(--accent-ink);
-  cursor:pointer;
-}
-.btn.sm{padding:6px 12px;font-size:.82rem;border-radius:8px}
-.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+    /* Animated Right-to-Left Top Headline Ticker */
+    .ticker-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(90deg, #052e16, #064e3b, #052e16);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: ticker-rtl 18s linear infinite;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6ee7b7;
+    }
+    .ticker-wrap:hover .ticker-track,
+    .ticker-wrap:active .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes ticker-rtl {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
 
-/* Full screen overlays */
-.screen{
-  position:fixed;
-  inset:0;
-  z-index:30;
-  background:radial-gradient(circle at 50% 25%, #0f2144 0%, #05070d 70%);
-  padding:24px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-}
-.hero{margin-bottom:20px}
-.msg0{margin:0 0 18px;color:var(--muted);font-family:system-ui,sans-serif;max-width:380px}
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .header-card, .composer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: #4ade80;
+    }
+    .points-pill {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: #86efac;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .milestone-bar {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #0f1f15;
+      color: var(--text);
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #041309;
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-/* Single splash card with NO borders and NO background */
-.splash-card{
-  background:transparent;
-  border:none;
-  border-radius:0;
-  padding:12px 16px;
-  max-width:440px;
-  width:100%;
-}
-.splash-title{margin:0 0 10px;font:700 1.35rem system-ui,sans-serif;color:var(--ink)}
-.typewriter-box{
-  min-height:84px;
-  margin:0;
-  font:.98rem/1.55 system-ui,sans-serif;
-  color:var(--muted);
-  text-align:left;
-}
-.caret{
-  display:inline-block;
-  width:2px;
-  height:1em;
-  background:var(--accent);
-  vertical-align:text-bottom;
-  margin-left:2px;
-  animation:blink .8s steps(1) infinite;
-}
-@keyframes blink{50%{opacity:0}}
+    /* In-App Post Composer */
+    .composer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .composer-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #86efac;
+    }
+    .composer-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .field {
+      width: 100%;
+      background: #0a140e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+    .field:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea.field {
+      resize: vertical;
+      min-height: 64px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+    }
 
-/* Button in its own separate div so it never changes the splash card size */
-.splash-action-slot{
-  min-height:54px;
-  margin-top:16px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-/* Returning user progress bar */
-.progress-box{
-  width:100%;
-  max-width:340px;
-  margin-top:14px;
-}
-.progress-track{
-  width:100%;
-  height:8px;
-  border-radius:999px;
-  background:rgba(255,255,255,.12);
-  overflow:hidden;
-}
-.progress-fill{
-  height:100%;
-  width:0%;
-  background:var(--accent);
-  transition:width .12s linear;
-}
-.progress-label{
-  margin-top:8px;
-  font:.85rem system-ui,sans-serif;
-  color:var(--muted);
-}
-
-/* Top bar & points badge */
-.bar{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  align-items:center;
-  justify-content:space-between;
-  font:.95rem system-ui,sans-serif;
-  color:var(--muted);
-  margin-top:8px;
-}
-.bar b{color:var(--ink)}
-.bar-right{display:flex;align-items:center;gap:12px}
-.pts-pill{
-  padding:4px 10px;
-  border-radius:999px;
-  background:rgba(47,123,255,.16);
-  border:1px solid rgba(47,123,255,.45);
-  color:#bcd6ff;
-  font:700 .84rem system-ui,sans-serif;
-}
-.controls{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  align-items:center;
-  justify-content:space-between;
-  margin:14px 0 18px;
-  font:.9rem system-ui,sans-serif;
-}
-.sort-btn{
-  padding:8px 14px;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background:var(--card);
-  color:var(--ink);
-  font:600 .88rem system-ui,sans-serif;
-  cursor:pointer;
-}
-.sort-btn:hover{border-color:var(--accent)}
-.linkbtn{color:var(--accent);background:none;border:0;font:inherit;cursor:pointer;padding:0}
-
-/* Posts feed cards */
-#postsList{display:flex;flex-direction:column;gap:14px}
-.post-card{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:16px 18px;
-}
-.post-card.boost-standard{
-  border-color:rgba(47,123,255,.65);
-  box-shadow:0 0 0 1px rgba(47,123,255,.25);
-}
-.post-card.boost-spotlight{
-  border-color:rgba(245,185,66,.75);
-  box-shadow:0 0 18px rgba(245,185,66,.12);
-}
-.post-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:8px;
-  font:700 .88rem system-ui,sans-serif;
-}
-.post-author-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.post-user{color:var(--accent)}
-.badge{
-  font:700 .72rem system-ui,sans-serif;
-  padding:2px 8px;
-  border-radius:999px;
-  letter-spacing:.03em;
-  text-transform:uppercase;
-}
-.badge.standard{background:rgba(47,123,255,.2);color:#9ec2ff;border:1px solid rgba(47,123,255,.45)}
-.badge.spotlight{background:rgba(245,185,66,.2);color:#ffd885;border:1px solid rgba(245,185,66,.55)}
-.post-time{color:var(--muted);font-weight:500;font-size:.78rem}
-.post-desc{
-  margin:0 0 12px;
-  color:var(--ink);
-  font:.98rem/1.5 system-ui,sans-serif;
-  white-space:pre-wrap;
-  word-break:break-word;
-}
-.post-links{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-.post-link{
-  display:inline-flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:9px 12px;
-  border-radius:10px;
-  background:#070d1a;
-  border:1px solid var(--line);
-  color:#9ec2ff;
-  text-decoration:none;
-  font:.88rem system-ui,sans-serif;
-  word-break:break-all;
-}
-.post-link:hover{border-color:var(--accent);color:#fff}
-
-.boost-bar{
-  margin-top:12px;
-  padding-top:10px;
-  border-top:1px solid var(--line);
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  align-items:center;
-  justify-content:space-between;
-}
-.boost-actions{display:flex;flex-wrap:wrap;gap:8px}
-.boost-btn{
-  padding:6px 11px;
-  border-radius:8px;
-  border:1px solid var(--line);
-  background:#070d1a;
-  color:var(--ink);
-  font:600 .8rem system-ui,sans-serif;
-  cursor:pointer;
-}
-.boost-btn:hover:not(:disabled){border-color:var(--accent)}
-.boost-btn.gold:hover:not(:disabled){border-color:var(--gold);color:#ffd885}
-.boost-btn:disabled{opacity:.45;cursor:not-allowed}
-
-#toast{
-  position:fixed;
-  left:50%;
-  bottom:28px;
-  transform:translateX(-50%);
-  background:var(--accent);
-  color:var(--accent-ink);
-  font:600 .95rem system-ui,sans-serif;
-  padding:10px 18px;
-  border-radius:999px;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .25s;
-  z-index:40;
-}
-#toast.show{opacity:1}
-</style>
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .post-card.boosted {
+      border-color: #4ade80;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
+    }
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .badge-boost {
+      color: #4ade80;
+      font-weight: 700;
+    }
+    .post-desc {
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .post-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .visit-link {
+      color: #6ee7b7;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #052e16;
+      border: 1px solid #22c55e;
+      color: #ecfdf5;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 100;
+      max-width: 90%;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
 
-<!-- Non-Telegram notice screen -->
-<section id="tgOnlyScreen" class="screen" hidden>
-  <div class="hero"><h2 class="brand">Employer99</h2><p class="sub">Link promo hub</p></div>
-  <p class="msg0" id="tgOnlyText">Open this app inside Telegram to continue.</p>
-</section>
-
-<!-- First-time login splash screen: one card with no border/background + separate button div -->
-<section id="splashScreen" class="screen" hidden>
-  <div class="hero">
-    <h2 class="brand">Employer99</h2>
-    <p class="sub">Link promo hub</p>
-  </div>
-  <div class="splash-card">
-    <p class="splash-title" id="splashUser">Welcome</p>
-    <div class="typewriter-box" id="typewriterBox"><span id="typedText"></span><span class="caret" id="typeCaret"></span></div>
-  </div>
-  <div class="splash-action-slot" id="splashActionDiv">
-    <button class="btn" id="nextBtn" type="button" hidden>Next</button>
-  </div>
-</section>
-
-<!-- Returning user progress bar screen -->
-<section id="returnLoaderScreen" class="screen" hidden>
-  <div class="hero">
-    <h2 class="brand">Employer99</h2>
-    <p class="sub">Link promo hub</p>
-  </div>
-  <p class="splash-title" id="returnUserTitle">Loading your links…</p>
-  <div class="progress-box">
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
+  <!-- Animated Right-to-Left Milestone Headline -->
+  <div class="ticker-wrap" title="Tap or hover to pause">
+    <div id="headlineTicker" class="ticker-track">
+      Loading Employer99 community milestones...
     </div>
-    <div class="progress-label" id="progressLabel">0%</div>
   </div>
-</section>
 
-<!-- Main posts showcase screen -->
-<div class="wrap" id="app" hidden>
-  <header>
-    <h2 class="brand">Employer99</h2>
-    <p class="sub">Link promo hub</p>
-    <div class="bar">
-      <span>Hi, <b id="who"></b></span>
-      <div class="bar-right">
-        <span class="pts-pill" id="pointsBadge">0 pts</span>
-        <button class="linkbtn" id="refreshPostsBtn" type="button">Refresh</button>
+  <div class="container">
+    <div class="header-card">
+      <div class="top-row">
+        <div class="brand">Employer99</div>
+        <div id="pointsBadge" class="points-pill">0 Pts</div>
+      </div>
+      <div class="milestone-bar">
+        <span id="memberCountLabel">Members: --</span>
+        <span id="nextMilestoneLabel">Next Milestone: --</span>
+      </div>
+      <div class="actions">
+        <button id="checkinBtn" onclick="doCheckin()">Daily +5 Pts</button>
+        <button id="watchAdBtn" class="primary" onclick="watchRewardAd()">Watch Ad +3 Pts</button>
+        <button onclick="loadPosts()">Refresh Feed</button>
       </div>
     </div>
-  </header>
 
-  <div class="controls">
-    <div>
-      <span class="empty" id="postCountLabel" style="margin:0">0 posts</span>
-      <span class="empty" id="cadenceLabel" style="margin:0 0 0 8px">• Updates every 8–15 min • Auto-deletes after 7d</span>
+    <!-- In-App Project Submission Card -->
+    <div class="composer-card">
+      <div class="composer-header">
+        <span class="composer-title">Share a Project or Tool</span>
+        <span class="composer-hint">7d live • 10m cooldown</span>
+      </div>
+      <textarea id="postDesc" class="field" maxlength="240" placeholder="Describe your Java tool, tutorial, or project (min 15 chars)..."></textarea>
+      <input id="postUrl" class="field" type="url" placeholder="https://github.com/yourname/project" />
+      <button id="publishBtn" class="primary submit-btn" onclick="submitPost()">Publish to Feed</button>
     </div>
-    <button class="sort-btn" id="sortOrderBtn" type="button">Order: Oldest to Newest</button>
+
+    <div id="feedList"></div>
   </div>
 
-  <main id="postsList" aria-live="polite"></main>
-</div>
+  <div id="toast" class="toast"></div>
 
-<div id="toast"></div>
+  <script>
+    // === CONFIGURATION ===
+    const WORKER_URL = "https://employer99-worker.full-submit.workers.dev";
+    const ADSGRAM_BLOCK_ID = "YOUR_ADSGRAM_BLOCK_ID"; // Paste numeric blockId from partner.adsgram.ai
+    const ADSGRAM_DEBUG = true; // Set to false once verified in production
 
-<script>
-const $ = id => document.getElementById(id);
-let cfg = {}, user = null, posts = [], userBalance = 0, oldestFirst = true;
-let typeTimer = null, notifiedNext = false, activeUserKey = "", pollTimer = null;
-const apiOn = () => cfg.api && cfg.api.indexOf("YOUR") < 0;
-
-function toast(msg){
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove("show"), 2200);
-}
-function el(tag, cls, text){
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-}
-function formatUsername(u){
-  if (!u) return "friend";
-  return u.username ? "@" + u.username : (u.first_name || "friend");
-}
-function seenKeyForUser(u){
-  return "employer99_seen_splash_" + (u && u.id ? u.id : "anon");
-}
-function updateBalanceUI(pts){
-  userBalance = Number(pts || 0);
-  $("pointsBadge").textContent = userBalance + " pts";
-}
-
-function apiPost(path, body){
-  const payload = Object.assign({
-    initData: user && user.initData,
-    waUser: user ? { id: user.id, first_name: user.first_name, username: user.username } : null
-  }, body);
-  return fetch(cfg.api + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  }).then(r => r.json());
-}
-
-/* ---------- Telegram WebApp detection ---------- */
-function getWebApp(){
-  return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-}
-function getWebAppUser(){
-  const wa = getWebApp();
-  if (!wa) return null;
-  const u = wa.initDataUnsafe && wa.initDataUnsafe.user;
-  if (!u || !u.id) return null;
-  return {
-    id: u.id,
-    name: u.username ? "@" + u.username : (u.first_name || "friend"),
-    first_name: u.first_name || "",
-    username: u.username || "",
-    initData: wa.initData || ""
-  };
-}
-
-function showTelegramRequiredScreen(){
-  clearInterval(typeTimer);
-  $("splashScreen").hidden = true;
-  $("returnLoaderScreen").hidden = true;
-  $("app").hidden = true;
-  $("tgOnlyScreen").hidden = false;
-  $("tgOnlyText").textContent = "Open this app inside Telegram to continue.";
-}
-
-function openMainContent(){
-  clearInterval(typeTimer);
-  $("tgOnlyScreen").hidden = true;
-  $("splashScreen").hidden = true;
-  $("returnLoaderScreen").hidden = true;
-  $("app").hidden = false;
-  $("who").textContent = formatUsername(user);
-  renderPosts();
-  loadPosts();
-  if (!pollTimer){
-    pollTimer = setInterval(() => { if (!document.hidden && user) loadPosts(); }, 6000);
-  }
-}
-
-/* ---------- First-time splash screen (typewriter + separate button div) ---------- */
-function startTypewriter(fullText){
-  clearInterval(typeTimer);
-  $("nextBtn").hidden = true;
-  $("typedText").textContent = "";
-  $("typeCaret").hidden = false;
-  let idx = 0;
-  typeTimer = setInterval(() => {
-    idx++;
-    $("typedText").textContent = fullText.slice(0, idx);
-    if (idx >= fullText.length){
-      clearInterval(typeTimer);
-      $("typeCaret").hidden = true;
-      $("nextBtn").hidden = false;
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
-  }, 26);
-}
 
-function showFirstTimeSplash(u){
-  const uname = formatUsername(u);
-  $("tgOnlyScreen").hidden = true;
-  $("returnLoaderScreen").hidden = true;
-  $("app").hidden = true;
-  $("splashScreen").hidden = false;
-  $("splashUser").textContent = "Welcome, " + uname;
-  const message = "Promote your links with Employer99. Create posts in the Telegram bot to earn points, then spend points here to Boost your cards to the top. New posts are checked every 8 to 15 minutes and auto-expire after 7 days.";
-  startTypewriter(message);
-}
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {
+      id: "demo_user_1",
+      username: "builder",
+      first_name: "Builder",
+    };
 
-function onNextClicked(){
-  if (!user || !user.id) return showTelegramRequiredScreen();
-  try { localStorage.setItem(seenKeyForUser(user), "1"); } catch (e) {}
-  if (apiOn() && !notifiedNext){
-    notifiedNext = true;
-    apiPost("/login", { loggedInWebApp: true }).catch(() => {});
-  }
-  openMainContent();
-}
-$("nextBtn").onclick = onNextClicked;
+    let currentUser = null;
+    let AdController = null;
 
-/* ---------- Returning user progress bar loader ---------- */
-function showReturningLoader(u){
-  $("tgOnlyScreen").hidden = true;
-  $("splashScreen").hidden = true;
-  $("app").hidden = true;
-  $("returnLoaderScreen").hidden = false;
-  $("returnUserTitle").textContent = "Welcome back, " + formatUsername(u);
-  $("progressFill").style.width = "0%";
-  $("progressLabel").textContent = "0%";
-
-  let pct = 0;
-  const start = Date.now();
-  const duration = 850;
-  const iv = setInterval(() => {
-    pct = Math.min(100, Math.round(((Date.now() - start) / duration) * 100));
-    $("progressFill").style.width = pct + "%";
-    $("progressLabel").textContent = pct + "%";
-    if (pct >= 100){
-      clearInterval(iv);
-      openMainContent();
-    }
-  }, 40);
-}
-
-function routeUserEntry(u){
-  let alreadySeen = false;
-  try { alreadySeen = localStorage.getItem(seenKeyForUser(u)) === "1"; } catch (e) {}
-  if (apiOn()){
-    apiPost("/login", { loggedInWebApp: false }).then(r => {
-      if (r && r.ok){
-        if (typeof r.balance === "number") updateBalanceUI(r.balance);
-        if (r.earnedNow > 0) toast("+" + r.earnedNow + " pts earned!");
-        if (r.isNew && !alreadySeen){
-          showFirstTimeSplash(u);
-        } else {
-          showReturningLoader(u);
-        }
-      } else {
-        alreadySeen ? showReturningLoader(u) : showFirstTimeSplash(u);
+    function initAdsGram() {
+      if (window.Adsgram && ADSGRAM_BLOCK_ID && ADSGRAM_BLOCK_ID !== "YOUR_ADSGRAM_BLOCK_ID") {
+        AdController = window.Adsgram.init({
+          blockId: String(ADSGRAM_BLOCK_ID),
+          debug: ADSGRAM_DEBUG,
+        });
       }
-    }).catch(() => {
-      alreadySeen ? showReturningLoader(u) : showFirstTimeSplash(u);
-    });
-  } else {
-    alreadySeen ? showReturningLoader(u) : showFirstTimeSplash(u);
-  }
-}
-
-/* ---------- Posts feed: active Spotlight -> Standard Boost -> Oldest/Newest ---------- */
-function boostRank(p, now){
-  if (!p || !p.activeBoost || Number(p.boostUntil || 0) <= now) return 0;
-  return p.activeBoost === "spotlight" ? 2 : 1;
-}
-
-function getSortedPosts(){
-  const now = Date.now();
-  const copy = posts.slice();
-  copy.sort((a, b) => {
-    const ra = boostRank(a, now);
-    const rb = boostRank(b, now);
-    if (rb !== ra) return rb - ra;
-    return oldestFirst ? (a.ts - b.ts || a.id - b.id) : (b.ts - a.ts || b.id - a.id);
-  });
-  return copy;
-}
-
-function triggerBoost(postId, tier){
-  if (!user || !apiOn()) return;
-  apiPost("/boost", { postId, tier }).then(r => {
-    if (r && r.ok){
-      if (typeof r.balance === "number") updateBalanceUI(r.balance);
-      if (Array.isArray(r.posts)) posts = r.posts;
-      renderPosts();
-      toast(tier === "spotlight" ? "Spotlight Boost active (48h)!" : "Standard Boost active (24h)!");
-    } else if (r && r.error === "insufficient_points"){
-      toast("Need " + r.required + " pts (you have " + r.balance + " pts)");
-    } else if (r && r.message){
-      toast(r.message);
-    } else {
-      toast("Could not boost right now");
-    }
-  }).catch(() => toast("Network error"));
-}
-
-function renderPosts(){
-  const box = $("postsList");
-  box.innerHTML = "";
-  const now = Date.now();
-  const sorted = getSortedPosts();
-  $("postCountLabel").textContent = sorted.length + (sorted.length === 1 ? " post" : " posts");
-  $("sortOrderBtn").textContent = oldestFirst ? "Order: Oldest to Newest" : "Order: Newest to Oldest";
-
-  if (!sorted.length){
-    box.appendChild(el("p", "empty", "No link ads posted yet. Send your description and links to the Telegram bot to post and earn points—posts auto-delete after 7 days."));
-    return;
-  }
-
-  sorted.forEach(p => {
-    const activeTier = (p.activeBoost && Number(p.boostUntil || 0) > now) ? p.activeBoost : null;
-    const card = el("article", "post-card" + (activeTier ? " boost-" + activeTier : ""));
-    const head = el("div", "post-head");
-
-    const left = el("div", "post-author-wrap");
-    left.appendChild(el("span", "post-user", p.username ? "@" + p.username.replace(/^@+/, "") : (p.name || "member")));
-    if (activeTier === "spotlight"){
-      left.appendChild(el("span", "badge spotlight", "Spotlight"));
-    } else if (activeTier === "standard"){
-      left.appendChild(el("span", "badge standard", "Boosted"));
-    }
-    head.appendChild(left);
-
-    head.appendChild(el("span", "post-time", p.ts ? new Date(p.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""));
-    card.appendChild(head);
-
-    if (p.description){
-      card.appendChild(el("p", "post-desc", p.description));
     }
 
-    const links = Array.isArray(p.links) ? p.links : [];
-    if (links.length){
-      const list = el("div", "post-links");
-      links.forEach(url => {
-        const a = el("a", "post-link", url);
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        list.appendChild(a);
-      });
-      card.appendChild(list);
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 3200);
     }
 
-    // Show boost controls on the current user's own posts
-    if (user && Number(p.uid) === Number(user.id)){
-      const bar = el("div", "boost-bar");
-      const statusText = activeTier
-        ? "Boost active until " + new Date(p.boostUntil).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
-        : "Boost your card:";
-      bar.appendChild(el("span", "post-time", statusText));
-
-      const actions = el("div", "boost-actions");
-      const stdBtn = el("button", "boost-btn", "Boost 24h (15 pts)");
-      stdBtn.type = "button";
-      stdBtn.disabled = userBalance < 15;
-      stdBtn.onclick = () => triggerBoost(p.id, "standard");
-
-      const spotBtn = el("button", "boost-btn gold", "Spotlight 48h (30 pts)");
-      spotBtn.type = "button";
-      spotBtn.disabled = userBalance < 30;
-      spotBtn.onclick = () => triggerBoost(p.id, "spotlight");
-
-      actions.appendChild(stdBtn);
-      actions.appendChild(spotBtn);
-      bar.appendChild(actions);
-      card.appendChild(bar);
+    function updateMilestoneUI(milestone) {
+      if (!milestone) return;
+      document.getElementById("headlineTicker").textContent = milestone.headline;
+      document.getElementById("memberCountLabel").textContent = `Members: ${milestone.memberCount}`;
+      document.getElementById("nextMilestoneLabel").textContent = `Next Milestone: ${milestone.nextMilestone}`;
     }
 
-    box.appendChild(card);
-  });
-}
-
-function loadPosts(){
-  if (!user || !apiOn()) return;
-  apiPost("/posts", {}).then(r => {
-    if (r && r.ok && Array.isArray(r.posts)){
-      const weekMs = 7 * 24 * 60 * 60 * 1000;
-      posts = r.posts.filter(p => (Date.now() - Number(p.ts || 0)) < weekMs);
-      if (typeof r.balance === "number") updateBalanceUI(r.balance);
-      renderPosts();
+    function updateUserUI(user) {
+      if (!user) return;
+      currentUser = user;
+      document.getElementById("pointsBadge").textContent = `${user.points || 0} Pts`;
     }
-  }).catch(() => {});
-}
 
-$("sortOrderBtn").onclick = () => {
-  oldestFirst = !oldestFirst;
-  renderPosts();
-};
-$("refreshPostsBtn").onclick = () => {
-  if (!user) return showTelegramRequiredScreen();
-  loadPosts();
-  toast("Refreshed");
-};
-
-/* ---------- Boot ---------- */
-function bootApp(){
-  const wa = getWebApp();
-  if (wa){
-    try { wa.ready(); wa.expand(); } catch(e){}
-  }
-  const waUser = getWebAppUser();
-  if (waUser){
-    const key = waUser.id + ":" + (waUser.initData || "");
-    if (!user || key !== activeUserKey){
-      activeUserKey = key;
-      user = waUser;
-      notifiedNext = false;
-      routeUserEntry(user);
+    async function loginUser() {
+      try {
+        const res = await fetch(`${WORKER_URL}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: String(tgUser.id),
+            username: tgUser.username || "",
+            firstName: tgUser.first_name || "Builder",
+          }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          updateUserUI(data.user);
+          updateMilestoneUI(data.milestone);
+        }
+      } catch (e) {
+        showToast("Connection error during login");
+      }
     }
-  } else if ($("splashScreen").hidden && $("returnLoaderScreen").hidden && !user){
-    showTelegramRequiredScreen();
-  }
-}
 
-fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).catch(() => {}).finally(() => {
-  bootApp();
-  if (!user){
-    setTimeout(() => { if (!user) bootApp(); }, 400);
-  }
-});
-</script>
+    async function loadPosts() {
+      try {
+        const res = await fetch(`${WORKER_URL}/posts`);
+        const data = await res.json();
+        if (!data.ok) return;
+
+        updateMilestoneUI(data.milestone);
+        const list = document.getElementById("feedList");
+        if (!data.posts.length) {
+          list.innerHTML = `<div class="post-card"><div class="post-desc">No active projects yet. Use the form above to share your first build!</div></div>`;
+          return;
+        }
+
+        const now = Date.now();
+        list.innerHTML = data.posts
+          .map((p) => {
+            const isBoosted = (p.boostUntil || 0) > now;
+            return `
+              <div class="post-card ${isBoosted ? "boosted" : ""}">
+                <div class="post-meta">
+                  <span>${escapeHtml(p.authorName)}</span>
+                  <span>${isBoosted ? '<span class="badge-boost">BOOSTED</span>' : "7d active"}</span>
+                </div>
+                <div class="post-desc">${escapeHtml(p.description)}</div>
+                <div class="post-footer">
+                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open Link</a>
+                  <button onclick="boostPost('${escapeHtml(p.id)}')">Boost (5 Pts)</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (e) {
+        showToast("Could not refresh feed");
+      }
+    }
+
+    async function submitPost() {
+      const descEl = document.getElementById("postDesc");
+      const urlEl = document.getElementById("postUrl");
+      const btn = document.getElementById("publishBtn");
+
+      const description = descEl.value.trim();
+      const url = urlEl.value.trim();
+
+      if (description.length < 15) {
+        showToast("Description must be at least 15 characters");
+        return;
+      }
+      if (!/^https:\/\/[^\s]+$/i.test(url)) {
+        showToast("Enter a valid https:// link");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${WORKER_URL}/posts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: String(tgUser.id),
+            description,
+            url,
+          }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          descEl.value = "";
+          urlEl.value = "";
+          updateUserUI(data.user);
+          showToast("Project published to Employer99!");
+          loadPosts();
+        } else {
+          showToast(data.error || "Could not publish post");
+        }
+      } catch (e) {
+        showToast("Network error while publishing");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doCheckin() {
+      const btn = document.getElementById("checkinBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${WORKER_URL}/checkin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: String(tgUser.id) }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          updateUserUI(data.user);
+          showToast(`+${data.awarded} Daily Points claimed!`);
+        } else {
+          showToast(data.error || "Check-in unavailable");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function watchRewardAd() {
+      const btn = document.getElementById("watchAdBtn");
+      if (!AdController) {
+        initAdsGram();
+      }
+      if (!AdController) {
+        showToast("Add your AdsGram blockId first");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        await AdController.show();
+
+        const res = await fetch(`${WORKER_URL}/reward-ad`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: String(tgUser.id) }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          updateUserUI(data.user);
+          showToast(`+${data.awarded} Pts earned! (${data.remainingToday} left today)`);
+        } else {
+          showToast(data.error || "Reward claim blocked");
+        }
+      } catch (err) {
+        showToast("Ad not completed or no ad available right now");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function boostPost(postId) {
+      try {
+        const res = await fetch(`${WORKER_URL}/boost`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: String(tgUser.id), postId }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          updateUserUI(data.user);
+          showToast("Post boosted for 24h!");
+          loadPosts();
+        } else {
+          showToast(data.error || "Boost failed");
+        }
+      } catch (e) {
+        showToast("Boost error");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    initAdsGram();
+    loginUser().then(loadPosts);
+  </script>
 </body>
 </html>
