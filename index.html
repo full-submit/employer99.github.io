@@ -42,14 +42,41 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       text-align: center;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     .splash-screen.fade-out {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+    }
+    .splash-top-bar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10001;
+    }
+    .splash-menu-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+    }
+    .splash-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
     }
     .splash-badge {
       background: rgba(255, 255, 255, 0.16);
@@ -60,14 +87,14 @@
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .splash-typewriter {
       font-size: 28px;
       font-weight: 900;
       min-height: 42px;
       letter-spacing: 0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .splash-cursor {
       display: inline-block;
@@ -88,6 +115,43 @@
       margin-bottom: 16px;
       min-height: 20px;
     }
+    .splash-profile-card {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+      text-align: left;
+    }
+    .splash-profile-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .splash-profile-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .splash-profile-sub {
+      font-size: 11.5px;
+      color: #dbeafe;
+      margin-top: 2px;
+    }
+    .splash-users-pill {
+      background: #ffffff;
+      color: #1e3a8a;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+    }
     .splash-tg-cta {
       display: inline-flex;
       align-items: center;
@@ -100,7 +164,8 @@
       padding: 11px 16px;
       font-size: 12.5px;
       font-weight: 900;
-      margin-top: 6px;
+      max-width: 340px;
+      width: 100%;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
     }
     .splash-tg-cta:hover {
@@ -116,7 +181,7 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.48);
-      z-index: 200;
+      z-index: 10020;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.25s ease;
@@ -132,7 +197,7 @@
       bottom: 0;
       width: 305px;
       max-width: 86vw;
-      z-index: 210;
+      z-index: 10030;
       background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 55%, #1e40af 100%);
       color: #ffffff;
       display: flex;
@@ -477,27 +542,6 @@
       50% { transform: scale(1.16); }
     }
     .points-pill.pulse-repeat { animation: points-breathe 0.9s ease-in-out 3; }
-
-    .tg-upgrade-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      text-decoration: none;
-      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
-      color: #ffffff;
-      border: 1px solid #1e40af;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.18);
-    }
-    .tg-upgrade-btn:hover {
-      background: linear-gradient(90deg, #1e40af 0%, #1d4ed8 100%);
-    }
 
     .checkin-box {
       border-top: 1px solid var(--border);
@@ -892,7 +936,7 @@
       font-size: 12.5px;
       font-weight: 600;
       display: none;
-      z-index: 300;
+      z-index: 10100;
       box-shadow: 0 6px 18px rgba(30, 58, 138, 0.28);
       max-width: 90%;
       text-align: center;
@@ -901,13 +945,32 @@
 </head>
 <body>
 
-<!-- INFINITE LOOPING RUSSIAN <-> ENGLISH SPLASH SCREEN (LOADING BAR HIDDEN) -->
-<div id="splashScreen" class="splash-screen">
+<!-- BROWSER SPLASH SCREEN (HIDDEN IMMEDIATELY FOR DETECTED TELEGRAM WEBAPP USERS) -->
+<div id="splashScreen" class="splash-screen hidden">
+  <div class="splash-top-bar">
+    <button class="splash-menu-btn" onclick="openSideMenu()" title="View Members Profiles">
+      ☰ Members <span id="splashMenuCount" style="background:#ffffff; color:#1e3a8a; padding:1px 6px; border-radius:999px; font-size:11px;">0</span>
+    </button>
+    <span style="font-size:11px; font-weight:800; color:#dbeafe; background:rgba(255,255,255,0.14); padding:5px 10px; border-radius:999px;">Browser View</span>
+  </div>
+
   <div class="splash-badge">Builder Collaboration Network</div>
   <div class="splash-typewriter">
     <span id="splashTitleText"></span><span class="splash-cursor"></span>
   </div>
   <div id="splashSubText" class="splash-sub">Работодатель99 · Employer99</div>
+
+  <!-- Browser Profile Card Showing Present Users Count -->
+  <div id="splashProfileCard" class="splash-profile-card">
+    <div class="splash-profile-row">
+      <div>
+        <div id="splashUserName" class="splash-profile-title">Browser Builder</div>
+        <div class="splash-profile-sub">Open side menu to browse member profiles</div>
+      </div>
+      <div id="splashUsersPresentBadge" class="splash-users-pill">0 Users</div>
+    </div>
+  </div>
+
   <a
     id="splashTelegramBtn"
     href="https://t.me/Employer99_bot"
@@ -952,6 +1015,7 @@
   <div id="sideMembersList" class="side-members-scroll"></div>
 </aside>
 
+<!-- MAIN TELEGRAM WEBAPP SCREEN -->
 <div id="mainAppShell" class="app-shell">
   <!-- Animated Right-to-Left Milestone Headline -->
   <div class="ticker-wrap" title="Tap or hover to pause">
@@ -975,22 +1039,11 @@
           </button>
           <div class="profile-info">
             <div id="displayNameLabel" class="brand-title">Employer99 Builder</div>
-            <div id="usernameLabel" class="username-sub">Detecting environment...</div>
+            <div id="usernameLabel" class="username-sub">Telegram Mini App</div>
           </div>
         </div>
         <div id="pointsBadge" class="points-pill">0 Pts</div>
       </div>
-
-      <!-- Browser Prompt Button to Log into Telegram for Full Native Experience -->
-      <a
-        id="browserTelegramBtn"
-        href="https://t.me/Employer99_bot"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="tg-upgrade-btn hidden"
-      >
-        <span>📲 Log into Telegram for best experience (access all features)</span>
-      </a>
 
       <!-- Collapsible Avatar Settings -->
       <div id="avatarDrawer" class="avatar-drawer">
@@ -1085,7 +1138,6 @@
 
 <script>
   const WORKER_URL = "https://employer99.balandinoalex.workers.dev";
-  const TELEGRAM_BOT_URL = "https://t.me/Employer99_bot";
   const ADSGRAM_BLOCK_ID = "63792";
   const ADSGRAM_DEBUG = false;
   const AUTO_REFRESH_MS = 12000;
@@ -1098,9 +1150,13 @@
     tg.initDataUnsafe.user.id
   );
 
-  // In browser mode: keep splash screen active and hide main app screen
-  if (!isTelegramEnv) {
+  // Detected Telegram WebApp goes straight to main content without login or splash
+  if (isTelegramEnv) {
+    document.getElementById("splashScreen").classList.add("hidden");
+    document.getElementById("mainAppShell").classList.remove("hidden");
+  } else {
     document.getElementById("mainAppShell").classList.add("hidden");
+    document.getElementById("splashScreen").classList.remove("hidden");
   }
 
   function applyTelegramHudClearance() {
@@ -1123,43 +1179,33 @@
     applyTelegramHudClearance();
   }
 
-  // === CONTINUOUS RUSSIAN <-> ENGLISH LOOPING SPLASH SCREEN (NO LOADING BAR) ===
-  let splashLoopActive = true;
+  // === CONTINUOUS RUSSIAN <-> ENGLISH LOOPING SPLASH SCREEN FOR BROWSER (NO LOADING BAR) ===
+  function runBrowserSplashLoop() {
+    if (isTelegramEnv) return;
 
-  function runLoopingSplashScreen() {
     const titleEl = document.getElementById("splashTitleText");
     const subEl = document.getElementById("splashSubText");
-    const splashEl = document.getElementById("splashScreen");
 
     const phrases = [
-      { title: "Работодатель99", sub: "Сеть разработчиков · Вход в систему..." },
-      { title: "Employer99", sub: "Builder Network · Syncing workspace..." },
+      { title: "Работодатель99", sub: "Сеть разработчиков · Открыть в Telegram" },
+      { title: "Employer99", sub: "Builder Network · Open in Telegram" },
     ];
 
     let phraseIdx = 0;
 
     function cyclePhrase() {
-      if (!splashLoopActive) return;
+      if (isTelegramEnv) return;
       const current = phrases[phraseIdx % phrases.length];
       subEl.textContent = current.sub;
 
       let charIdx = 0;
       const typeTimer = setInterval(() => {
-        if (!splashLoopActive) {
-          clearInterval(typeTimer);
-          return;
-        }
         charIdx++;
         titleEl.textContent = current.title.slice(0, charIdx);
         if (charIdx >= current.title.length) {
           clearInterval(typeTimer);
           setTimeout(() => {
-            if (!splashLoopActive) return;
             const eraseTimer = setInterval(() => {
-              if (!splashLoopActive) {
-                clearInterval(eraseTimer);
-                return;
-              }
               charIdx--;
               titleEl.textContent = current.title.slice(0, Math.max(0, charIdx));
               if (charIdx <= 0) {
@@ -1174,15 +1220,6 @@
     }
 
     cyclePhrase();
-
-    // Only exit splash screen when inside Telegram Mini App
-    if (isTelegramEnv) {
-      setTimeout(() => {
-        if (splashLoopActive) {
-          splashEl.classList.add("fade-out");
-        }
-      }, 3400);
-    }
   }
 
   function resolveActiveUser() {
@@ -1217,6 +1254,8 @@
   let AdController = null;
   let activeTab = "feed";
   let isCheckinMinimized = false;
+
+  document.getElementById("splashUserName").textContent = activeUser.first_name;
 
   function initAdsGram() {
     if (window.Adsgram && ADSGRAM_BLOCK_ID) {
@@ -1310,7 +1349,10 @@
       if (!data.ok) return;
 
       const members = data.members || [];
-      document.getElementById("sideMemberCount").textContent = data.totalMembers || members.length;
+      const totalCount = data.totalMembers || members.length;
+      document.getElementById("sideMemberCount").textContent = totalCount;
+      document.getElementById("splashMenuCount").textContent = totalCount;
+      document.getElementById("splashUsersPresentBadge").textContent = `${totalCount} ${totalCount === 1 ? "User" : "Users"}`;
 
       const redBellUsers = members.filter((m) => m.hasRedBell).length;
       const blueBellUsers = members.filter((m) => m.hasBlueBell).length;
@@ -1378,7 +1420,6 @@
     }
   }
 
-  // On splash screen / browser: only open side menu with member profiles, never open cards
   function handleMemberClick(threadId) {
     if (!isTelegramEnv) {
       openSideMenu();
@@ -1419,6 +1460,10 @@
   function updateMilestoneUI(milestone) {
     if (!milestone) return;
     document.getElementById("headlineTicker").textContent = milestone.headline;
+    if (typeof milestone.memberCount === "number") {
+      document.getElementById("splashUsersPresentBadge").textContent = `${milestone.memberCount} ${milestone.memberCount === 1 ? "User" : "Users"}`;
+      document.getElementById("splashMenuCount").textContent = milestone.memberCount;
+    }
   }
 
   function renderSevenDayBlocks(user) {
@@ -1461,16 +1506,13 @@
     const pts = user.points || 0;
     document.getElementById("pointsBadge").textContent = `${pts} Pts`;
 
-    const isBrowser = user.authSource === "browser" || !isTelegramEnv;
     const displayName = user.firstName || "Builder";
-    const envLabel = isBrowser ? "Browser · Splash Mode" : "Telegram Mini App";
-    const handleText = user.username ? `@${user.username}` : `${envLabel} · ${pts} Pts`;
+    const handleText = user.username ? `@${user.username}` : `Telegram Mini App · ${pts} Pts`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
       ? `${handleText} · github.com/${user.githubUsername}`
       : handleText;
-
-    document.getElementById("browserTelegramBtn").classList.toggle("hidden", !isBrowser);
+    document.getElementById("splashUserName").textContent = displayName;
 
     const avatarBtn = document.getElementById("avatarBtn");
     if (user.avatarUrl) {
@@ -2081,7 +2123,9 @@
       .replace(/"/g, "&quot;");
   }
 
-  runLoopingSplashScreen();
+  if (!isTelegramEnv) {
+    runBrowserSplashLoop();
+  }
   initAdsGram();
   loginUser().then(() => {
     loadGlobalMembers();
