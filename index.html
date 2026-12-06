@@ -123,8 +123,8 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 295px;
-      max-width: 84vw;
+      width: 305px;
+      max-width: 86vw;
       z-index: 210;
       background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 55%, #1e40af 100%);
       color: #ffffff;
@@ -164,6 +164,43 @@
       font-size: 12px;
       font-weight: 800;
     }
+    .side-sort-bar {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.16);
+      flex-shrink: 0;
+    }
+    .side-sort-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbeafe;
+    }
+    .side-sort-select {
+      width: auto;
+      min-width: 145px;
+      margin-bottom: 0;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #ffffff;
+      color: #1e3a8a;
+      border: none;
+      border-radius: 8px;
+    }
+    .side-legend {
+      padding: 6px 12px;
+      font-size: 10.5px;
+      color: #dbeafe;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
     .side-members-scroll {
       flex: 1;
       overflow-y: auto;
@@ -192,9 +229,13 @@
     .member-row:hover {
       background: rgba(255, 255, 255, 0.22);
     }
-    .member-row.has-alert {
-      border: 1.5px solid #fde047;
-      background: rgba(253, 224, 71, 0.16);
+    .member-row.has-red-bell {
+      border: 1.5px solid #fca5a5;
+      background: rgba(239, 68, 68, 0.22);
+    }
+    .member-row.has-blue-bell {
+      border: 1.5px solid #93c5fd;
+      background: rgba(59, 130, 246, 0.22);
     }
     .member-left {
       display: flex;
@@ -237,10 +278,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .bell-alert-pill {
-      background: #fde047;
-      color: #1e3a8a;
-      font-size: 11px;
+    .bell-red-pill {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
       font-weight: 900;
       padding: 3px 7px;
       border-radius: 999px;
@@ -248,7 +289,20 @@
       align-items: center;
       gap: 3px;
       flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
       animation: bell-ring 1.4s ease-in-out infinite;
+    }
+    .bell-blue-pill {
+      background: #38bdf8;
+      color: #0c4a6e;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
     }
     @keyframes bell-ring {
       0%, 100% { transform: rotate(0deg); }
@@ -347,9 +401,17 @@
       gap: 4px;
       flex-shrink: 0;
     }
-    .menu-bell-dot {
-      background: #f59e0b;
+    .menu-bell-red {
+      background: #ef4444;
       color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+    .menu-bell-blue {
+      background: #38bdf8;
+      color: #0c4a6e;
       font-size: 10px;
       font-weight: 900;
       padding: 1px 5px;
@@ -408,19 +470,6 @@
       50% { transform: scale(1.16); }
     }
     .points-pill.pulse-repeat { animation: points-breathe 0.9s ease-in-out 3; }
-
-    .auth-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-soft);
-      border: 1px dashed var(--primary);
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 8px;
-      font-size: 11.5px;
-    }
 
     .checkin-box {
       border-top: 1px solid var(--border);
@@ -483,7 +532,7 @@
       box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
     }
     .badge-dot {
-      background: #f59e0b;
+      background: #ef4444;
       color: #ffffff;
       font-size: 10px;
       font-weight: 900;
@@ -528,13 +577,13 @@
 
     /* Active Task Bell Alert Banner */
     .bell-banner {
-      background: #fffbeb;
-      border: 1.5px solid #f59e0b;
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 10px;
       font-size: 12.5px;
-      color: #78350f;
+      color: #7f1d1d;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -836,16 +885,33 @@
   </div>
 </div>
 
-<!-- LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE SCROLLABLE THEME) -->
+<!-- LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE THEME + SCROLLABLE) -->
 <div id="sideBackdrop" class="side-backdrop" onclick="closeSideMenu()"></div>
 <aside id="sideDrawer" class="side-drawer">
   <div class="side-header">
     <div>
       <div class="side-title">Global Builders (<span id="sideMemberCount">0</span>)</div>
-      <div class="side-sub">Tap a member to view task chat & team bond</div>
+      <div class="side-sub">Tap a member to open task chat</div>
     </div>
     <button class="side-close-btn" onclick="closeSideMenu()">✕</button>
   </div>
+
+  <!-- Sort By Tasks Accepted -->
+  <div class="side-sort-bar">
+    <span class="side-sort-label">Sort by:</span>
+    <select id="memberSortSelect" class="side-sort-select" onchange="loadGlobalMembers()">
+      <option value="tasks_accepted">Tasks Accepted (Most)</option>
+      <option value="alerts_first">Alerts & Posts First</option>
+      <option value="points">Points (Highest)</option>
+    </select>
+  </div>
+
+  <!-- Blue Bell vs Red Bell Legend -->
+  <div class="side-legend">
+    <span>🔵 Bell = Has tasks</span>
+    <span>🔴 Bell = Accepted your URL task</span>
+  </div>
+
   <div id="sideMembersList" class="side-members-scroll"></div>
 </aside>
 
@@ -863,37 +929,19 @@
       <div class="profile-row">
         <div class="profile-left">
           <button class="menu-toggle-btn" onclick="openSideMenu()" title="Global Members & Task Alerts">
-            ☰ <span id="sideBellBadge" class="menu-bell-dot hidden">🔔 0</span>
+            ☰
+            <span id="sideRedBellBadge" class="menu-bell-red hidden">🔴 0</span>
+            <span id="sideBlueBellBadge" class="menu-bell-blue hidden">🔵 0</span>
           </button>
           <button id="avatarBtn" class="avatar-btn" onclick="toggleAvatarDrawer()" title="Set GitHub or Upload Photo">
             <span>E</span>
           </button>
           <div class="profile-info">
             <div id="displayNameLabel" class="brand-title">Employer99 Builder</div>
-            <div id="usernameLabel" class="username-sub">Connecting...</div>
+            <div id="usernameLabel" class="username-sub">Detecting environment...</div>
           </div>
         </div>
         <div id="pointsBadge" class="points-pill">0 Pts</div>
-      </div>
-
-      <!-- Browser vs Telegram Login Bar -->
-      <div id="browserAuthBanner" class="auth-banner hidden">
-        <span id="authModeText">Opened in Browser</span>
-        <div style="display:flex; gap:5px;">
-          <a href="https://t.me" target="_blank" rel="noopener" style="text-decoration:none;">
-            <button type="button" style="padding:5px 8px; font-size:11px;">Login w/ Telegram</button>
-          </a>
-          <button type="button" class="primary" style="padding:5px 8px; font-size:11px;" onclick="toggleBrowserNameModal()">Use Browser</button>
-        </div>
-      </div>
-
-      <!-- Browser Guest Name Input -->
-      <div id="browserNameBox" class="avatar-drawer">
-        <div style="font-size:11.5px; font-weight:700; color:var(--primary); margin-bottom:6px;">Set Your Browser Builder Name</div>
-        <div class="drawer-row" style="margin-bottom:0;">
-          <input id="browserNameInput" type="text" placeholder="e.g. AlexDev" style="margin-bottom:0;" />
-          <button class="primary" onclick="saveBrowserProfile()">Save</button>
-        </div>
       </div>
 
       <!-- Collapsible Avatar Settings -->
@@ -937,7 +985,7 @@
 
   <!-- SCROLLABLE VIEWPORT -->
   <div class="scroll-viewport" id="scrollViewport">
-    <!-- Active Task Bell Notification Banner -->
+    <!-- Red Bell Notification Banner when someone accepts your URL post task -->
     <div id="taskBellBanner" class="bell-banner hidden">
       <span id="taskBellBannerText"></span>
       <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">Open</button>
@@ -994,13 +1042,17 @@
   const AUTO_REFRESH_MS = 12000;
 
   const tg = window.Telegram && window.Telegram.WebApp;
-  const isTelegramEnv = Boolean(tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id);
+  const isTelegramEnv = Boolean(
+    tg &&
+    tg.initDataUnsafe &&
+    tg.initDataUnsafe.user &&
+    tg.initDataUnsafe.user.id
+  );
 
   function applyTelegramHudClearance() {
     const safeTop = tg && tg.safeAreaInset && tg.safeAreaInset.top ? tg.safeAreaInset.top : 0;
     const contentTop = tg && tg.contentSafeAreaInset && tg.contentSafeAreaInset.top ? tg.contentSafeAreaInset.top : 0;
     const maxInset = Math.max(safeTop, contentTop);
-    // Keep at least 56px in Telegram so Close / Menu / Points pills sit cleanly below Telegram's HUD
     const clearancePx = isTelegramEnv ? Math.max(56, maxInset + 12) : Math.max(8, maxInset);
     document.documentElement.style.setProperty("--tg-hud-clearance", `${clearancePx}px`);
   }
@@ -1066,6 +1118,7 @@
     }, 55);
   }
 
+  // Automatic Browser vs Telegram Session Detection (No Login Buttons)
   function resolveActiveUser() {
     if (isTelegramEnv) {
       return {
@@ -1081,11 +1134,13 @@
       browserId = "web_" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("employer99_browser_uid", browserId);
     }
-    const savedName = localStorage.getItem("employer99_browser_name") || "WebBuilder";
+    const ua = navigator.userAgent || "";
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+    const shortTag = browserId.slice(-4).toUpperCase();
     return {
       id: browserId,
       username: "",
-      first_name: savedName,
+      first_name: isMobile ? `MobileWeb_${shortTag}` : `WebBuilder_${shortTag}`,
       photo_url: "",
       authSource: "browser",
     };
@@ -1180,21 +1235,35 @@
   }
 
   async function loadGlobalMembers() {
+    const sortBy = document.getElementById("memberSortSelect")?.value || "tasks_accepted";
     try {
-      const res = await fetch(`${WORKER_URL}/members?userId=${encodeURIComponent(activeUser.id)}`);
+      const res = await fetch(
+        `${WORKER_URL}/members?userId=${encodeURIComponent(activeUser.id)}&sortBy=${encodeURIComponent(sortBy)}`
+      );
       const data = await res.json();
       if (!data.ok) return;
 
       const members = data.members || [];
       document.getElementById("sideMemberCount").textContent = data.totalMembers || members.length;
 
-      const alertMembersCount = members.filter((m) => m.hasActiveTaskAlert).length;
-      const sideBell = document.getElementById("sideBellBadge");
-      if (alertMembersCount > 0) {
-        sideBell.textContent = `🔔 ${alertMembersCount}`;
-        sideBell.classList.remove("hidden");
+      const redBellUsers = members.filter((m) => m.hasRedBell).length;
+      const blueBellUsers = members.filter((m) => m.hasBlueBell).length;
+
+      const redBadge = document.getElementById("sideRedBellBadge");
+      const blueBadge = document.getElementById("sideBlueBellBadge");
+
+      if (redBellUsers > 0) {
+        redBadge.textContent = `🔴 ${redBellUsers}`;
+        redBadge.classList.remove("hidden");
       } else {
-        sideBell.classList.add("hidden");
+        redBadge.classList.add("hidden");
+      }
+
+      if (blueBellUsers > 0) {
+        blueBadge.textContent = `🔵 ${blueBellUsers}`;
+        blueBadge.classList.remove("hidden");
+      } else {
+        blueBadge.classList.add("hidden");
       }
 
       const listEl = document.getElementById("sideMembersList");
@@ -1210,17 +1279,28 @@
             ? `<img src="${escapeHtml(m.avatarUrl)}" alt="" />`
             : `<span>${escapeHtml((m.firstName || "B").charAt(0).toUpperCase())}</span>`;
 
+          const rowClass = m.hasRedBell
+            ? "has-red-bell"
+            : m.hasBlueBell
+            ? "has-blue-bell"
+            : "";
+
+          const postsCount = m.postsCount || 0;
+          const maxPosts = m.maxPosts || 5;
+          const tasksAcceptedCount = m.tasksAcceptedCount || 0;
+
           return `
-            <div class="member-row ${m.hasActiveTaskAlert ? "has-alert" : ""}" onclick="handleMemberClick('${escapeHtml(m.activeThreadId)}')">
+            <div class="member-row ${rowClass}" onclick="handleMemberClick('${escapeHtml(m.activeThreadId)}')">
               <div class="member-left">
                 <div class="member-avatar">${avatarHtml}</div>
                 <div style="min-width:0;">
                   <div class="member-name">${escapeHtml(m.displayHandle)} ${isMe ? "(You)" : ""}</div>
-                  <div class="member-meta">${m.points} Pts · ${m.streakDays}d streak</div>
+                  <div class="member-meta">Posts: ${postsCount}/${maxPosts} · Accepted: ${tasksAcceptedCount} · ${m.points} Pts</div>
                 </div>
               </div>
               <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-                ${m.hasActiveTaskAlert ? `<span class="bell-alert-pill">🔔 Task</span>` : ""}
+                ${m.hasRedBell ? `<span class="bell-red-pill">🔴 Accepted</span>` : ""}
+                ${m.hasBlueBell ? `<span class="bell-blue-pill">🔵 ${tasksAcceptedCount} Tasks</span>` : ""}
                 ${m.isTeammate ? `<span class="team-pill">🤝 Team</span>` : ""}
               </div>
             </div>
@@ -1253,19 +1333,6 @@
 
     document.getElementById("scrollViewport").scrollTop = 0;
     if (tabName === "messages") loadThreads();
-  }
-
-  function toggleBrowserNameModal() {
-    document.getElementById("browserNameBox").classList.toggle("open");
-  }
-
-  function saveBrowserProfile() {
-    const name = document.getElementById("browserNameInput").value.trim();
-    if (!name) return;
-    localStorage.setItem("employer99_browser_name", name);
-    activeUser.first_name = name;
-    document.getElementById("browserNameBox").classList.remove("open");
-    loginUser();
   }
 
   function toggleAvatarDrawer() {
@@ -1323,17 +1390,12 @@
     document.getElementById("pointsBadge").textContent = `${pts} Pts`;
 
     const displayName = user.firstName || "Builder";
-    const modeTag = user.authSource === "browser" ? "Browser Mode" : "Telegram";
-    const handleText = user.username ? `@${user.username}` : `${modeTag} · ${pts} Pts`;
+    const envLabel = user.authSource === "browser" ? "Browser Auto" : "Telegram Mini App";
+    const handleText = user.username ? `@${user.username}` : `${envLabel} · ${pts} Pts`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
       ? `${handleText} · github.com/${user.githubUsername}`
       : handleText;
-
-    if (!isTelegramEnv) {
-      document.getElementById("browserAuthBanner").classList.remove("hidden");
-      document.getElementById("authModeText").textContent = `Browser Session (${displayName})`;
-    }
 
     const avatarBtn = document.getElementById("avatarBtn");
     if (user.avatarUrl) {
@@ -1505,6 +1567,7 @@
         showToast("Published to Employer99 Feed!");
         switchTab("feed");
         await loadPosts();
+        await loadGlobalMembers();
       } else {
         showToast(data.error || "Could not publish post");
       }
@@ -1632,7 +1695,7 @@
         if (firstAlert) {
           document.getElementById("taskBellBannerText").innerHTML =
             firstAlert.ownerId === activeUser.id
-              ? `🔔 <strong>${escapeHtml(firstAlert.workerName)}</strong> took on your task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`
+              ? `🔴 <strong>${escapeHtml(firstAlert.workerName)}</strong> accepted your URL task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`
               : `🤝 <strong>${escapeHtml(firstAlert.ownerName)}</strong> sent you a Team / Followers Handshake invite!`;
           bellBanner.classList.remove("hidden");
         }
