@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Employer99 — Builder Showcase</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Official AdsGram Mini App SDK -->
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
@@ -31,6 +30,243 @@
       overflow: hidden;
     }
 
+    /* === TYPEWRITER SPLASH SCREEN (RUSSIAN -> ENGLISH + LOADING BAR) === */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(145deg, #0f296e 0%, #1d4ed8 55%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .splash-typewriter {
+      font-size: 28px;
+      font-weight: 900;
+      min-height: 42px;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+    .splash-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      background: #93c5fd;
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink-cursor 0.7s infinite;
+    }
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .splash-sub {
+      font-size: 13px;
+      color: #dbeafe;
+      margin-bottom: 22px;
+      min-height: 20px;
+    }
+    .splash-bar-wrap {
+      width: 240px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    /* === LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE THEME + SCROLLABLE) === */
+    .side-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease;
+    }
+    .side-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 295px;
+      max-width: 84vw;
+      z-index: 210;
+      background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 55%, #1e40af 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 6px 0 24px rgba(15, 23, 42, 0.35);
+    }
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+    .side-header {
+      padding: 16px 14px 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .side-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+    .side-sub {
+      font-size: 11px;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+    .side-close-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .side-members-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 24px 12px;
+    }
+    .side-members-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .side-members-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+    }
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .member-row:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .member-row.has-alert {
+      border: 1.5px solid #fde047;
+      background: rgba(253, 224, 71, 0.16);
+    }
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .member-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid #ffffff;
+    }
+    .member-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .member-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .member-meta {
+      font-size: 11px;
+      color: #dbeafe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bell-alert-pill {
+      background: #fde047;
+      color: #1e3a8a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      animation: bell-ring 1.4s ease-in-out infinite;
+    }
+    @keyframes bell-ring {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(12deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(6deg); }
+      60% { transform: rotate(0deg); }
+    }
+    .team-pill {
+      background: #34d399;
+      color: #064e3b;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* === MAIN APP SHELL === */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -40,7 +276,6 @@
       background: var(--bg);
     }
 
-    /* Animated Right-to-Left Top Headline Ticker */
     .ticker-wrap {
       width: 100%;
       overflow: hidden;
@@ -59,16 +294,11 @@
       font-weight: 600;
       color: #ffffff;
     }
-    .ticker-wrap:hover .ticker-track,
-    .ticker-wrap:active .ticker-track {
-      animation-play-state: paused;
-    }
     @keyframes ticker-rtl {
       0% { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
 
-    /* Sticky Top Profile + Navigation Card */
     .sticky-header {
       position: sticky;
       top: 0;
@@ -85,11 +315,8 @@
       margin-bottom: 10px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    .sticky-header .card {
-      margin-bottom: 6px;
-    }
+    .sticky-header .card { margin-bottom: 6px; }
 
-    /* Profile + Points Header */
     .profile-row {
       display: flex;
       justify-content: space-between;
@@ -100,18 +327,41 @@
     .profile-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
+    .menu-toggle-btn {
+      position: relative;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      border-radius: 11px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .menu-bell-dot {
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
     .avatar-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 2px solid var(--primary);
       background: var(--primary-soft);
       color: var(--primary);
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -125,11 +375,9 @@
       height: 100%;
       object-fit: cover;
     }
-    .profile-info {
-      min-width: 0;
-    }
+    .profile-info { min-width: 0; }
     .brand-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--primary);
       white-space: nowrap;
@@ -137,7 +385,7 @@
       text-overflow: ellipsis;
     }
     .username-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -146,23 +394,19 @@
     .points-pill {
       background: var(--primary);
       color: #ffffff;
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       white-space: nowrap;
       box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
-      transition: transform 0.25s ease;
     }
     @keyframes points-breathe {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.18); }
+      50% { transform: scale(1.16); }
     }
-    .points-pill.pulse-repeat {
-      animation: points-breathe 0.9s ease-in-out 3;
-    }
+    .points-pill.pulse-repeat { animation: points-breathe 0.9s ease-in-out 3; }
 
-    /* Browser / Telegram Auth Banner */
     .auth-banner {
       display: flex;
       justify-content: space-between;
@@ -176,7 +420,6 @@
       font-size: 11.5px;
     }
 
-    /* Collapsible Daily Check-In Section */
     .checkin-box {
       border-top: 1px solid var(--border);
       padding-top: 8px;
@@ -188,27 +431,16 @@
       align-items: center;
       gap: 6px;
     }
-    .streak-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .streak-sub {
-      font-size: 11px;
-      color: var(--primary);
-      font-weight: 700;
-    }
+    .streak-title { font-size: 12px; font-weight: 700; color: var(--text); }
+    .streak-sub { font-size: 11px; color: var(--primary); font-weight: 700; }
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 4px;
       margin: 8px 0;
-      transition: all 0.25s ease;
     }
     .checkin-box.minimized .days-grid,
-    .checkin-box.minimized .full-checkin-actions {
-      display: none;
-    }
+    .checkin-box.minimized .full-checkin-actions { display: none; }
     .day-block {
       border: 1px solid var(--border);
       background: var(--surface-soft);
@@ -216,32 +448,12 @@
       padding: 5px 2px;
       text-align: center;
     }
-    .day-block .d-label {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--muted);
-      display: block;
-    }
-    .day-block .d-pts {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--primary);
-      display: block;
-    }
-    .day-block.checked {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-    .day-block.checked .d-label,
-    .day-block.checked .d-pts {
-      color: #ffffff;
-    }
-    .day-block.today-ready {
-      border: 2px solid var(--primary);
-      background: #ffffff;
-    }
+    .day-block .d-label { font-size: 9.5px; font-weight: 700; color: var(--muted); display: block; }
+    .day-block .d-pts { font-size: 11px; font-weight: 800; color: var(--primary); display: block; }
+    .day-block.checked { background: var(--primary); border-color: var(--primary); }
+    .day-block.checked .d-label, .day-block.checked .d-pts { color: #ffffff; }
+    .day-block.today-ready { border: 2px solid var(--primary); background: #ffffff; }
 
-    /* Top Section Switcher Tabs */
     .nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -249,7 +461,6 @@
       margin-top: 4px;
     }
     .tab-btn {
-      position: relative;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
@@ -270,41 +481,24 @@
       box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
     }
     .badge-dot {
-      background: #2563eb;
+      background: #f59e0b;
       color: #ffffff;
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 900;
       padding: 1px 6px;
       border-radius: 999px;
     }
-    .tab-btn.active .badge-dot {
-      background: #ffffff;
-      color: var(--primary);
-    }
 
-    /* Scrollable Main Viewport with Custom Scrollbar GUI */
     .scroll-viewport {
       flex: 1;
       overflow-y: auto;
       padding: 4px 12px 28px 12px;
       scroll-behavior: smooth;
     }
-    .scroll-viewport::-webkit-scrollbar {
-      width: 6px;
-    }
-    .scroll-viewport::-webkit-scrollbar-track {
-      background: #e2ecff;
-      border-radius: 999px;
-    }
-    .scroll-viewport::-webkit-scrollbar-thumb {
-      background: #93c5fd;
-      border-radius: 999px;
-    }
-    .scroll-viewport::-webkit-scrollbar-thumb:hover {
-      background: var(--primary);
-    }
+    .scroll-viewport::-webkit-scrollbar { width: 6px; }
+    .scroll-viewport::-webkit-scrollbar-track { background: #e2ecff; border-radius: 999px; }
+    .scroll-viewport::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
 
-    /* Avatar Drawer */
     .avatar-drawer {
       display: none;
       background: var(--surface-soft);
@@ -316,7 +510,6 @@
     .avatar-drawer.open { display: block; }
     .drawer-row { display: flex; gap: 6px; margin-bottom: 6px; }
 
-    /* Flying Number Particle */
     .fly-num {
       position: fixed;
       z-index: 999;
@@ -331,19 +524,42 @@
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
     }
 
-    /* Bot Message Notification Banner inside Webapp */
-    .bot-alert-banner {
-      background: #eff6ff;
-      border: 1.5px solid #2563eb;
+    /* Active Task Bell Alert Banner */
+    .bell-banner {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 10px;
       font-size: 12.5px;
-      color: #1e3a8a;
+      color: #78350f;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    /* URL Input with Live Embedded Favicon Preview */
+    .url-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .url-input-icon {
+      position: absolute;
+      left: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: none;
+      pointer-events: none;
+    }
+    .url-input-wrap.has-favicon input {
+      padding-left: 34px;
+    }
+    .url-input-wrap input {
+      margin-bottom: 0;
     }
 
     input, textarea, select {
@@ -374,17 +590,11 @@
       font-weight: 700;
       cursor: pointer;
     }
-    button.primary {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
+    button.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     button.primary:hover { background: var(--primary-hover); }
-    button.fire-btn {
-      background: var(--fire-bg);
-      color: var(--fire-text);
-      border-color: var(--fire-border);
-    }
+    button.success { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    button.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    button.fire-btn { background: var(--fire-bg); color: var(--fire-text); border-color: var(--fire-border); }
     button.full { width: 100%; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -400,7 +610,6 @@
     .post-card.hot-trending {
       border: 2px solid var(--fire-border);
       background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.14);
     }
     .post-meta {
       display: flex;
@@ -433,14 +642,8 @@
       font-weight: 800;
       font-size: 11px;
     }
-    .post-desc {
-      font-size: 13.5px;
-      line-height: 1.45;
-      margin-bottom: 8px;
-      word-break: break-word;
-    }
+    .post-desc { font-size: 13.5px; line-height: 1.45; margin-bottom: 8px; word-break: break-word; }
 
-    /* Favicon + Link Pill */
     .link-box {
       display: flex;
       align-items: center;
@@ -452,18 +655,8 @@
       padding: 8px 10px;
       margin-bottom: 8px;
     }
-    .link-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .site-favicon {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
+    .link-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .site-favicon { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
     .visit-link {
       color: var(--primary);
       text-decoration: none;
@@ -482,7 +675,6 @@
       border-radius: 6px;
       margin-bottom: 9px;
     }
-
     .post-footer {
       display: flex;
       flex-wrap: wrap;
@@ -490,8 +682,6 @@
       align-items: center;
       gap: 6px;
     }
-
-    /* Booster Plan Picker Drawer inside Post */
     .boost-picker {
       display: none;
       margin-top: 9px;
@@ -502,22 +692,14 @@
     }
     .boost-picker.open { display: grid; }
 
-    /* Task Claim Inline Box */
-    .claim-box {
-      display: none;
-      margin-top: 9px;
-      padding-top: 9px;
-      border-top: 1px dashed var(--primary);
-    }
-    .claim-box.open { display: block; }
-
-    /* Activity / Message Log Cards */
-    .msg-card {
+    /* === 3-DAY CONVERSATION THREAD CARDS === */
+    .thread-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
     }
     .status-pill {
       font-size: 10.5px;
@@ -525,12 +707,100 @@
       padding: 2px 8px;
       border-radius: 999px;
       text-transform: uppercase;
-      background: #dcfce7;
-      color: #166534;
+    }
+    .status-active { background: #dbeafe; color: #1e40af; }
+    .status-ready_for_review { background: #fef3c7; color: #b45309; }
+    .status-granted { background: #dcfce7; color: #166534; }
+    .status-declined { background: #fee2e2; color: #991b1b; }
+
+    .checklist-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
     }
 
-    .hidden { display: none !important; }
+    .chat-stream {
+      max-height: 210px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .bubble {
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .bubble.mine {
+      background: #dbeafe;
+      color: #1e3a8a;
+      margin-left: 16px;
+    }
+    .bubble.theirs {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      margin-right: 16px;
+    }
+    .bubble.system {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-weight: 600;
+    }
+    .bubble-author {
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      opacity: 0.85;
+    }
 
+    .cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .cmd-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .reply-row {
+      display: flex;
+      gap: 6px;
+    }
+    .reply-row input { margin-bottom: 0; }
+
+    .hidden { display: none !important; }
     .toast {
       position: fixed;
       bottom: 18px;
@@ -543,7 +813,7 @@
       font-size: 12.5px;
       font-weight: 600;
       display: none;
-      z-index: 120;
+      z-index: 300;
       box-shadow: 0 6px 18px rgba(30, 58, 138, 0.28);
       max-width: 90%;
       text-align: center;
@@ -551,6 +821,32 @@
   </style>
 </head>
 <body>
+
+<!-- ANIMATED RUSSIAN -> ENGLISH TYPEWRITER SPLASH SCREEN -->
+<div id="splashScreen" class="splash-screen">
+  <div class="splash-badge">Builder Collaboration Network</div>
+  <div class="splash-typewriter">
+    <span id="splashTitleText"></span><span class="splash-cursor"></span>
+  </div>
+  <div id="splashSubText" class="splash-sub">Подключение к сети разработчиков...</div>
+  <div class="splash-bar-wrap">
+    <div id="splashBarFill" class="splash-bar-fill"></div>
+  </div>
+</div>
+
+<!-- LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE SCROLLABLE THEME) -->
+<div id="sideBackdrop" class="side-backdrop" onclick="closeSideMenu()"></div>
+<aside id="sideDrawer" class="side-drawer">
+  <div class="side-header">
+    <div>
+      <div class="side-title">Global Builders (<span id="sideMemberCount">0</span>)</div>
+      <div class="side-sub">Tap a member to view task chat & team bond</div>
+    </div>
+    <button class="side-close-btn" onclick="closeSideMenu()">✕</button>
+  </div>
+  <div id="sideMembersList" class="side-members-scroll"></div>
+</aside>
+
 <div class="app-shell">
   <!-- Animated Right-to-Left Milestone Headline -->
   <div class="ticker-wrap" title="Tap or hover to pause">
@@ -559,11 +855,14 @@
     </div>
   </div>
 
-  <!-- FIXED / STICKY PROFILE & NAVIGATION HEADER -->
+  <!-- STICKY TOP PROFILE & NAVIGATION HEADER -->
   <div class="sticky-header">
     <div class="card">
       <div class="profile-row">
         <div class="profile-left">
+          <button class="menu-toggle-btn" onclick="openSideMenu()" title="Global Members & Task Alerts">
+            ☰ <span id="sideBellBadge" class="menu-bell-dot hidden">🔔 0</span>
+          </button>
           <button id="avatarBtn" class="avatar-btn" onclick="toggleAvatarDrawer()" title="Set GitHub or Upload Photo">
             <span>E</span>
           </button>
@@ -575,7 +874,7 @@
         <div id="pointsBadge" class="points-pill">0 Pts</div>
       </div>
 
-      <!-- Browser vs Telegram Login Bar (shown when opened outside Telegram) -->
+      <!-- Browser vs Telegram Login Bar -->
       <div id="browserAuthBanner" class="auth-banner hidden">
         <span id="authModeText">Opened in Browser</span>
         <div style="display:flex; gap:5px;">
@@ -605,7 +904,7 @@
         <input id="avatarFileInput" type="file" accept="image/*" style="margin-bottom:0; font-size:11px;" onchange="uploadAvatarFile(event)" />
       </div>
 
-      <!-- Daily Check-In Box (Minimizes automatically once checked in today) -->
+      <!-- Daily Check-In Box -->
       <div id="checkinBox" class="checkin-box">
         <div class="checkin-top">
           <div>
@@ -624,7 +923,7 @@
       </div>
     </div>
 
-    <!-- Navigation Buttons to Feed, Create/Edit, and Messages -->
+    <!-- Navigation Tabs (Starts on Feed first!) -->
     <div class="nav-tabs">
       <button id="tabFeed" class="tab-btn active" onclick="switchTab('feed')">Feed</button>
       <button id="tabCreate" class="tab-btn" onclick="switchTab('create')">Edit / Post</button>
@@ -634,15 +933,15 @@
     </div>
   </div>
 
-  <!-- SCROLLABLE FEED / EDITOR / MESSAGING VIEWPORT -->
+  <!-- SCROLLABLE VIEWPORT -->
   <div class="scroll-viewport" id="scrollViewport">
-    <!-- Bot Message Notification Alert inside Webapp -->
-    <div id="webappBotAlert" class="bot-alert-banner hidden">
-      <span id="webappBotAlertText"></span>
-      <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">View</button>
+    <!-- Active Task Bell Notification Banner -->
+    <div id="taskBellBanner" class="bell-banner hidden">
+      <span id="taskBellBannerText"></span>
+      <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">Open</button>
     </div>
 
-    <!-- TAB 1: LIVE COMMUNITY FEED -->
+    <!-- TAB 1: LIVE COMMUNITY FEED (DEFAULT LANDING VIEW) -->
     <div id="feedScreen">
       <div id="feedList"></div>
     </div>
@@ -651,29 +950,35 @@
     <div id="createScreen" class="card hidden">
       <div style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary);">Create / Edit Project URL Card (7-Day TTL)</div>
       <textarea id="postDescInput" placeholder="Describe your project or tool (min 15 chars)..."></textarea>
-      <input id="postUrlInput" type="text" placeholder="URL (e.g. https://github.com/user/repo or stackoverflow.com/...)" oninput="previewDetectedUrl()" />
-      <div id="urlPreviewHint" style="font-size:11.5px; color:var(--muted); margin-bottom:8px;"></div>
-      <input id="taskCriteriaInput" type="text" placeholder="URL task for users (e.g. Open repo, star & test live demo)" />
+
+      <!-- URL Input Field with Live Embedded Favicon Icon -->
+      <div id="urlInputWrap" class="url-input-wrap">
+        <img id="urlFieldFavicon" class="url-input-icon" src="" alt="Favicon" />
+        <input id="postUrlInput" type="text" placeholder="Paste project URL (e.g. https://github.com/user/repo)" oninput="previewDetectedUrl()" />
+      </div>
+      <div id="urlPreviewHint" style="font-size:11.5px; color:var(--primary); font-weight:700; margin-bottom:8px;"></div>
+
+      <input id="taskCriteriaInput" type="text" placeholder="Checklist steps (comma-separated, e.g. Open live link, Test feature, Leave note)" />
       <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-        <label style="font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap;">Auto-Reward:</label>
+        <label style="font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap;">Task Reward:</label>
         <select id="taskRewardSelect" style="margin-bottom:0;">
-          <option value="2">+2 Pts auto-granted on URL task completion</option>
-          <option value="3">+3 Pts auto-granted on URL task completion</option>
-          <option value="5">+5 Pts auto-granted on URL task completion</option>
+          <option value="2">+2 Pts granted on completion</option>
+          <option value="3">+3 Pts granted on completion</option>
+          <option value="5">+5 Pts granted on completion</option>
         </select>
       </div>
       <button id="publishBtn" class="primary full" onclick="submitPost()">Publish to Feed</button>
     </div>
 
-    <!-- TAB 3: AUTO-APPROVED URL TASK MESSAGES LOG -->
+    <!-- TAB 3: 3-DAY TASK CONVERSATION THREADS & HANDSHAKES -->
     <div id="messagesScreen" class="hidden">
       <div class="card" style="padding:10px 12px; margin-bottom:10px;">
-        <div style="font-size:13px; font-weight:800; color:var(--primary);">URL Task Activity & Bot Messages</div>
+        <div style="font-size:13px; font-weight:800; color:var(--primary);">Task Chats, Live Checklists & Team Handshakes</div>
         <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">
-          Open any shared URL in the Feed, complete the task, and submit your completion note. Cloudflare verifies your visit and <strong>automatically grants your points</strong> right away!
+          Accepting a URL task auto-sends <strong>Hi</strong> + the creator's checklist. Threads auto-expire after <strong>3 days</strong>. Commands: <code>/checklist</code>, <code>/done</code>, <code>/thank</code>.
         </div>
       </div>
-      <div id="messagesList"></div>
+      <div id="threadsList"></div>
     </div>
   </div>
 </div>
@@ -681,7 +986,6 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  // === CONFIGURATION ===
   const WORKER_URL = "https://employer99.balandinoalex.workers.dev";
   const ADSGRAM_BLOCK_ID = "63792";
   const ADSGRAM_DEBUG = true;
@@ -693,6 +997,55 @@
   if (tg) {
     tg.ready();
     tg.expand();
+  }
+
+  // === TYPEWRITER SPLASH SCREEN (RUSSIAN -> ENGLISH + LOADING BAR) ===
+  function runSplashScreen() {
+    const titleEl = document.getElementById("splashTitleText");
+    const subEl = document.getElementById("splashSubText");
+    const barEl = document.getElementById("splashBarFill");
+    const splashEl = document.getElementById("splashScreen");
+
+    const ruText = "Работодатель99";
+    const enText = "Employer99";
+
+    let progress = 0;
+    const barTimer = setInterval(() => {
+      progress = Math.min(100, progress + 5);
+      barEl.style.width = progress + "%";
+      if (progress >= 100) clearInterval(barTimer);
+    }, 110);
+
+    let idx = 0;
+    const typeRu = setInterval(() => {
+      idx++;
+      titleEl.textContent = ruText.slice(0, idx);
+      if (idx >= ruText.length) {
+        clearInterval(typeRu);
+        setTimeout(() => {
+          const eraseRu = setInterval(() => {
+            idx--;
+            titleEl.textContent = ruText.slice(0, Math.max(0, idx));
+            if (idx <= 0) {
+              clearInterval(eraseRu);
+              subEl.textContent = "Launching Builder Workspace...";
+              let enIdx = 0;
+              const typeEn = setInterval(() => {
+                enIdx++;
+                titleEl.textContent = enText.slice(0, enIdx);
+                if (enIdx >= enText.length) {
+                  clearInterval(typeEn);
+                  setTimeout(() => {
+                    barEl.style.width = "100%";
+                    splashEl.classList.add("fade-out");
+                  }, 420);
+                }
+              }, 55);
+            }
+          }, 35);
+        }, 320);
+      }
+    }, 55);
   }
 
   function resolveActiveUser() {
@@ -725,7 +1078,6 @@
   let AdController = null;
   let activeTab = "feed";
   let isCheckinMinimized = false;
-  const openedUrlTimestamps = {}; // Tracks when user opened each post's URL
 
   function initAdsGram() {
     if (window.Adsgram && ADSGRAM_BLOCK_ID) {
@@ -782,11 +1134,92 @@
   function previewDetectedUrl() {
     const val = document.getElementById("postUrlInput").value;
     const hint = document.getElementById("urlPreviewHint");
+    const wrap = document.getElementById("urlInputWrap");
+    const iconEl = document.getElementById("urlFieldFavicon");
     const meta = extractClientLinkMeta(val);
+
     if (meta) {
-      hint.innerHTML = `<img src="${meta.faviconUrl}" style="width:14px;height:14px;vertical-align:middle;margin-right:5px;border-radius:3px;" />Detected: <strong>${escapeHtml(meta.platform)}</strong> (${escapeHtml(meta.hostname)})`;
+      iconEl.src = meta.faviconUrl;
+      iconEl.style.display = "block";
+      wrap.classList.add("has-favicon");
+      hint.textContent = `Detected ${meta.platform} (${meta.hostname})`;
     } else {
+      iconEl.style.display = "none";
+      wrap.classList.remove("has-favicon");
       hint.textContent = "";
+    }
+  }
+
+  function openSideMenu() {
+    document.getElementById("sideBackdrop").classList.add("open");
+    document.getElementById("sideDrawer").classList.add("open");
+    loadGlobalMembers();
+  }
+
+  function closeSideMenu() {
+    document.getElementById("sideBackdrop").classList.remove("open");
+    document.getElementById("sideDrawer").classList.remove("open");
+  }
+
+  async function loadGlobalMembers() {
+    try {
+      const res = await fetch(`${WORKER_URL}/members?userId=${encodeURIComponent(activeUser.id)}`);
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const members = data.members || [];
+      document.getElementById("sideMemberCount").textContent = data.totalMembers || members.length;
+
+      const alertMembersCount = members.filter((m) => m.hasActiveTaskAlert).length;
+      const sideBell = document.getElementById("sideBellBadge");
+      if (alertMembersCount > 0) {
+        sideBell.textContent = `🔔 ${alertMembersCount}`;
+        sideBell.classList.remove("hidden");
+      } else {
+        sideBell.classList.add("hidden");
+      }
+
+      const listEl = document.getElementById("sideMembersList");
+      if (!members.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:#dbeafe;">No builders registered yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = members
+        .map((m) => {
+          const isMe = m.userId === activeUser.id;
+          const avatarHtml = m.avatarUrl
+            ? `<img src="${escapeHtml(m.avatarUrl)}" alt="" />`
+            : `<span>${escapeHtml((m.firstName || "B").charAt(0).toUpperCase())}</span>`;
+
+          return `
+            <div class="member-row ${m.hasActiveTaskAlert ? "has-alert" : ""}" onclick="handleMemberClick('${escapeHtml(m.activeThreadId)}')">
+              <div class="member-left">
+                <div class="member-avatar">${avatarHtml}</div>
+                <div style="min-width:0;">
+                  <div class="member-name">${escapeHtml(m.displayHandle)} ${isMe ? "(You)" : ""}</div>
+                  <div class="member-meta">${m.points} Pts · ${m.streakDays}d streak</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                ${m.hasActiveTaskAlert ? `<span class="bell-alert-pill">🔔 Task</span>` : ""}
+                ${m.isTeammate ? `<span class="team-pill">🤝 Team</span>` : ""}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    } catch (e) {
+      // Silent retry
+    }
+  }
+
+  function handleMemberClick(threadId) {
+    closeSideMenu();
+    if (threadId) {
+      switchTab("messages");
+    } else {
+      showToast("Accept a task on the Feed to open a 3-day collaboration chat!");
     }
   }
 
@@ -801,7 +1234,7 @@
     document.getElementById("tabMessages").classList.toggle("active", tabName === "messages");
 
     document.getElementById("scrollViewport").scrollTop = 0;
-    if (tabName === "messages") loadMessages();
+    if (tabName === "messages") loadThreads();
   }
 
   function toggleBrowserNameModal() {
@@ -978,6 +1411,7 @@
       updateUserUI(data.user);
       document.getElementById("avatarDrawer").classList.remove("open");
       showToast("GitHub profile picture saved!");
+      loadGlobalMembers();
     } else {
       showToast(data.error || "Could not save avatar");
     }
@@ -1005,6 +1439,7 @@
           updateUserUI(data.user);
           document.getElementById("avatarDrawer").classList.remove("open");
           showToast("Profile photo uploaded to Cloudflare!");
+          loadGlobalMembers();
         } else {
           showToast(data.error || "Upload failed");
         }
@@ -1047,11 +1482,11 @@
         descEl.value = "";
         urlEl.value = "";
         critEl.value = "";
-        document.getElementById("urlPreviewHint").textContent = "";
+        previewDetectedUrl();
         updateUserUI(data.user);
         showToast("Published to Employer99 Feed!");
         switchTab("feed");
-        await loadPosts(true);
+        await loadPosts();
       } else {
         showToast(data.error || "Could not publish post");
       }
@@ -1060,24 +1495,12 @@
     }
   }
 
-  // Record when user clicks and opens the URL so Cloudflare can auto-verify completion
-  function recordUrlVisit(postId) {
-    openedUrlTimestamps[postId] = Date.now();
-    const claimBox = document.getElementById(`claimBox_${postId}`);
-    if (claimBox) claimBox.classList.add("open");
-  }
-
   function toggleBoostPicker(postId) {
     const el = document.getElementById(`boostPicker_${postId}`);
     if (el) el.classList.toggle("open");
   }
 
-  function toggleClaimBox(postId) {
-    const el = document.getElementById(`claimBox_${postId}`);
-    if (el) el.classList.toggle("open");
-  }
-
-  async function loadPosts(isInitial = false) {
+  async function loadPosts() {
     try {
       const res = await fetch(`${WORKER_URL}/posts`);
       const data = await res.json();
@@ -1086,13 +1509,13 @@
       updateMilestoneUI(data.milestone);
       const posts = data.posts || [];
 
-      if (isInitial && posts.length === 0) {
-        switchTab("create");
-      }
-
       const list = document.getElementById("feedList");
       if (!posts.length) {
-        list.innerHTML = `<div class="post-card"><div class="post-desc">No active projects yet. Tap <strong>Edit / Post</strong> above to share your project URL!</div></div>`;
+        list.innerHTML = `
+          <div class="post-card">
+            <div class="post-desc">No active projects on the Feed yet. Tap <strong>Edit / Post</strong> above whenever you want to publish a project card!</div>
+            <button class="primary" onclick="switchTab('create')">Create First Project Card</button>
+          </div>`;
         return;
       }
 
@@ -1112,7 +1535,7 @@
             <div class="post-card ${isHot ? "hot-trending" : ""}">
               <div class="post-meta">
                 <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}</span>
-                <span>${isHot ? `<span class="badge-fire">🔥 HOT TRENDING · ${escapeHtml(p.boostPlan || "Boosted")}</span>` : `${completedCount} verified`}</span>
+                <span>${isHot ? `<span class="badge-fire">🔥 HOT TRENDING · ${escapeHtml(p.boostPlan || "Boosted")}</span>` : `${completedCount} granted`}</span>
               </div>
 
               <div class="post-desc">${escapeHtml(p.description)}</div>
@@ -1120,132 +1543,28 @@
               <div class="link-box">
                 <div class="link-left">
                   ${favicon ? `<img class="site-favicon" src="${escapeHtml(favicon)}" alt="${escapeHtml(platform)}" />` : ""}
-                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" onclick="recordUrlVisit('${escapeHtml(p.id)}')">${escapeHtml(platform)} — ${escapeHtml(p.url)}</a>
+                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(platform)} — ${escapeHtml(p.url)}</a>
                 </div>
-                <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" onclick="recordUrlVisit('${escapeHtml(p.id)}')">Open URL ↗</a>
+                <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
               </div>
 
               <div class="criteria-strip">
-                <strong>URL Task (+${rewardPts} Pts Auto):</strong> ${escapeHtml(p.taskCriteria || "Open URL & complete task")}
+                <strong>Checklist (+${rewardPts} Pts):</strong> ${escapeHtml(p.taskCriteria || "Open live build & check off steps")}
               </div>
 
               <div class="post-footer">
                 <button class="fire-btn" onclick="toggleBoostPicker('${escapeHtml(p.id)}')">🔥 Boost</button>
                 ${
                   isOwnPost
-                    ? `<button onclick="switchTab('messages')">URL Activity (${completedCount})</button>`
-                    : `<button class="primary" onclick="toggleClaimBox('${escapeHtml(p.id)}')">Complete URL Task (+${rewardPts} Pts)</button>`
+                    ? `<button onclick="switchTab('messages')">Manage Task Chats</button>`
+                    : `<button class="primary" onclick="acceptFeedTask('${escapeHtml(p.id)}')">Accept Task (+${rewardPts} Pts)</button>`
                 }
               </div>
 
-              <!-- Tiered Boost Plan Selector -->
               <div id="boostPicker_${escapeHtml(p.id)}" class="boost-picker">
                 <button class="fire-btn" onclick="boostPost('${escapeHtml(p.id)}', 'spark')">🔥 2h Spark<br/><small>2 Pts</small></button>
                 <button class="fire-btn" onclick="boostPost('${escapeHtml(p.id)}', 'surge')">🔥 12h Surge<br/><small>5 Pts</small></button>
                 <button class="fire-btn" onclick="boostPost('${escapeHtml(p.id)}', 'blaze')">🔥 24h Blaze<br/><small>9 Pts</small></button>
-              </div>
-
-              <!-- Auto-Verified URL Task Claim Box -->
-              <div id="claimBox_${escapeHtml(p.id)}" class="claim-box">
-                <input id="claimNote_${escapeHtml(p.id)}" type="text" placeholder="1) Open URL above  2) Enter what you did to claim +${rewardPts} Pts..." />
-                <button class="primary full" onclick="sendTaskClaim('${escapeHtml(p.id)}')">Claim +${rewardPts} Pts Now</button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    } catch (e) {
-      // Silent background retry
-    }
-  }
-
-  async function sendTaskClaim(postId) {
-    const input = document.getElementById(`claimNote_${postId}`);
-    const note = input ? input.value.trim() : "";
-    const openedAt = openedUrlTimestamps[postId] || 0;
-
-    if (!openedAt) {
-      return showToast("Tap Open URL first so we can verify your visit!");
-    }
-    if (note.length < 6) {
-      return showToast("Enter a short note describing what you did on the URL");
-    }
-
-    const res = await fetch(`${WORKER_URL}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: activeUser.id,
-        postId,
-        note,
-        openedAt,
-      }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      input.value = "";
-      toggleClaimBox(postId);
-      updateUserUI(data.user);
-      triggerRepeatLoginPulse();
-      showToast(`✅ Auto-approved in Cloudflare! +${data.awarded} Pts added!`);
-      loadPosts();
-      loadMessages();
-    } else {
-      showToast(data.error || "Could not verify URL task");
-    }
-  }
-
-  async function loadMessages() {
-    try {
-      const res = await fetch(`${WORKER_URL}/messages?userId=${encodeURIComponent(activeUser.id)}`);
-      const data = await res.json();
-      if (!data.ok) return;
-
-      const msgs = data.messages || [];
-      const unreadCount = data.unreadCount || 0;
-
-      const badge = document.getElementById("msgUnreadBadge");
-      if (unreadCount > 0) {
-        badge.textContent = unreadCount;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
-
-      // Informational Webapp Bot Message Alert when someone completes your URL task
-      const latestForOwner = msgs.find((m) => m.ownerId === activeUser.id);
-      const alertBanner = document.getElementById("webappBotAlert");
-      if (latestForOwner) {
-        document.getElementById("webappBotAlertText").innerHTML =
-          `🤖 <strong>You got a bot message from ${escapeHtml(latestForOwner.senderName)}</strong> — completed <u>${escapeHtml(latestForOwner.postUrl)}</u> (+${latestForOwner.rewardPts} Pts auto-approved)`;
-        alertBanner.classList.remove("hidden");
-      } else {
-        alertBanner.classList.add("hidden");
-      }
-
-      const listEl = document.getElementById("messagesList");
-      if (!msgs.length) {
-        listEl.innerHTML = `<div class="msg-card"><div style="font-size:13px; color:var(--muted);">No URL task activity yet. Open a link in the Feed and claim your auto-approved points!</div></div>`;
-        return;
-      }
-
-      listEl.innerHTML = msgs
-        .map((m) => {
-          const isOwner = m.ownerId === activeUser.id;
-          return `
-            <div class="msg-card">
-              <div class="post-meta">
-                <span>${isOwner ? `From <strong>${escapeHtml(m.senderName)}</strong>` : `URL by <strong>${escapeHtml(m.ownerName)}</strong>`}</span>
-                <span class="status-pill">AUTO-APPROVED +${m.rewardPts} PTS</span>
-              </div>
-              <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px; word-break:break-all;">
-                URL: ${escapeHtml(m.postUrl)}
-              </div>
-              <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">
-                <strong>Task:</strong> ${escapeHtml(m.taskCriteria)}
-              </div>
-              <div style="font-size:13px; background:var(--surface-soft); padding:8px; border-radius:8px;">
-                "${escapeHtml(m.note)}"
               </div>
             </div>
           `;
@@ -1253,6 +1572,271 @@
         .join("");
     } catch (e) {
       // Silent retry
+    }
+  }
+
+  async function acceptFeedTask(postId) {
+    const res = await fetch(`${WORKER_URL}/threads/accept`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, postId }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast(data.alreadyExisted ? "Opening your active task chat..." : "Task accepted! Auto-sent Hi & checklist.");
+      switchTab("messages");
+      loadGlobalMembers();
+    } else {
+      showToast(data.error || "Could not accept task");
+    }
+  }
+
+  async function loadThreads() {
+    try {
+      const res = await fetch(`${WORKER_URL}/threads?userId=${encodeURIComponent(activeUser.id)}`);
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const threads = data.threads || [];
+      const alertCount = data.alertCount || 0;
+
+      const badge = document.getElementById("msgUnreadBadge");
+      const bellBanner = document.getElementById("taskBellBanner");
+      if (alertCount > 0) {
+        badge.textContent = alertCount;
+        badge.classList.remove("hidden");
+
+        const firstAlert = threads.find(
+          (t) =>
+            (t.ownerId === activeUser.id && (t.status === "active" || t.status === "ready_for_review")) ||
+            (t.workerId === activeUser.id && t.teamInviteStatus === "pending")
+        );
+        if (firstAlert) {
+          document.getElementById("taskBellBannerText").innerHTML =
+            firstAlert.ownerId === activeUser.id
+              ? `🔔 <strong>${escapeHtml(firstAlert.workerName)}</strong> took on your task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`
+              : `🤝 <strong>${escapeHtml(firstAlert.ownerName)}</strong> sent you a Team / Followers Handshake invite!`;
+          bellBanner.classList.remove("hidden");
+        }
+      } else {
+        badge.classList.add("hidden");
+        bellBanner.classList.add("hidden");
+      }
+
+      const listEl = document.getElementById("threadsList");
+      if (!threads.length) {
+        listEl.innerHTML = `<div class="thread-card"><div style="font-size:13px; color:var(--muted);">No active task conversations. Tap <strong>Accept Task</strong> on any Feed card to start a 3-day collaboration thread!</div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = threads
+        .map((t) => {
+          const isOwner = t.ownerId === activeUser.id;
+          const isWorker = t.workerId === activeUser.id;
+          const remainingHours = Math.max(1, Math.ceil((t.expiresAt - Date.now()) / (60 * 60 * 1000)));
+
+          const checklistHtml = (t.checklist || [])
+            .map(
+              (item) => `
+              <label class="check-item ${item.done ? "done" : ""}">
+                <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleChecklistStep('${escapeHtml(t.id)}', '${escapeHtml(item.id)}')" />
+                <span>${escapeHtml(item.text)}</span>
+              </label>
+            `
+            )
+            .join("");
+
+          const msgsHtml = (t.messages || [])
+            .map((m) => {
+              const cls = m.kind === "system" || m.kind === "handshake" ? "system" : m.senderId === activeUser.id ? "mine" : "theirs";
+              return `
+                <div class="bubble ${cls}">
+                  <div class="bubble-author">${escapeHtml(m.senderName)}</div>
+                  <div>${escapeHtml(m.text)}</div>
+                </div>
+              `;
+            })
+            .join("");
+
+          let decisionControlsHtml = "";
+          if (isOwner && (t.status === "active" || t.status === "ready_for_review")) {
+            decisionControlsHtml = `
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button class="success full" onclick="submitOwnerDecision('${escapeHtml(t.id)}', 'grant')">✓ Grant (+${t.rewardPts} Pts)</button>
+                <button class="danger full" onclick="submitOwnerDecision('${escapeHtml(t.id)}', 'decline')">✕ Decline</button>
+              </div>
+            `;
+          }
+
+          let teamControlsHtml = "";
+          if (isOwner && t.status === "granted" && t.teamInviteStatus === "none") {
+            teamControlsHtml = `
+              <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px; margin-bottom:8px;">
+                <div style="font-size:11.5px; font-weight:800; color:#1e3a8a; margin-bottom:5px;">
+                  Send Thank You & Optional Team / Followers Handshake (-2 Pts)
+                </div>
+                <div class="reply-row">
+                  <input id="thankInput_${escapeHtml(t.id)}" type="text" placeholder="Thank you message + invite to join your team..." />
+                  <button class="primary" onclick="sendTeamInvite('${escapeHtml(t.id)}')">Send & Invite</button>
+                </div>
+              </div>
+            `;
+          }
+
+          if (isWorker && t.teamInviteStatus === "pending") {
+            teamControlsHtml = `
+              <div style="background:#fefce8; border:1.5px solid #facc15; border-radius:10px; padding:9px; margin-bottom:8px;">
+                <div style="font-size:12px; font-weight:800; color:#854d0e; margin-bottom:6px;">
+                  🤝 ${escapeHtml(t.ownerName)} invited you to be part of their Team / Followers! (Optional)
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="success full" onclick="respondTeamInvite('${escapeHtml(t.id)}', 'accept')">🤝 Handshake & Join Team (+1 Pt)</button>
+                  <button class="full" onclick="respondTeamInvite('${escapeHtml(t.id)}', 'decline')">Decline Smoothly (+1 Pt each)</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="thread-card">
+              <div class="post-meta">
+                <span>${isOwner ? `Worker: <strong>${escapeHtml(t.workerName)}</strong>` : `Creator: <strong>${escapeHtml(t.ownerName)}</strong>`}</span>
+                <span class="status-pill status-${escapeHtml(t.status)}">${escapeHtml(t.status.replace(/_/g, " "))}</span>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; margin-bottom:6px;">
+                <a href="${escapeHtml(t.postUrl)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700; text-decoration:none;">
+                  🔗 ${escapeHtml(t.postPlatform)} Live Link ↗
+                </a>
+                <span style="color:var(--muted);">Expires in ${remainingHours}h (3d TTL)</span>
+              </div>
+
+              <div class="checklist-box">
+                <div style="font-size:11px; font-weight:800; color:var(--primary); margin-bottom:3px;">LIVE TASK CHECKLIST</div>
+                ${checklistHtml}
+              </div>
+
+              <div class="chat-stream">${msgsHtml}</div>
+
+              ${decisionControlsHtml}
+              ${teamControlsHtml}
+
+              <div class="cmd-chips">
+                ${
+                  isOwner
+                    ? `<span class="cmd-chip" onclick="insertCommand('${escapeHtml(t.id)}', '/checklist ')">/checklist</span>
+                       <span class="cmd-chip" onclick="insertCommand('${escapeHtml(t.id)}', '/thank ')">/thank</span>`
+                    : `<span class="cmd-chip" onclick="insertCommand('${escapeHtml(t.id)}', '/done ')">/done</span>`
+                }
+              </div>
+              <div class="reply-row">
+                <input id="replyInput_${escapeHtml(t.id)}" type="text" placeholder="${isOwner ? "Reply or type /checklist step 1, step 2..." : "Reply or type /done when live check is complete..."}" />
+                <button class="primary" onclick="sendThreadReply('${escapeHtml(t.id)}')">Send</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    } catch (e) {
+      // Silent retry
+    }
+  }
+
+  function insertCommand(threadId, cmd) {
+    const input = document.getElementById(`replyInput_${threadId}`);
+    if (!input) return;
+    input.value = cmd;
+    input.focus();
+  }
+
+  async function toggleChecklistStep(threadId, itemId) {
+    const res = await fetch(`${WORKER_URL}/threads/toggle-check`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, threadId, itemId }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      loadThreads();
+    } else {
+      showToast(data.error || "Could not update checklist");
+    }
+  }
+
+  async function sendThreadReply(threadId) {
+    const input = document.getElementById(`replyInput_${threadId}`);
+    const text = input ? input.value.trim() : "";
+    if (!text) return;
+
+    const res = await fetch(`${WORKER_URL}/threads/reply`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, threadId, text }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      input.value = "";
+      loadThreads();
+    } else {
+      showToast(data.error || "Could not send message");
+    }
+  }
+
+  async function submitOwnerDecision(threadId, decision) {
+    const res = await fetch(`${WORKER_URL}/threads/decision`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, threadId, decision }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      showToast(decision === "grant" ? "Task Granted! Points awarded." : "Task Declined smoothly.");
+      loadThreads();
+      loadPosts();
+      loadGlobalMembers();
+    } else {
+      showToast(data.error || "Action failed");
+    }
+  }
+
+  async function sendTeamInvite(threadId) {
+    const input = document.getElementById(`thankInput_${threadId}`);
+    const thankYouText = input ? input.value.trim() : "";
+
+    const res = await fetch(`${WORKER_URL}/threads/team-invite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, threadId, thankYouText }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      showToast("Thank you & Team Handshake invite sent (-2 Pts)!");
+      loadThreads();
+    } else {
+      showToast(data.error || "Could not send team invite");
+    }
+  }
+
+  async function respondTeamInvite(threadId, choice) {
+    const res = await fetch(`${WORKER_URL}/threads/team-respond`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, threadId, choice }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      showToast(
+        choice === "accept"
+          ? "🤝 Team Handshake complete! +1 Pt bond bonus."
+          : "Declined smoothly — +1 Pt handed to both users."
+      );
+      loadThreads();
+      loadGlobalMembers();
+    } else {
+      showToast(data.error || "Response failed");
     }
   }
 
@@ -1273,7 +1857,7 @@
         });
         showToast(
           data.isSeventhDay
-            ? `🎉 7-Day Streak Complete! +${data.awarded} Pts saved to Cloudflare!`
+            ? `🎉 7-Day Streak Complete! +${data.awarded} Pts saved!`
             : `Day ${data.dayNumber}/7 checked! +${data.awarded} Pt added!`
         );
       } else {
@@ -1337,14 +1921,17 @@
       .replace(/"/g, "&quot;");
   }
 
+  runSplashScreen();
   initAdsGram();
   loginUser().then(() => {
-    loadPosts(true);
-    loadMessages();
+    loadPosts();
+    loadThreads();
+    loadGlobalMembers();
   });
   setInterval(() => {
-    loadPosts(false);
-    loadMessages();
+    loadPosts();
+    loadThreads();
+    loadGlobalMembers();
   }, AUTO_REFRESH_MS);
 </script>
 </body>
