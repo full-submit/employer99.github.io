@@ -85,8 +85,26 @@
     .splash-sub {
       font-size: 13px;
       color: #dbeafe;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       min-height: 20px;
+    }
+    .splash-tg-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      background: #ffffff;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 12.5px;
+      font-weight: 900;
+      margin-top: 6px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    }
+    .splash-tg-cta:hover {
+      background: #eff6ff;
     }
     .splash-bar-wrap,
     .splash-bar-fill {
@@ -884,12 +902,21 @@
 <body>
 
 <!-- INFINITE LOOPING RUSSIAN <-> ENGLISH SPLASH SCREEN (LOADING BAR HIDDEN) -->
-<div id="splashScreen" class="splash-screen" onclick="dismissSplashNow()" title="Tap to enter immediately">
+<div id="splashScreen" class="splash-screen">
   <div class="splash-badge">Builder Collaboration Network</div>
   <div class="splash-typewriter">
     <span id="splashTitleText"></span><span class="splash-cursor"></span>
   </div>
   <div id="splashSubText" class="splash-sub">Работодатель99 · Employer99</div>
+  <a
+    id="splashTelegramBtn"
+    href="https://t.me/Employer99_bot"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="splash-tg-cta"
+  >
+    📲 Log into Telegram for best experience (access all features)
+  </a>
   <div class="splash-bar-wrap" aria-hidden="true">
     <div id="splashBarFill" class="splash-bar-fill"></div>
   </div>
@@ -901,7 +928,7 @@
   <div class="side-header">
     <div>
       <div class="side-title">Global Builders (<span id="sideMemberCount">0</span>)</div>
-      <div class="side-sub">Tap a member to open task chat</div>
+      <div class="side-sub">Member profiles & task overview</div>
     </div>
     <button class="side-close-btn" onclick="closeSideMenu()">✕</button>
   </div>
@@ -925,7 +952,7 @@
   <div id="sideMembersList" class="side-members-scroll"></div>
 </aside>
 
-<div class="app-shell">
+<div id="mainAppShell" class="app-shell">
   <!-- Animated Right-to-Left Milestone Headline -->
   <div class="ticker-wrap" title="Tap or hover to pause">
     <div id="headlineTicker" class="ticker-track">
@@ -957,7 +984,7 @@
       <!-- Browser Prompt Button to Log into Telegram for Full Native Experience -->
       <a
         id="browserTelegramBtn"
-        href="https://t.me"
+        href="https://t.me/Employer99_bot"
         target="_blank"
         rel="noopener noreferrer"
         class="tg-upgrade-btn hidden"
@@ -1058,6 +1085,7 @@
 
 <script>
   const WORKER_URL = "https://employer99.balandinoalex.workers.dev";
+  const TELEGRAM_BOT_URL = "https://t.me/Employer99_bot";
   const ADSGRAM_BLOCK_ID = "63792";
   const ADSGRAM_DEBUG = false;
   const AUTO_REFRESH_MS = 12000;
@@ -1069,6 +1097,11 @@
     tg.initDataUnsafe.user &&
     tg.initDataUnsafe.user.id
   );
+
+  // In browser mode: keep splash screen active and hide main app screen
+  if (!isTelegramEnv) {
+    document.getElementById("mainAppShell").classList.add("hidden");
+  }
 
   function applyTelegramHudClearance() {
     const safeTop = tg && tg.safeAreaInset && tg.safeAreaInset.top ? tg.safeAreaInset.top : 0;
@@ -1092,11 +1125,6 @@
 
   // === CONTINUOUS RUSSIAN <-> ENGLISH LOOPING SPLASH SCREEN (NO LOADING BAR) ===
   let splashLoopActive = true;
-
-  function dismissSplashNow() {
-    splashLoopActive = false;
-    document.getElementById("splashScreen").classList.add("fade-out");
-  }
 
   function runLoopingSplashScreen() {
     const titleEl = document.getElementById("splashTitleText");
@@ -1147,14 +1175,16 @@
 
     cyclePhrase();
 
-    setTimeout(() => {
-      if (splashLoopActive) {
-        splashEl.classList.add("fade-out");
-      }
-    }, 3400);
+    // Only exit splash screen when inside Telegram Mini App
+    if (isTelegramEnv) {
+      setTimeout(() => {
+        if (splashLoopActive) {
+          splashEl.classList.add("fade-out");
+        }
+      }, 3400);
+    }
   }
 
-  // Browser gets full feature parity automatically, plus quick link to Telegram
   function resolveActiveUser() {
     if (isTelegramEnv) {
       return {
@@ -1348,7 +1378,12 @@
     }
   }
 
+  // On splash screen / browser: only open side menu with member profiles, never open cards
   function handleMemberClick(threadId) {
+    if (!isTelegramEnv) {
+      openSideMenu();
+      return;
+    }
     closeSideMenu();
     if (threadId) {
       switchTab("messages");
@@ -1358,6 +1393,7 @@
   }
 
   function switchTab(tabName) {
+    if (!isTelegramEnv) return;
     activeTab = tabName;
     document.getElementById("feedScreen").classList.toggle("hidden", tabName !== "feed");
     document.getElementById("createScreen").classList.toggle("hidden", tabName !== "create");
@@ -1427,7 +1463,7 @@
 
     const isBrowser = user.authSource === "browser" || !isTelegramEnv;
     const displayName = user.firstName || "Builder";
-    const envLabel = isBrowser ? "Browser · All Features Enabled" : "Telegram Mini App";
+    const envLabel = isBrowser ? "Browser · Splash Mode" : "Telegram Mini App";
     const handleText = user.username ? `@${user.username}` : `${envLabel} · ${pts} Pts`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
@@ -1505,11 +1541,13 @@
         updateUserUI(data.user);
         updateMilestoneUI(data.milestone);
 
-        if (!isRepeatVisit) {
-          localStorage.setItem(visitKey, "1");
-          animateNumbersIntoPoints(Math.max(1, data.user.streakDays || 1));
-        } else {
-          triggerRepeatLoginPulse();
+        if (isTelegramEnv) {
+          if (!isRepeatVisit) {
+            localStorage.setItem(visitKey, "1");
+            animateNumbersIntoPoints(Math.max(1, data.user.streakDays || 1));
+          } else {
+            triggerRepeatLoginPulse();
+          }
         }
       }
     } catch (e) {
@@ -1621,6 +1659,7 @@
   }
 
   async function loadPosts() {
+    if (!isTelegramEnv) return;
     try {
       const res = await fetch(`${WORKER_URL}/posts`);
       const data = await res.json();
@@ -1712,6 +1751,7 @@
   }
 
   async function loadThreads() {
+    if (!isTelegramEnv) return;
     try {
       const res = await fetch(`${WORKER_URL}/threads?userId=${encodeURIComponent(activeUser.id)}`);
       const data = await res.json();
@@ -2044,14 +2084,18 @@
   runLoopingSplashScreen();
   initAdsGram();
   loginUser().then(() => {
-    loadPosts();
-    loadThreads();
     loadGlobalMembers();
+    if (isTelegramEnv) {
+      loadPosts();
+      loadThreads();
+    }
   });
   setInterval(() => {
-    loadPosts();
-    loadThreads();
     loadGlobalMembers();
+    if (isTelegramEnv) {
+      loadPosts();
+      loadThreads();
+    }
   }, AUTO_REFRESH_MS);
 </script>
 </body>
