@@ -31,7 +31,7 @@
       overflow: hidden;
     }
 
-    /* === TYPEWRITER SPLASH SCREEN (RUSSIAN -> ENGLISH + LOADING BAR) === */
+    /* === LOOPING RUSSIAN <-> ENGLISH SPLASH SCREEN (LOADING BAR HIDDEN) === */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -85,23 +85,12 @@
     .splash-sub {
       font-size: 13px;
       color: #dbeafe;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
       min-height: 20px;
     }
-    .splash-bar-wrap {
-      width: 240px;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      overflow: hidden;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
+    .splash-bar-wrap,
     .splash-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #ffffff;
-      border-radius: 999px;
-      transition: width 0.12s linear;
+      display: none !important;
     }
 
     /* === LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE THEME + SCROLLABLE) === */
@@ -470,6 +459,27 @@
       50% { transform: scale(1.16); }
     }
     .points-pill.pulse-repeat { animation: points-breathe 0.9s ease-in-out 3; }
+
+    .tg-upgrade-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      text-decoration: none;
+      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 1px solid #1e40af;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.18);
+    }
+    .tg-upgrade-btn:hover {
+      background: linear-gradient(90deg, #1e40af 0%, #1d4ed8 100%);
+    }
 
     .checkin-box {
       border-top: 1px solid var(--border);
@@ -873,14 +883,14 @@
 </head>
 <body>
 
-<!-- ANIMATED RUSSIAN -> ENGLISH TYPEWRITER SPLASH SCREEN -->
-<div id="splashScreen" class="splash-screen">
+<!-- INFINITE LOOPING RUSSIAN <-> ENGLISH SPLASH SCREEN (LOADING BAR HIDDEN) -->
+<div id="splashScreen" class="splash-screen" onclick="dismissSplashNow()" title="Tap to enter immediately">
   <div class="splash-badge">Builder Collaboration Network</div>
   <div class="splash-typewriter">
     <span id="splashTitleText"></span><span class="splash-cursor"></span>
   </div>
-  <div id="splashSubText" class="splash-sub">Подключение к сети разработчиков...</div>
-  <div class="splash-bar-wrap">
+  <div id="splashSubText" class="splash-sub">Работодатель99 · Employer99</div>
+  <div class="splash-bar-wrap" aria-hidden="true">
     <div id="splashBarFill" class="splash-bar-fill"></div>
   </div>
 </div>
@@ -943,6 +953,17 @@
         </div>
         <div id="pointsBadge" class="points-pill">0 Pts</div>
       </div>
+
+      <!-- Browser Prompt Button to Log into Telegram for Full Native Experience -->
+      <a
+        id="browserTelegramBtn"
+        href="https://t.me"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="tg-upgrade-btn hidden"
+      >
+        <span>📲 Log into Telegram for best experience (access all features)</span>
+      </a>
 
       <!-- Collapsible Avatar Settings -->
       <div id="avatarDrawer" class="avatar-drawer">
@@ -1038,7 +1059,7 @@
 <script>
   const WORKER_URL = "https://employer99.balandinoalex.workers.dev";
   const ADSGRAM_BLOCK_ID = "63792";
-  const ADSGRAM_DEBUG = true;
+  const ADSGRAM_DEBUG = false;
   const AUTO_REFRESH_MS = 12000;
 
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1069,56 +1090,71 @@
     applyTelegramHudClearance();
   }
 
-  // === TYPEWRITER SPLASH SCREEN (RUSSIAN -> ENGLISH + LOADING BAR) ===
-  function runSplashScreen() {
-    const titleEl = document.getElementById("splashTitleText");
-    const subEl = document.getElementById("splashSubText");
-    const barEl = document.getElementById("splashBarFill");
-    const splashEl = document.getElementById("splashScreen");
+  // === CONTINUOUS RUSSIAN <-> ENGLISH LOOPING SPLASH SCREEN (NO LOADING BAR) ===
+  let splashLoopActive = true;
 
-    const ruText = "Работодатель99";
-    const enText = "Employer99";
-
-    let progress = 0;
-    const barTimer = setInterval(() => {
-      progress = Math.min(100, progress + 5);
-      barEl.style.width = progress + "%";
-      if (progress >= 100) clearInterval(barTimer);
-    }, 110);
-
-    let idx = 0;
-    const typeRu = setInterval(() => {
-      idx++;
-      titleEl.textContent = ruText.slice(0, idx);
-      if (idx >= ruText.length) {
-        clearInterval(typeRu);
-        setTimeout(() => {
-          const eraseRu = setInterval(() => {
-            idx--;
-            titleEl.textContent = ruText.slice(0, Math.max(0, idx));
-            if (idx <= 0) {
-              clearInterval(eraseRu);
-              subEl.textContent = "Launching Builder Workspace...";
-              let enIdx = 0;
-              const typeEn = setInterval(() => {
-                enIdx++;
-                titleEl.textContent = enText.slice(0, enIdx);
-                if (enIdx >= enText.length) {
-                  clearInterval(typeEn);
-                  setTimeout(() => {
-                    barEl.style.width = "100%";
-                    splashEl.classList.add("fade-out");
-                  }, 420);
-                }
-              }, 55);
-            }
-          }, 35);
-        }, 320);
-      }
-    }, 55);
+  function dismissSplashNow() {
+    splashLoopActive = false;
+    document.getElementById("splashScreen").classList.add("fade-out");
   }
 
-  // Automatic Browser vs Telegram Session Detection (No Login Buttons)
+  function runLoopingSplashScreen() {
+    const titleEl = document.getElementById("splashTitleText");
+    const subEl = document.getElementById("splashSubText");
+    const splashEl = document.getElementById("splashScreen");
+
+    const phrases = [
+      { title: "Работодатель99", sub: "Сеть разработчиков · Вход в систему..." },
+      { title: "Employer99", sub: "Builder Network · Syncing workspace..." },
+    ];
+
+    let phraseIdx = 0;
+
+    function cyclePhrase() {
+      if (!splashLoopActive) return;
+      const current = phrases[phraseIdx % phrases.length];
+      subEl.textContent = current.sub;
+
+      let charIdx = 0;
+      const typeTimer = setInterval(() => {
+        if (!splashLoopActive) {
+          clearInterval(typeTimer);
+          return;
+        }
+        charIdx++;
+        titleEl.textContent = current.title.slice(0, charIdx);
+        if (charIdx >= current.title.length) {
+          clearInterval(typeTimer);
+          setTimeout(() => {
+            if (!splashLoopActive) return;
+            const eraseTimer = setInterval(() => {
+              if (!splashLoopActive) {
+                clearInterval(eraseTimer);
+                return;
+              }
+              charIdx--;
+              titleEl.textContent = current.title.slice(0, Math.max(0, charIdx));
+              if (charIdx <= 0) {
+                clearInterval(eraseTimer);
+                phraseIdx++;
+                cyclePhrase();
+              }
+            }, 35);
+          }, 900);
+        }
+      }, 55);
+    }
+
+    cyclePhrase();
+
+    setTimeout(() => {
+      if (splashLoopActive) {
+        splashEl.classList.add("fade-out");
+      }
+    }, 3400);
+  }
+
+  // Browser gets full feature parity automatically, plus quick link to Telegram
   function resolveActiveUser() {
     if (isTelegramEnv) {
       return {
@@ -1389,13 +1425,16 @@
     const pts = user.points || 0;
     document.getElementById("pointsBadge").textContent = `${pts} Pts`;
 
+    const isBrowser = user.authSource === "browser" || !isTelegramEnv;
     const displayName = user.firstName || "Builder";
-    const envLabel = user.authSource === "browser" ? "Browser Auto" : "Telegram Mini App";
+    const envLabel = isBrowser ? "Browser · All Features Enabled" : "Telegram Mini App";
     const handleText = user.username ? `@${user.username}` : `${envLabel} · ${pts} Pts`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
       ? `${handleText} · github.com/${user.githubUsername}`
       : handleText;
+
+    document.getElementById("browserTelegramBtn").classList.toggle("hidden", !isBrowser);
 
     const avatarBtn = document.getElementById("avatarBtn");
     if (user.avatarUrl) {
@@ -2002,7 +2041,7 @@
       .replace(/"/g, "&quot;");
   }
 
-  runSplashScreen();
+  runLoopingSplashScreen();
   initAdsGram();
   loginUser().then(() => {
     loadPosts();
