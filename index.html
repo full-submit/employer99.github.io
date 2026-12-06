@@ -20,6 +20,7 @@
       --fire-bg: #fff7ed;
       --fire-border: #f97316;
       --fire-text: #c2410c;
+      --tg-hud-clearance: 56px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -137,7 +138,7 @@
       transform: translateX(0);
     }
     .side-header {
-      padding: 16px 14px 12px 14px;
+      padding: calc(16px + var(--tg-hud-clearance)) 14px 12px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       justify-content: space-between;
@@ -299,12 +300,13 @@
       100% { transform: translateX(-100%); }
     }
 
+    /* Lowered below Telegram's top floating HUD controls */
     .sticky-header {
       position: sticky;
       top: 0;
       z-index: 40;
       background: var(--bg);
-      padding: 10px 12px 6px 12px;
+      padding: calc(10px + var(--tg-hud-clearance)) 12px 6px 12px;
       flex-shrink: 0;
     }
     .card {
@@ -855,7 +857,7 @@
     </div>
   </div>
 
-  <!-- STICKY TOP PROFILE & NAVIGATION HEADER -->
+  <!-- STICKY TOP PROFILE & NAVIGATION HEADER (CLEARS TELEGRAM HUD) -->
   <div class="sticky-header">
     <div class="card">
       <div class="profile-row">
@@ -923,7 +925,7 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs (Starts on Feed first!) -->
+    <!-- Navigation Tabs -->
     <div class="nav-tabs">
       <button id="tabFeed" class="tab-btn active" onclick="switchTab('feed')">Feed</button>
       <button id="tabCreate" class="tab-btn" onclick="switchTab('create')">Edit / Post</button>
@@ -941,7 +943,7 @@
       <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">Open</button>
     </div>
 
-    <!-- TAB 1: LIVE COMMUNITY FEED (DEFAULT LANDING VIEW) -->
+    <!-- TAB 1: LIVE COMMUNITY FEED -->
     <div id="feedScreen">
       <div id="feedList"></div>
     </div>
@@ -994,9 +996,25 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const isTelegramEnv = Boolean(tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id);
 
+  function applyTelegramHudClearance() {
+    const safeTop = tg && tg.safeAreaInset && tg.safeAreaInset.top ? tg.safeAreaInset.top : 0;
+    const contentTop = tg && tg.contentSafeAreaInset && tg.contentSafeAreaInset.top ? tg.contentSafeAreaInset.top : 0;
+    const maxInset = Math.max(safeTop, contentTop);
+    // Keep at least 56px in Telegram so Close / Menu / Points pills sit cleanly below Telegram's HUD
+    const clearancePx = isTelegramEnv ? Math.max(56, maxInset + 12) : Math.max(8, maxInset);
+    document.documentElement.style.setProperty("--tg-hud-clearance", `${clearancePx}px`);
+  }
+
   if (tg) {
     tg.ready();
     tg.expand();
+    applyTelegramHudClearance();
+    if (typeof tg.onEvent === "function") {
+      tg.onEvent("safeAreaChanged", applyTelegramHudClearance);
+      tg.onEvent("contentSafeAreaChanged", applyTelegramHudClearance);
+    }
+  } else {
+    applyTelegramHudClearance();
   }
 
   // === TYPEWRITER SPLASH SCREEN (RUSSIAN -> ENGLISH + LOADING BAR) ===
