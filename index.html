@@ -28,7 +28,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden; /* Keep shell fixed so feed/panels scroll smoothly inside */
+      overflow: hidden;
     }
 
     .app-shell {
@@ -176,7 +176,7 @@
       font-size: 11.5px;
     }
 
-    /* Collapsible Daily Check-In Section (Minimizes when checked in) */
+    /* Collapsible Daily Check-In Section */
     .checkin-box {
       border-top: 1px solid var(--border);
       padding-top: 8px;
@@ -241,7 +241,7 @@
       background: #ffffff;
     }
 
-    /* Top Section Switcher Tabs (Feed / Create-Edit / Messages) */
+    /* Top Section Switcher Tabs */
     .nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -270,12 +270,16 @@
       box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
     }
     .badge-dot {
-      background: #ef4444;
+      background: #2563eb;
       color: #ffffff;
       font-size: 10px;
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 999px;
+    }
+    .tab-btn.active .badge-dot {
+      background: #ffffff;
+      color: var(--primary);
     }
 
     /* Scrollable Main Viewport with Custom Scrollbar GUI */
@@ -445,7 +449,7 @@
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       margin-bottom: 8px;
     }
     .link-left {
@@ -474,7 +478,7 @@
       color: var(--muted);
       background: #f8fafc;
       border-left: 3px solid var(--primary);
-      padding: 5px 8px;
+      padding: 6px 8px;
       border-radius: 6px;
       margin-bottom: 9px;
     }
@@ -507,7 +511,7 @@
     }
     .claim-box.open { display: block; }
 
-    /* Message Cards */
+    /* Activity / Message Log Cards */
     .msg-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -515,20 +519,15 @@
       padding: 12px;
       margin-bottom: 10px;
     }
-    .msg-card.pending-owner {
-      border: 2px solid var(--primary);
-      background: #f8fbff;
-    }
     .status-pill {
       font-size: 10.5px;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
       text-transform: uppercase;
+      background: #dcfce7;
+      color: #166534;
     }
-    .status-pending { background: #fef3c7; color: #92400e; }
-    .status-approved { background: #dcfce7; color: #166534; }
-    .status-rejected { background: #fee2e2; color: #991b1b; }
 
     .hidden { display: none !important; }
 
@@ -640,7 +639,7 @@
     <!-- Bot Message Notification Alert inside Webapp -->
     <div id="webappBotAlert" class="bot-alert-banner hidden">
       <span id="webappBotAlertText"></span>
-      <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">Check</button>
+      <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">View</button>
     </div>
 
     <!-- TAB 1: LIVE COMMUNITY FEED -->
@@ -650,28 +649,28 @@
 
     <!-- TAB 2: CREATE / EDIT POST SCREEN -->
     <div id="createScreen" class="card hidden">
-      <div style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary);">Create / Edit Project Card (7-Day TTL)</div>
+      <div style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary);">Create / Edit Project URL Card (7-Day TTL)</div>
       <textarea id="postDescInput" placeholder="Describe your project or tool (min 15 chars)..."></textarea>
       <input id="postUrlInput" type="text" placeholder="URL (e.g. https://github.com/user/repo or stackoverflow.com/...)" oninput="previewDetectedUrl()" />
       <div id="urlPreviewHint" style="font-size:11.5px; color:var(--muted); margin-bottom:8px;"></div>
-      <input id="taskCriteriaInput" type="text" placeholder="Task criteria for users to earn points (e.g. Star repo & test demo)" />
+      <input id="taskCriteriaInput" type="text" placeholder="URL task for users (e.g. Open repo, star & test live demo)" />
       <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-        <label style="font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap;">Task Reward:</label>
+        <label style="font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap;">Auto-Reward:</label>
         <select id="taskRewardSelect" style="margin-bottom:0;">
-          <option value="2">+2 Pts per verified completion</option>
-          <option value="3">+3 Pts per verified completion</option>
-          <option value="5">+5 Pts per verified completion</option>
+          <option value="2">+2 Pts auto-granted on URL task completion</option>
+          <option value="3">+3 Pts auto-granted on URL task completion</option>
+          <option value="5">+5 Pts auto-granted on URL task completion</option>
         </select>
       </div>
       <button id="publishBtn" class="primary full" onclick="submitPost()">Publish to Feed</button>
     </div>
 
-    <!-- TAB 3: TASK VERIFICATION MESSAGING SECTION -->
+    <!-- TAB 3: AUTO-APPROVED URL TASK MESSAGES LOG -->
     <div id="messagesScreen" class="hidden">
       <div class="card" style="padding:10px 12px; margin-bottom:10px;">
-        <div style="font-size:13px; font-weight:800; color:var(--primary);">Task Verification Messages</div>
+        <div style="font-size:13px; font-weight:800; color:var(--primary);">URL Task Activity & Bot Messages</div>
         <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">
-          Sending a task completion check costs <strong>1 Pt</strong> (more points = more messages you can send). When the post creator approves your criteria in Cloudflare, your 1 Pt is refunded plus the task reward points!
+          Open any shared URL in the Feed, complete the task, and submit your completion note. Cloudflare verifies your visit and <strong>automatically grants your points</strong> right away!
         </div>
       </div>
       <div id="messagesList"></div>
@@ -726,6 +725,7 @@
   let AdController = null;
   let activeTab = "feed";
   let isCheckinMinimized = false;
+  const openedUrlTimestamps = {}; // Tracks when user opened each post's URL
 
   function initAdsGram() {
     if (window.Adsgram && ADSGRAM_BLOCK_ID) {
@@ -750,10 +750,11 @@
     return new Date().toISOString().slice(0, 10);
   }
 
-  // Detect domain & favicon client-side for live preview & fallback rendering
   function extractClientLinkMeta(rawUrl) {
     const str = String(rawUrl || "").trim();
-    const match = str.match(/https?:\/\/[^\s<>"']+/i) || str.match(/(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>"']*)?/i);
+    const match =
+      str.match(/https?:\/\/[^\s<>"']+/i) ||
+      str.match(/(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>"']*)?/i);
     if (!match) return null;
     let urlStr = match[0].replace(/[),.;!?]+$/, "");
     if (!/^https?:\/\//i.test(urlStr)) urlStr = "https://" + urlStr;
@@ -844,7 +845,6 @@
     checkinBtn.textContent = checkedToday ? "Checked In Today ✓" : `Check In (Day ${nextDayIndex})`;
     checkinBtn.disabled = checkedToday;
 
-    // Auto-minimize the daily check-in card once today's check-in is complete
     if (checkedToday) {
       isCheckinMinimized = true;
       document.getElementById("checkinBox").classList.add("minimized");
@@ -873,7 +873,7 @@
 
     const displayName = user.firstName || "Builder";
     const modeTag = user.authSource === "browser" ? "Browser Mode" : "Telegram";
-    const handleText = user.username ? `@${user.username}` : `${modeTag} · ${pts} msg credits`;
+    const handleText = user.username ? `@${user.username}` : `${modeTag} · ${pts} Pts`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
       ? `${handleText} · github.com/${user.githubUsername}`
@@ -1060,6 +1060,13 @@
     }
   }
 
+  // Record when user clicks and opens the URL so Cloudflare can auto-verify completion
+  function recordUrlVisit(postId) {
+    openedUrlTimestamps[postId] = Date.now();
+    const claimBox = document.getElementById(`claimBox_${postId}`);
+    if (claimBox) claimBox.classList.add("open");
+  }
+
   function toggleBoostPicker(postId) {
     const el = document.getElementById(`boostPicker_${postId}`);
     if (el) el.classList.toggle("open");
@@ -1099,12 +1106,13 @@
           const avatarHtml = p.authorAvatar ? `<img src="${escapeHtml(p.authorAvatar)}" alt="" />` : "";
           const isOwnPost = p.authorId === activeUser.id;
           const rewardPts = p.taskRewardPts || 2;
+          const completedCount = p.completedCount || 0;
 
           return `
             <div class="post-card ${isHot ? "hot-trending" : ""}">
               <div class="post-meta">
                 <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}</span>
-                <span>${isHot ? `<span class="badge-fire">🔥 HOT TRENDING · ${escapeHtml(p.boostPlan || "Boosted")}</span>` : "7d active"}</span>
+                <span>${isHot ? `<span class="badge-fire">🔥 HOT TRENDING · ${escapeHtml(p.boostPlan || "Boosted")}</span>` : `${completedCount} verified`}</span>
               </div>
 
               <div class="post-desc">${escapeHtml(p.description)}</div>
@@ -1112,21 +1120,21 @@
               <div class="link-box">
                 <div class="link-left">
                   ${favicon ? `<img class="site-favicon" src="${escapeHtml(favicon)}" alt="${escapeHtml(platform)}" />` : ""}
-                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(platform)} — ${escapeHtml(p.url)}</a>
+                  <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" onclick="recordUrlVisit('${escapeHtml(p.id)}')">${escapeHtml(platform)} — ${escapeHtml(p.url)}</a>
                 </div>
-                <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                <a class="visit-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" onclick="recordUrlVisit('${escapeHtml(p.id)}')">Open URL ↗</a>
               </div>
 
               <div class="criteria-strip">
-                <strong>Task (+${rewardPts} Pts):</strong> ${escapeHtml(p.taskCriteria || "Visit link & verify completion")}
+                <strong>URL Task (+${rewardPts} Pts Auto):</strong> ${escapeHtml(p.taskCriteria || "Open URL & complete task")}
               </div>
 
               <div class="post-footer">
                 <button class="fire-btn" onclick="toggleBoostPicker('${escapeHtml(p.id)}')">🔥 Boost</button>
                 ${
                   isOwnPost
-                    ? `<button onclick="switchTab('messages')">Check Claims</button>`
-                    : `<button class="primary" onclick="toggleClaimBox('${escapeHtml(p.id)}')">Verify Task (+${rewardPts} Pts)</button>`
+                    ? `<button onclick="switchTab('messages')">URL Activity (${completedCount})</button>`
+                    : `<button class="primary" onclick="toggleClaimBox('${escapeHtml(p.id)}')">Complete URL Task (+${rewardPts} Pts)</button>`
                 }
               </div>
 
@@ -1137,10 +1145,10 @@
                 <button class="fire-btn" onclick="boostPost('${escapeHtml(p.id)}', 'blaze')">🔥 24h Blaze<br/><small>9 Pts</small></button>
               </div>
 
-              <!-- Task Completion Claim Box (Costs 1 Pt message credit) -->
+              <!-- Auto-Verified URL Task Claim Box -->
               <div id="claimBox_${escapeHtml(p.id)}" class="claim-box">
-                <input id="claimNote_${escapeHtml(p.id)}" type="text" placeholder="Mention what you completed on this URL (costs 1 Pt to send)..." />
-                <button class="primary full" onclick="sendTaskClaim('${escapeHtml(p.id)}')">Send Verification Message (1 Pt)</button>
+                <input id="claimNote_${escapeHtml(p.id)}" type="text" placeholder="1) Open URL above  2) Enter what you did to claim +${rewardPts} Pts..." />
+                <button class="primary full" onclick="sendTaskClaim('${escapeHtml(p.id)}')">Claim +${rewardPts} Pts Now</button>
               </div>
             </div>
           `;
@@ -1154,7 +1162,14 @@
   async function sendTaskClaim(postId) {
     const input = document.getElementById(`claimNote_${postId}`);
     const note = input ? input.value.trim() : "";
-    if (note.length < 6) return showToast("Enter proof of what you completed on the URL");
+    const openedAt = openedUrlTimestamps[postId] || 0;
+
+    if (!openedAt) {
+      return showToast("Tap Open URL first so we can verify your visit!");
+    }
+    if (note.length < 6) {
+      return showToast("Enter a short note describing what you did on the URL");
+    }
 
     const res = await fetch(`${WORKER_URL}/messages`, {
       method: "POST",
@@ -1163,6 +1178,7 @@
         userId: activeUser.id,
         postId,
         note,
+        openedAt,
       }),
     });
     const data = await res.json();
@@ -1170,10 +1186,12 @@
       input.value = "";
       toggleClaimBox(postId);
       updateUserUI(data.user);
-      showToast("Verification message sent! Creator alerted in bot & webapp.");
+      triggerRepeatLoginPulse();
+      showToast(`✅ Auto-approved in Cloudflare! +${data.awarded} Pts added!`);
+      loadPosts();
       loadMessages();
     } else {
-      showToast(data.error || "Could not send verification message");
+      showToast(data.error || "Could not verify URL task");
     }
   }
 
@@ -1194,12 +1212,12 @@
         badge.classList.add("hidden");
       }
 
-      // Show Webapp Bot Message Alert Banner when another user sends a verification claim
-      const latestPendingForOwner = msgs.find((m) => m.ownerId === activeUser.id && m.status === "pending");
+      // Informational Webapp Bot Message Alert when someone completes your URL task
+      const latestForOwner = msgs.find((m) => m.ownerId === activeUser.id);
       const alertBanner = document.getElementById("webappBotAlert");
-      if (latestPendingForOwner) {
+      if (latestForOwner) {
         document.getElementById("webappBotAlertText").innerHTML =
-          `🤖 <strong>You got a bot message from ${escapeHtml(latestPendingForOwner.senderName)}</strong> for <u>${escapeHtml(latestPendingForOwner.postUrl)}</u> — check criteria to grant +${latestPendingForOwner.rewardPts} Pts!`;
+          `🤖 <strong>You got a bot message from ${escapeHtml(latestForOwner.senderName)}</strong> — completed <u>${escapeHtml(latestForOwner.postUrl)}</u> (+${latestForOwner.rewardPts} Pts auto-approved)`;
         alertBanner.classList.remove("hidden");
       } else {
         alertBanner.classList.add("hidden");
@@ -1207,68 +1225,34 @@
 
       const listEl = document.getElementById("messagesList");
       if (!msgs.length) {
-        listEl.innerHTML = `<div class="msg-card"><div style="font-size:13px; color:var(--muted);">No task verification messages yet. Tap <strong>Verify Task</strong> on any feed card to earn points!</div></div>`;
+        listEl.innerHTML = `<div class="msg-card"><div style="font-size:13px; color:var(--muted);">No URL task activity yet. Open a link in the Feed and claim your auto-approved points!</div></div>`;
         return;
       }
 
       listEl.innerHTML = msgs
         .map((m) => {
           const isOwner = m.ownerId === activeUser.id;
-          const statusClass =
-            m.status === "approved"
-              ? "status-approved"
-              : m.status === "rejected"
-              ? "status-rejected"
-              : "status-pending";
-
           return `
-            <div class="msg-card ${isOwner && m.status === "pending" ? "pending-owner" : ""}">
+            <div class="msg-card">
               <div class="post-meta">
-                <span>${isOwner ? `From <strong>${escapeHtml(m.senderName)}</strong>` : `To <strong>${escapeHtml(m.ownerName)}</strong>`}</span>
-                <span class="status-pill ${statusClass}">${escapeHtml(m.status)}</span>
+                <span>${isOwner ? `From <strong>${escapeHtml(m.senderName)}</strong>` : `URL by <strong>${escapeHtml(m.ownerName)}</strong>`}</span>
+                <span class="status-pill">AUTO-APPROVED +${m.rewardPts} PTS</span>
               </div>
               <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px; word-break:break-all;">
                 URL: ${escapeHtml(m.postUrl)}
               </div>
               <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">
-                <strong>Criteria:</strong> ${escapeHtml(m.taskCriteria)} · <strong>Reward:</strong> +${m.rewardPts} Pts
+                <strong>Task:</strong> ${escapeHtml(m.taskCriteria)}
               </div>
-              <div style="font-size:13px; background:var(--surface-soft); padding:8px; border-radius:8px; margin-bottom:8px;">
+              <div style="font-size:13px; background:var(--surface-soft); padding:8px; border-radius:8px;">
                 "${escapeHtml(m.note)}"
               </div>
-              ${
-                isOwner && m.status === "pending"
-                  ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                      <button class="primary" onclick="verifyMessage('${escapeHtml(m.id)}', 'approve')">Approve & Grant +${m.rewardPts} Pts</button>
-                      <button onclick="verifyMessage('${escapeHtml(m.id)}', 'reject')">Not Satisfied</button>
-                    </div>`
-                  : ""
-              }
             </div>
           `;
         })
         .join("");
     } catch (e) {
       // Silent retry
-    }
-  }
-
-  async function verifyMessage(messageId, action) {
-    const res = await fetch(`${WORKER_URL}/messages/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: activeUser.id,
-        messageId,
-        action,
-      }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      showToast(action === "approve" ? "Approved! Points granted in Cloudflare KV." : "Marked as not satisfied.");
-      loadMessages();
-    } else {
-      showToast(data.error || "Verification error");
     }
   }
 
