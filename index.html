@@ -347,15 +347,6 @@
       45% { transform: rotate(6deg); }
       60% { transform: rotate(0deg); }
     }
-    .team-pill {
-      background: #34d399;
-      color: #064e3b;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
 
     /* === MAIN APP SHELL === */
     .app-shell {
@@ -390,7 +381,6 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* Extra top clearance for Telegram Mini App HUD controls */
     .sticky-header {
       position: sticky;
       top: 0;
@@ -499,8 +489,8 @@
     }
     .points-pill.pulse-repeat { animation: points-breathe 0.9s ease-in-out 3; }
 
-    /* Clan Selector & Stack Pool Pill */
-    .clan-strip {
+    /* Live Auto-Routed Pool Strip */
+    .pool-live-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -508,27 +498,22 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 8px;
-      margin-bottom: 7px;
-    }
-    .clan-btns {
-      display: flex;
-      gap: 5px;
-    }
-    .clan-chip {
-      border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 11px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
       font-weight: 800;
-      cursor: pointer;
-      border: 1.5px solid transparent;
     }
-    .clan-chip.red { background: #fee2e2; color: #b91c1c; }
-    .clan-chip.red.active { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); }
-    .clan-chip.green { background: #dcfce7; color: #15803d; }
-    .clan-chip.green.active { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2); }
-    .clan-chip.blue { background: #dbeafe; color: #1d4ed8; }
-    .clan-chip.blue.active { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+    .pool-tier-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .pool-tier-badge.red { background: #fee2e2; color: #b91c1c; }
+    .pool-tier-badge.green { background: #dcfce7; color: #15803d; }
+    .pool-tier-badge.blue { background: #dbeafe; color: #1d4ed8; }
 
     .checkin-box {
       border-top: 1px solid var(--border);
@@ -566,23 +551,23 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       margin-top: 4px;
     }
     .tab-btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      padding: 8px 4px;
+      padding: 8px 3px;
       border-radius: 11px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -799,17 +784,47 @@
     }
     .boost-picker.open { display: grid; }
 
-    /* Clan Board Cards */
-    .clan-card {
+    /* Auto-Routed Pool Cards */
+    .pool-bucket-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
     }
-    .clan-card.red { border-left: 5px solid #ef4444; }
-    .clan-card.green { border-left: 5px solid #22c55e; }
-    .clan-card.blue { border-left: 5px solid #3b82f6; }
+    .pool-bucket-card.red { border-left: 5px solid #ef4444; }
+    .pool-bucket-card.green { border-left: 5px solid #22c55e; }
+    .pool-bucket-card.blue { border-left: 5px solid #3b82f6; }
+
+    /* Boost Slots & Perks Grid */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .slot-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .slot-box.equipped {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .slot-box.locked {
+      opacity: 0.72;
+      background: #f1f5f9;
+    }
+    .perk-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      margin-bottom: 9px;
+    }
 
     .thread-card {
       background: var(--surface);
@@ -957,7 +972,7 @@
       <div class="splash-card-avatar">E</div>
       <div>
         <div class="splash-card-title">Employer99 Community</div>
-        <div class="splash-card-sub">Red · Green · Blue Builder Clans</div>
+        <div class="splash-card-sub">Red · Green · Blue Engagement Pools</div>
       </div>
     </div>
     <div id="splashUsersCountPill" class="splash-users-pill">0 Users</div>
@@ -1007,15 +1022,14 @@
         <div id="pointsBadge" class="points-pill">0 Pts</div>
       </div>
 
-      <!-- Clan Quick Picker & Stack Pool Share -->
-      <div class="clan-strip">
-        <div class="clan-btns">
-          <button id="clanBtn_red" class="clan-chip red" onclick="chooseClan('red')">🔴 Red</button>
-          <button id="clanBtn_green" class="clan-chip green" onclick="chooseClan('green')">🟢 Green</button>
-          <button id="clanBtn_blue" class="clan-chip blue" onclick="chooseClan('blue')">🔵 Blue</button>
+      <!-- Live Auto-Routed Pool Indicator & Boost Multiplier -->
+      <div class="pool-live-strip">
+        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+          <span id="livePoolBadge" class="pool-tier-badge">0/5 Tasks</span>
+          <span id="liveShareLabel" style="color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Share: 0.00x</span>
         </div>
-        <div id="clanPoolMiniLabel" style="font-size:11px; font-weight:800; color:var(--primary);">
-          Pool: 50 Pts
+        <div id="poolTotalMiniLabel" style="color:var(--primary); white-space:nowrap;">
+          Pool: 60 Pts
         </div>
       </div>
 
@@ -1051,8 +1065,9 @@
     <!-- Navigation Tabs -->
     <div class="nav-tabs">
       <button id="tabFeed" class="tab-btn active" onclick="switchTab('feed')">Feed</button>
-      <button id="tabCreate" class="tab-btn" onclick="switchTab('create')">Edit / Post</button>
-      <button id="tabClans" class="tab-btn" onclick="switchTab('clans')">Clans</button>
+      <button id="tabCreate" class="tab-btn" onclick="switchTab('create')">Post</button>
+      <button id="tabPools" class="tab-btn" onclick="switchTab('pools')">Pools</button>
+      <button id="tabPerks" class="tab-btn" onclick="switchTab('perks')">Perks</button>
       <button id="tabMessages" class="tab-btn" onclick="switchTab('messages')">
         Chats <span id="msgUnreadBadge" class="badge-dot hidden">0</span>
       </button>
@@ -1095,24 +1110,48 @@
       <button id="publishBtn" class="primary full" onclick="submitPost()">Publish to Feed</button>
     </div>
 
-    <!-- TAB 3: RED / GREEN / BLUE CLANS & STACK POOL SHARE -->
-    <div id="clansScreen" class="hidden">
+    <!-- TAB 3: AUTO-ROUTED RED / GREEN / BLUE PRIZE POOLS -->
+    <div id="poolsScreen" class="hidden">
       <div class="card">
-        <div style="font-size:14px; font-weight:900; color:var(--primary); margin-bottom:4px;">Red, Green & Blue Clans — Stack Pool</div>
+        <div style="font-size:14px; font-weight:900; color:var(--primary); margin-bottom:4px;">Engagement-Routed Prize Pools</div>
         <div style="font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:8px;">
-          Pick a clan to earn a percentage share of the <strong>Community Stack Pool</strong>. Every rewarded ad watched, post boosted, and task granted grows the pool!
+          No team picking needed — your pool is auto-selected by completed tasks: <strong>1–2 tasks = Red (0.25x)</strong>, <strong>3–4 tasks = Green (0.50x)</strong>, <strong>5/5 tasks = Blue (1.00x)</strong>, multiplied by your equipped <strong>Boost Slots</strong>.
         </div>
-        <div id="myClanShareBox" style="background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:9px; font-size:12px; font-weight:700; color:var(--text);">
-          Select Red, Green, or Blue above to lock in your Stack Pool share.
+        <div id="myPoolShareBox" style="background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:9px; font-size:12px; font-weight:700; color:var(--text);">
+          Complete tasks on the Feed to enter the Red, Green, or Blue pool!
         </div>
       </div>
-      <div id="clansBoardList"></div>
+      <div id="poolsBoardList"></div>
     </div>
 
-    <!-- TAB 4: 3-DAY TASK CONVERSATION THREADS & HANDSHAKES -->
+    <!-- TAB 4: BOOST SLOTS & PERKS INVENTORY MENU -->
+    <div id="perksScreen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:14px; font-weight:900; color:var(--primary);">Boost Slots & Share Multipliers</div>
+          <span id="perksShareSummary" style="font-size:11.5px; font-weight:800; color:var(--primary);">+0% Boost</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">
+          Equipped boosts stack additively onto your Red (0.25x), Green (0.50x), or Blue (1.00x) pool share weight.
+        </div>
+        <div id="boostSlotsGrid" class="slots-grid"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13.5px; font-weight:900; color:var(--primary); margin-bottom:6px;">Your Perk Inventory</div>
+        <div id="perkInventoryList"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13.5px; font-weight:900; color:var(--primary); margin-bottom:6px;">Perks Shop (Spend Points)</div>
+        <div id="perkShopList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: 3-DAY TASK CONVERSATION THREADS -->
     <div id="messagesScreen" class="hidden">
       <div class="card" style="padding:10px 12px; margin-bottom:10px;">
-        <div style="font-size:13px; font-weight:800; color:var(--primary);">Task Chats, Live Checklists & Team Handshakes</div>
+        <div style="font-size:13px; font-weight:800; color:var(--primary);">Task Chats & Live Checklists</div>
         <div style="font-size:11.5px; color:var(--muted); margin-top:3px;">
           Accepting a URL task auto-sends <strong>Hi</strong> + the creator's checklist. Threads auto-expire after <strong>3 days</strong>. Commands: <code>/checklist</code>, <code>/done</code>, <code>/thank</code>.
         </div>
@@ -1228,6 +1267,7 @@
 
   let activeUser = resolveActiveUser();
   let currentUser = null;
+  let perksState = { shop: [], maxSlots: 3, slotUnlockCostPts: 15, shareBreakdown: null };
   let AdController = null;
   let activeTab = "feed";
   let isCheckinMinimized = false;
@@ -1377,22 +1417,19 @@
               <div class="member-left">
                 <div class="member-avatar">${avatarHtml}</div>
                 <div style="min-width:0;">
-                  <div class="member-name">${escapeHtml(m.displayHandle)} ${m.clanBadge ? escapeHtml(m.clanBadge) : ""} ${isMe ? "(You)" : ""}</div>
-                  <div class="member-meta">Tasks: ${m.tasksAccepted} · Posts: ${escapeHtml(m.postSlotRatio)} · ${m.points} Pts</div>
+                  <div class="member-name">${escapeHtml(m.displayHandle)} ${m.poolBadge ? escapeHtml(m.poolBadge) : ""} ${isMe ? "(You)" : ""}</div>
+                  <div class="member-meta">Tasks: ${m.tasksAccepted} · Posts: ${escapeHtml(m.postSlotRatio)} · Share: ${m.finalShare}x</div>
                 </div>
               </div>
               <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
                 ${m.hasRedBell ? `<span class="red-bell-pill">🔔 Your Task</span>` : ""}
                 ${m.hasBlueBell ? `<span class="blue-bell-pill">🔔 ${m.activeTasksCount} Active</span>` : ""}
-                ${m.isTeammate ? `<span class="team-pill">🤝 Team</span>` : ""}
               </div>
             </div>
           `;
         })
         .join("");
-    } catch (e) {
-      // Silent retry
-    }
+    } catch (e) {}
   }
 
   function handleMemberClick(threadId) {
@@ -1410,17 +1447,20 @@
     activeTab = tabName;
     document.getElementById("feedScreen").classList.toggle("hidden", tabName !== "feed");
     document.getElementById("createScreen").classList.toggle("hidden", tabName !== "create");
-    document.getElementById("clansScreen").classList.toggle("hidden", tabName !== "clans");
+    document.getElementById("poolsScreen").classList.toggle("hidden", tabName !== "pools");
+    document.getElementById("perksScreen").classList.toggle("hidden", tabName !== "perks");
     document.getElementById("messagesScreen").classList.toggle("hidden", tabName !== "messages");
 
     document.getElementById("tabFeed").classList.toggle("active", tabName === "feed");
     document.getElementById("tabCreate").classList.toggle("active", tabName === "create");
-    document.getElementById("tabClans").classList.toggle("active", tabName === "clans");
+    document.getElementById("tabPools").classList.toggle("active", tabName === "pools");
+    document.getElementById("tabPerks").classList.toggle("active", tabName === "perks");
     document.getElementById("tabMessages").classList.toggle("active", tabName === "messages");
 
     document.getElementById("scrollViewport").scrollTop = 0;
     if (tabName === "messages") loadThreads();
-    if (tabName === "clans") loadClanStats();
+    if (tabName === "pools") loadPoolStats();
+    if (tabName === "perks") loadPerksState();
   }
 
   function toggleAvatarDrawer() {
@@ -1472,48 +1512,206 @@
     grid.innerHTML = html;
   }
 
-  function updateClanUI(clanSummary) {
-    if (!clanSummary) return;
-    document.getElementById("clanPoolMiniLabel").textContent = `Pool: ${clanSummary.poolTotalPts} Pts`;
+  function updatePoolUI(poolSummary) {
+    if (!poolSummary) return;
+    document.getElementById("poolTotalMiniLabel").textContent = `Pool: ${poolSummary.poolTotalPts} Pts`;
 
-    const myClan = clanSummary.viewerClan || "";
-    ["red", "green", "blue"].forEach((c) => {
-      const btn = document.getElementById(`clanBtn_${c}`);
-      if (btn) btn.classList.toggle("active", myClan === c);
-    });
+    const vs = poolSummary.viewerShare;
+    const badgeEl = document.getElementById("livePoolBadge");
+    const shareEl = document.getElementById("liveShareLabel");
 
-    const shareBox = document.getElementById("myClanShareBox");
-    if (shareBox) {
-      if (myClan && clanSummary.clans[myClan]) {
-        const cObj = clanSummary.clans[myClan];
-        shareBox.innerHTML = `${escapeHtml(cObj.badge)} <strong>${escapeHtml(cObj.name)}</strong> · Clan Pool Share: <strong>${cObj.sharePct}%</strong> (${cObj.estPoolPts} Pts) · Your Est. Stack Share: <strong>${clanSummary.viewerSharePct}% (${clanSummary.viewerEstPayout} Pts)</strong>`;
-      } else {
-        shareBox.textContent = "Tap Red, Green, or Blue above to join a clan (+2 Pts welcome bonus) and claim your Stack Pool share!";
-      }
+    if (vs && badgeEl && shareEl) {
+      badgeEl.className = `pool-tier-badge ${vs.tierKey === "none" ? "" : vs.tierKey}`;
+      badgeEl.textContent = `${vs.effectiveTasks}/5 ${vs.tierKey === "none" ? "Unranked" : vs.tierKey.toUpperCase()}`;
+      shareEl.textContent = `Share: ${vs.finalShare}x (+${vs.totalBoostPct}%)`;
     }
 
-    const boardEl = document.getElementById("clansBoardList");
-    if (boardEl && clanSummary.clans) {
+    const shareBox = document.getElementById("myPoolShareBox");
+    if (shareBox && vs) {
+      shareBox.innerHTML = `Active Tier: <strong>${escapeHtml(vs.tierLabel)}</strong> · Base <strong>${vs.baseWeight}x</strong> + Boost <strong>+${vs.totalBoostPct}%</strong> = <strong>${vs.finalShare}x Shares</strong> · Est. Payout: <strong>${poolSummary.viewerEstPayout} Pts (${poolSummary.viewerSharePct}%)</strong>`;
+    }
+
+    const boardEl = document.getElementById("poolsBoardList");
+    if (boardEl && poolSummary.pools) {
       boardEl.innerHTML = ["red", "green", "blue"]
         .map((k) => {
-          const c = clanSummary.clans[k];
-          const isMine = myClan === k;
+          const p = poolSummary.pools[k];
+          const isMine = vs && vs.tierKey === k;
+          const taskRange = k === "blue" ? "5 / 5 tasks" : k === "green" ? "3–4 tasks" : "1–2 tasks";
           return `
-            <div class="clan-card ${k}">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-                <span style="font-size:14px; font-weight:900;">${escapeHtml(c.badge)} ${escapeHtml(c.name)} ${isMine ? "(Your Clan)" : ""}</span>
-                <span style="font-size:12px; font-weight:800; color:var(--primary);">${c.sharePct}% of Pool (${c.estPoolPts} Pts)</span>
+            <div class="pool-bucket-card ${k}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:13.5px; font-weight:900;">${escapeHtml(p.badge)} ${escapeHtml(p.name)} ${isMine ? "(Your Pool)" : ""}</span>
+                <span style="font-size:12px; font-weight:800; color:var(--primary);">${p.baseWeight.toFixed(2)}x Base · ${p.estPoolPts} Pts</span>
               </div>
-              <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
-                Members: <strong>${c.members}</strong> · Combined Points: <strong>${c.points} Pts</strong> · Tasks Granted: <strong>${c.tasksCompleted}</strong>
+              <div style="font-size:12px; color:var(--muted);">
+                Requires <strong>${taskRange}</strong> · Qualified Builders: <strong>${p.members}</strong> · Combined Shares: <strong>${p.totalShares}x</strong>
               </div>
-              <button class="${isMine ? "success" : "primary"} full" onclick="chooseClan('${k}')">
-                ${isMine ? "✓ Active Clan" : `Join ${escapeHtml(c.name)}`}
-              </button>
             </div>
           `;
         })
         .join("");
+    }
+  }
+
+  function renderPerksMenuUI() {
+    const u = currentUser;
+    if (!u) return;
+    const unlockedSlots = u.unlockedSlots || 1;
+    const equippedIds = u.equippedSlots || [];
+    const inv = u.inventory || [];
+    const breakdown = perksState.shareBreakdown || { totalBoostPct: 0, finalShare: 0 };
+
+    document.getElementById("perksShareSummary").textContent =
+      `+${breakdown.totalBoostPct || 0}% Boost · ${breakdown.finalShare || 0}x Share`;
+
+    const slotsGrid = document.getElementById("boostSlotsGrid");
+    let slotsHtml = "";
+    for (let i = 0; i < perksState.maxSlots; i++) {
+      if (i >= unlockedSlots) {
+        slotsHtml += `
+          <div class="slot-box locked">
+            <div style="font-size:11px; font-weight:800;">🔒 Slot ${i + 1}</div>
+            <div style="font-size:10.5px; color:var(--muted); margin:4px 0;">Locked</div>
+            <button class="primary" style="padding:4px 7px; font-size:10.5px;" onclick="unlockBoostSlot()">Unlock (${perksState.slotUnlockCostPts} Pts)</button>
+          </div>
+        `;
+      } else {
+        const eqId = equippedIds[i];
+        const eqItem = eqId ? inv.find((item) => item.instanceId === eqId) : null;
+        slotsHtml += `
+          <div class="slot-box ${eqItem ? "equipped" : ""}">
+            <div style="font-size:11px; font-weight:900; color:var(--primary);">Slot ${i + 1}</div>
+            <div style="font-size:11px; font-weight:700; margin:4px 0;">
+              ${eqItem ? escapeHtml(eqItem.name) : "Empty Slot"}
+            </div>
+            <div style="font-size:10.5px; color:var(--muted); margin-bottom:4px;">
+              ${eqItem ? (eqItem.bonusPct > 0 ? `+${eqItem.bonusPct}% Share` : "+1 Shield Task") : "Ready"}
+            </div>
+            ${
+              eqItem
+                ? `<button style="padding:4px 7px; font-size:10.5px;" onclick="equipPerkToSlot(${i}, '')">Unequip</button>`
+                : ""
+            }
+          </div>
+        `;
+      }
+    }
+    slotsGrid.innerHTML = slotsHtml;
+
+    const invList = document.getElementById("perkInventoryList");
+    if (!inv.length) {
+      invList.innerHTML = `<div style="font-size:12px; color:var(--muted);">No perks in inventory yet. Buy one from the Perks Shop below!</div>`;
+    } else {
+      invList.innerHTML = inv
+        .map((item) => {
+          const isEquipped = equippedIds.includes(item.instanceId);
+          return `
+            <div class="perk-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div style="font-size:13px; font-weight:800;">${escapeHtml(item.name)} ${isEquipped ? "(Equipped)" : ""}</div>
+                  <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(item.description)}</div>
+                </div>
+                <button class="${isEquipped ? "" : "primary"}" onclick="equipPerkToSlot(0, '${escapeHtml(item.instanceId)}')">
+                  ${isEquipped ? "Re-Equip S1" : "Equip Slot 1"}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    const shopList = document.getElementById("perkShopList");
+    shopList.innerHTML = (perksState.shop || [])
+      .map(
+        (p) => `
+        <div class="perk-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:13px; font-weight:800;">${escapeHtml(p.name)} · <span style="color:var(--primary);">${p.cost} Pts</span></div>
+              <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(p.description)}</div>
+            </div>
+            <button class="primary" onclick="buyPerk('${escapeHtml(p.id)}')">Buy & Equip</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  async function loadPoolStats() {
+    try {
+      const res = await fetch(`${WORKER_URL}/pool/stats?userId=${encodeURIComponent(activeUser.id)}`);
+      const data = await res.json();
+      if (data.ok) updatePoolUI(data.poolSummary);
+    } catch (e) {}
+  }
+
+  async function loadPerksState() {
+    try {
+      const res = await fetch(`${WORKER_URL}/perks?userId=${encodeURIComponent(activeUser.id)}`);
+      const data = await res.json();
+      if (data.ok) {
+        perksState = data;
+        if (data.user) updateUserUI(data.user);
+        renderPerksMenuUI();
+      }
+    } catch (e) {}
+  }
+
+  async function buyPerk(perkId) {
+    const res = await fetch(`${WORKER_URL}/perks/buy`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, perkId, autoEquip: true }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      if (data.poolSummary) updatePoolUI(data.poolSummary);
+      perksState.shareBreakdown = data.shareBreakdown;
+      renderPerksMenuUI();
+      showToast(`Purchased & equipped ${data.perk.name}!`);
+    } else {
+      showToast(data.error || "Could not buy perk");
+    }
+  }
+
+  async function equipPerkToSlot(slotIndex, instanceId) {
+    const res = await fetch(`${WORKER_URL}/perks/equip`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, slotIndex, instanceId }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      if (data.poolSummary) updatePoolUI(data.poolSummary);
+      perksState.shareBreakdown = data.shareBreakdown;
+      renderPerksMenuUI();
+      showToast(instanceId ? `Equipped to Slot ${slotIndex + 1}!` : `Cleared Slot ${slotIndex + 1}`);
+    } else {
+      showToast(data.error || "Could not update slot");
+    }
+  }
+
+  async function unlockBoostSlot() {
+    const res = await fetch(`${WORKER_URL}/perks/unlock-slot`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      if (data.poolSummary) updatePoolUI(data.poolSummary);
+      perksState.shareBreakdown = data.shareBreakdown;
+      renderPerksMenuUI();
+      showToast(`Unlocked Boost Slot ${data.user.unlockedSlots}!`);
+    } else {
+      showToast(data.error || "Could not unlock slot");
     }
   }
 
@@ -1524,8 +1722,7 @@
     document.getElementById("pointsBadge").textContent = `${pts} Pts`;
 
     const displayName = user.firstName || "Builder";
-    const clanSuffix = user.clan ? ` · ${user.clan.toUpperCase()} CLAN` : "";
-    const handleText = user.username ? `@${user.username}${clanSuffix}` : `Telegram · ${pts} Pts${clanSuffix}`;
+    const handleText = user.username ? `@${user.username}` : `Telegram · ${pts} Pts`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
       ? `${handleText} · github.com/${user.githubUsername}`
@@ -1539,35 +1736,9 @@
     }
 
     renderSevenDayBlocks(user);
-  }
-
-  async function chooseClan(clanKey) {
-    const res = await fetch(`${WORKER_URL}/clan/join`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: activeUser.id, clan: clanKey }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      updateUserUI(data.user);
-      updateClanUI(data.clanSummary);
-      showToast(
-        data.isFirstPick
-          ? `Joined ${data.clan.badge} ${data.clan.name}! +2 Pts welcome bonus!`
-          : `Switched to ${data.clan.badge} ${data.clan.name}!`
-      );
-      loadGlobalMembers();
-    } else {
-      showToast(data.error || "Could not join clan");
+    if (!document.getElementById("perksScreen").classList.contains("hidden")) {
+      renderPerksMenuUI();
     }
-  }
-
-  async function loadClanStats() {
-    try {
-      const res = await fetch(`${WORKER_URL}/clan/stats?userId=${encodeURIComponent(activeUser.id)}`);
-      const data = await res.json();
-      if (data.ok) updateClanUI(data.clanSummary);
-    } catch (e) {}
   }
 
   function animateNumbersIntoPoints(dayCount, onComplete) {
@@ -1629,7 +1800,7 @@
       if (data.ok) {
         updateUserUI(data.user);
         updateMilestoneUI(data.milestone);
-        updateClanUI(data.clanSummary);
+        updatePoolUI(data.poolSummary);
 
         if (!isRepeatVisit) {
           localStorage.setItem(visitKey, "1");
@@ -1760,7 +1931,7 @@
       if (!posts.length) {
         list.innerHTML = `
           <div class="post-card">
-            <div class="post-desc">No active projects on the Feed yet. Tap <strong>Edit / Post</strong> above whenever you want to publish a project card!</div>
+            <div class="post-desc">No active projects on the Feed yet. Tap <strong>Post</strong> above whenever you want to publish a project card!</div>
             <button class="primary" onclick="switchTab('create')">Create First Project Card</button>
           </div>`;
         return;
@@ -1777,12 +1948,12 @@
           const isOwnPost = p.authorId === activeUser.id;
           const rewardPts = p.taskRewardPts || 2;
           const completedCount = p.completedCount || 0;
-          const clanTag = p.authorClanBadge ? ` · ${escapeHtml(p.authorClanBadge)}` : "";
+          const poolTag = p.authorPoolBadge ? ` · ${escapeHtml(p.authorPoolBadge)}` : "";
 
           return `
             <div class="post-card ${isHot ? "hot-trending" : ""}">
               <div class="post-meta">
-                <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}${clanTag}</span>
+                <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}${poolTag}</span>
                 <span>${isHot ? `<span class="badge-fire">🔥 HOT TRENDING · ${escapeHtml(p.boostPlan || "Boosted")}</span>` : `${completedCount} granted`}</span>
               </div>
 
@@ -1854,15 +2025,11 @@
         badge.classList.remove("hidden");
 
         const firstAlert = threads.find(
-          (t) =>
-            (t.ownerId === activeUser.id && (t.status === "active" || t.status === "ready_for_review")) ||
-            (t.workerId === activeUser.id && t.teamInviteStatus === "pending")
+          (t) => t.ownerId === activeUser.id && (t.status === "active" || t.status === "ready_for_review")
         );
         if (firstAlert) {
           document.getElementById("taskBellBannerText").innerHTML =
-            firstAlert.ownerId === activeUser.id
-              ? `🔔 <strong>${escapeHtml(firstAlert.workerName)}</strong> accepted your URL task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`
-              : `🤝 <strong>${escapeHtml(firstAlert.ownerName)}</strong> sent you a Team / Followers Handshake invite!`;
+            `🔔 <strong>${escapeHtml(firstAlert.workerName)}</strong> accepted your URL task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`;
           bellBanner.classList.remove("hidden");
         }
       } else {
@@ -1879,7 +2046,6 @@
       listEl.innerHTML = threads
         .map((t) => {
           const isOwner = t.ownerId === activeUser.id;
-          const isWorker = t.workerId === activeUser.id;
           const remainingHours = Math.max(1, Math.ceil((t.expiresAt - Date.now()) / (60 * 60 * 1000)));
 
           const checklistHtml = (t.checklist || [])
@@ -1895,7 +2061,7 @@
 
           const msgsHtml = (t.messages || [])
             .map((m) => {
-              const cls = m.kind === "system" || m.kind === "handshake" ? "system" : m.senderId === activeUser.id ? "mine" : "theirs";
+              const cls = m.kind === "system" ? "system" : m.senderId === activeUser.id ? "mine" : "theirs";
               return `
                 <div class="bubble ${cls}">
                   <div class="bubble-author">${escapeHtml(m.senderName)}</div>
@@ -1911,35 +2077,6 @@
               <div style="display:flex; gap:6px; margin-bottom:8px;">
                 <button class="success full" onclick="submitOwnerDecision('${escapeHtml(t.id)}', 'grant')">✓ Grant (+${t.rewardPts} Pts)</button>
                 <button class="danger full" onclick="submitOwnerDecision('${escapeHtml(t.id)}', 'decline')">✕ Decline</button>
-              </div>
-            `;
-          }
-
-          let teamControlsHtml = "";
-          if (isOwner && t.status === "granted" && t.teamInviteStatus === "none") {
-            teamControlsHtml = `
-              <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px; margin-bottom:8px;">
-                <div style="font-size:11.5px; font-weight:800; color:#1e3a8a; margin-bottom:5px;">
-                  Send Thank You & Optional Team / Followers Handshake (-2 Pts)
-                </div>
-                <div class="reply-row">
-                  <input id="thankInput_${escapeHtml(t.id)}" type="text" placeholder="Thank you message + invite to join your team..." />
-                  <button class="primary" onclick="sendTeamInvite('${escapeHtml(t.id)}')">Send & Invite</button>
-                </div>
-              </div>
-            `;
-          }
-
-          if (isWorker && t.teamInviteStatus === "pending") {
-            teamControlsHtml = `
-              <div style="background:#fefce8; border:1.5px solid #facc15; border-radius:10px; padding:9px; margin-bottom:8px;">
-                <div style="font-size:12px; font-weight:800; color:#854d0e; margin-bottom:6px;">
-                  🤝 ${escapeHtml(t.ownerName)} invited you to be part of their Team / Followers! (Optional)
-                </div>
-                <div style="display:flex; gap:6px;">
-                  <button class="success full" onclick="respondTeamInvite('${escapeHtml(t.id)}', 'accept')">🤝 Handshake & Join Team (+1 Pt)</button>
-                  <button class="full" onclick="respondTeamInvite('${escapeHtml(t.id)}', 'decline')">Decline Smoothly (+1 Pt each)</button>
-                </div>
               </div>
             `;
           }
@@ -1966,7 +2103,6 @@
               <div class="chat-stream">${msgsHtml}</div>
 
               ${decisionControlsHtml}
-              ${teamControlsHtml}
 
               <div class="cmd-chips">
                 ${
@@ -2033,53 +2169,13 @@
     const data = await res.json();
     if (data.ok) {
       updateUserUI(data.user);
-      showToast(decision === "grant" ? "Task Granted! Points awarded." : "Task Declined smoothly.");
+      showToast(decision === "grant" ? "Task Granted! Points & pool share updated." : "Task Declined smoothly.");
       loadThreads();
       loadPosts();
       loadGlobalMembers();
-      loadClanStats();
+      loadPoolStats();
     } else {
       showToast(data.error || "Action failed");
-    }
-  }
-
-  async function sendTeamInvite(threadId) {
-    const input = document.getElementById(`thankInput_${threadId}`);
-    const thankYouText = input ? input.value.trim() : "";
-
-    const res = await fetch(`${WORKER_URL}/threads/team-invite`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: activeUser.id, threadId, thankYouText }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      updateUserUI(data.user);
-      showToast("Thank you & Team Handshake invite sent (-2 Pts)!");
-      loadThreads();
-    } else {
-      showToast(data.error || "Could not send team invite");
-    }
-  }
-
-  async function respondTeamInvite(threadId, choice) {
-    const res = await fetch(`${WORKER_URL}/threads/team-respond`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: activeUser.id, threadId, choice }),
-    });
-    const data = await res.json();
-    if (data.ok) {
-      updateUserUI(data.user);
-      showToast(
-        choice === "accept"
-          ? "🤝 Team Handshake complete! +1 Pt bond bonus."
-          : "Declined smoothly — +1 Pt handed to both users."
-      );
-      loadThreads();
-      loadGlobalMembers();
-    } else {
-      showToast(data.error || "Response failed");
     }
   }
 
@@ -2097,7 +2193,7 @@
         animateNumbersIntoPoints(data.dayNumber, () => {
           updateUserUI(data.user);
           triggerRepeatLoginPulse();
-          loadClanStats();
+          loadPoolStats();
         });
         showToast(
           data.isSeventhDay
@@ -2129,7 +2225,7 @@
       const data = await res.json();
       if (data.ok) {
         updateUserUI(data.user);
-        if (data.clanSummary) updateClanUI(data.clanSummary);
+        if (data.poolSummary) updatePoolUI(data.poolSummary);
         triggerRepeatLoginPulse();
         showToast(`+${data.awarded} Pts earned! (${data.remainingToday} left today)`);
       } else {
@@ -2153,7 +2249,7 @@
       updateUserUI(data.user);
       showToast(`🔥 Hot Trending (${data.plan.label}) activated!`);
       loadPosts();
-      loadClanStats();
+      loadPoolStats();
     } else {
       showToast(data.error || "Boost failed");
     }
@@ -2175,7 +2271,8 @@
       loadPosts();
       loadThreads();
       loadGlobalMembers();
-      loadClanStats();
+      loadPoolStats();
+      loadPerksState();
     });
   } else {
     loadGlobalMembers();
@@ -2186,7 +2283,7 @@
     if (isTelegramEnv) {
       loadPosts();
       loadThreads();
-      loadClanStats();
+      loadPoolStats();
     }
   }, AUTO_REFRESH_MS);
 </script>
