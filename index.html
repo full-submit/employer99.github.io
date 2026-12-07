@@ -20,7 +20,6 @@
       --fire-bg: #fff7ed;
       --fire-border: #f97316;
       --fire-text: #c2410c;
-      --tg-hud-clearance: 56px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -31,7 +30,7 @@
       overflow: hidden;
     }
 
-    /* === LOOPING RUSSIAN <-> ENGLISH SPLASH SCREEN (LOADING BAR HIDDEN) === */
+    /* === BROWSER-ONLY LOOPING SPLASH SCREEN === */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -42,41 +41,31 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 64px 24px 28px 24px;
       text-align: center;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    .splash-screen.fade-out {
+    .splash-screen.hidden-splash {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .splash-top-bar {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10001;
-    }
-    .splash-menu-btn {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+    .splash-top-menu-btn {
+      position: absolute;
+      top: 18px;
+      left: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       color: #ffffff;
       border-radius: 11px;
       padding: 8px 12px;
       font-size: 13px;
-      font-weight: 900;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       backdrop-filter: blur(6px);
-    }
-    .splash-menu-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
     }
     .splash-badge {
       background: rgba(255, 255, 255, 0.16);
@@ -87,14 +76,14 @@
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .splash-typewriter {
       font-size: 28px;
       font-weight: 900;
       min-height: 42px;
       letter-spacing: 0.02em;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .splash-cursor {
       display: inline-block;
@@ -117,71 +106,84 @@
     }
     .splash-profile-card {
       width: 100%;
-      max-width: 340px;
-      background: rgba(255, 255, 255, 0.14);
+      max-width: 330px;
+      background: rgba(255, 255, 255, 0.13);
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
       backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       text-align: left;
     }
-    .splash-profile-row {
+    .splash-card-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .splash-profile-title {
-      font-size: 14px;
+    .splash-card-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #1d4ed8;
       font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .splash-card-title {
+      font-size: 13.5px;
+      font-weight: 800;
       color: #ffffff;
     }
-    .splash-profile-sub {
+    .splash-card-sub {
       font-size: 11.5px;
       color: #dbeafe;
       margin-top: 2px;
     }
     .splash-users-pill {
-      background: #ffffff;
+      background: #fde047;
       color: #1e3a8a;
-      border-radius: 999px;
-      padding: 6px 12px;
       font-size: 12px;
       font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 999px;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+      flex-shrink: 0;
     }
     .splash-tg-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      text-decoration: none;
       background: #ffffff;
-      color: #1e3a8a;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 12.5px;
-      font-weight: 900;
-      max-width: 340px;
-      width: 100%;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      color: #1d4ed8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+      max-width: 330px;
+      line-height: 1.35;
+      transition: transform 0.15s ease;
     }
-    .splash-tg-cta:hover {
-      background: #eff6ff;
-    }
-    .splash-bar-wrap,
-    .splash-bar-fill {
-      display: none !important;
+    .splash-tg-cta:active {
+      transform: scale(0.97);
     }
 
-    /* === LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE THEME + SCROLLABLE) === */
+    /* === LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU === */
     .side-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.48);
-      z-index: 10020;
+      z-index: 10010;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.25s ease;
@@ -197,7 +199,7 @@
       bottom: 0;
       width: 305px;
       max-width: 86vw;
-      z-index: 10030;
+      z-index: 10020;
       background: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 55%, #1e40af 100%);
       color: #ffffff;
       display: flex;
@@ -210,7 +212,7 @@
       transform: translateX(0);
     }
     .side-header {
-      padding: calc(16px + var(--tg-hud-clearance)) 14px 12px 14px;
+      padding: 62px 14px 12px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       justify-content: space-between;
@@ -235,43 +237,6 @@
       padding: 5px 9px;
       font-size: 12px;
       font-weight: 800;
-    }
-    .side-sort-bar {
-      padding: 8px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.16);
-      flex-shrink: 0;
-    }
-    .side-sort-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #dbeafe;
-    }
-    .side-sort-select {
-      width: auto;
-      min-width: 145px;
-      margin-bottom: 0;
-      padding: 5px 8px;
-      font-size: 11.5px;
-      font-weight: 800;
-      background: #ffffff;
-      color: #1e3a8a;
-      border: none;
-      border-radius: 8px;
-    }
-    .side-legend {
-      padding: 6px 12px;
-      font-size: 10.5px;
-      color: #dbeafe;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      flex-shrink: 0;
     }
     .side-members-scroll {
       flex: 1;
@@ -301,11 +266,11 @@
     .member-row:hover {
       background: rgba(255, 255, 255, 0.22);
     }
-    .member-row.has-red-bell {
+    .member-row.has-red-alert {
       border: 1.5px solid #fca5a5;
-      background: rgba(239, 68, 68, 0.22);
+      background: rgba(239, 68, 68, 0.24);
     }
-    .member-row.has-blue-bell {
+    .member-row.has-blue-alert {
       border: 1.5px solid #93c5fd;
       background: rgba(59, 130, 246, 0.22);
     }
@@ -344,13 +309,13 @@
       text-overflow: ellipsis;
     }
     .member-meta {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #dbeafe;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .bell-red-pill {
+    .red-bell-pill {
       background: #ef4444;
       color: #ffffff;
       font-size: 10.5px;
@@ -361,12 +326,11 @@
       align-items: center;
       gap: 3px;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
-      animation: bell-ring 1.4s ease-in-out infinite;
+      animation: bell-ring 1.3s ease-in-out infinite;
     }
-    .bell-blue-pill {
+    .blue-bell-pill {
       background: #38bdf8;
-      color: #0c4a6e;
+      color: #0f172a;
       font-size: 10.5px;
       font-weight: 900;
       padding: 3px 7px;
@@ -426,13 +390,13 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* Lowered below Telegram's top floating HUD controls */
+    /* Extra top clearance for Telegram Mini App HUD controls */
     .sticky-header {
       position: sticky;
       top: 0;
       z-index: 40;
       background: var(--bg);
-      padding: calc(10px + var(--tg-hud-clearance)) 12px 6px 12px;
+      padding: 46px 12px 6px 12px;
       flex-shrink: 0;
     }
     .card {
@@ -473,17 +437,9 @@
       gap: 4px;
       flex-shrink: 0;
     }
-    .menu-bell-red {
+    .menu-bell-dot {
       background: #ef4444;
       color: #ffffff;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 999px;
-    }
-    .menu-bell-blue {
-      background: #38bdf8;
-      color: #0c4a6e;
       font-size: 10px;
       font-weight: 900;
       padding: 1px 5px;
@@ -543,6 +499,37 @@
     }
     .points-pill.pulse-repeat { animation: points-breathe 0.9s ease-in-out 3; }
 
+    /* Clan Selector & Stack Pool Pill */
+    .clan-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 7px;
+    }
+    .clan-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .clan-chip {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+    .clan-chip.red { background: #fee2e2; color: #b91c1c; }
+    .clan-chip.red.active { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); }
+    .clan-chip.green { background: #dcfce7; color: #15803d; }
+    .clan-chip.green.active { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2); }
+    .clan-chip.blue { background: #dbeafe; color: #1d4ed8; }
+    .clan-chip.blue.active { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+
     .checkin-box {
       border-top: 1px solid var(--border);
       padding-top: 8px;
@@ -579,23 +566,23 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       margin-top: 4px;
     }
     .tab-btn {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 11px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -608,7 +595,7 @@
       color: #ffffff;
       font-size: 10px;
       font-weight: 900;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
     }
 
@@ -647,7 +634,6 @@
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
     }
 
-    /* Active Task Bell Alert Banner */
     .bell-banner {
       background: #fef2f2;
       border: 1.5px solid #ef4444;
@@ -662,7 +648,6 @@
       gap: 8px;
     }
 
-    /* URL Input with Live Embedded Favicon Preview */
     .url-input-wrap {
       position: relative;
       display: flex;
@@ -721,7 +706,6 @@
     button.full { width: 100%; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Post Cards */
     .post-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -815,7 +799,18 @@
     }
     .boost-picker.open { display: grid; }
 
-    /* === 3-DAY CONVERSATION THREAD CARDS === */
+    /* Clan Board Cards */
+    .clan-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .clan-card.red { border-left: 5px solid #ef4444; }
+    .clan-card.green { border-left: 5px solid #22c55e; }
+    .clan-card.blue { border-left: 5px solid #3b82f6; }
+
     .thread-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -936,7 +931,7 @@
       font-size: 12.5px;
       font-weight: 600;
       display: none;
-      z-index: 10100;
+      z-index: 10050;
       box-shadow: 0 6px 18px rgba(30, 58, 138, 0.28);
       max-width: 90%;
       text-align: center;
@@ -945,104 +940,83 @@
 </head>
 <body>
 
-<!-- BROWSER SPLASH SCREEN (HIDDEN IMMEDIATELY FOR DETECTED TELEGRAM WEBAPP USERS) -->
-<div id="splashScreen" class="splash-screen hidden">
-  <div class="splash-top-bar">
-    <button class="splash-menu-btn" onclick="openSideMenu()" title="View Members Profiles">
-      ☰ Members <span id="splashMenuCount" style="background:#ffffff; color:#1e3a8a; padding:1px 6px; border-radius:999px; font-size:11px;">0</span>
-    </button>
-    <span style="font-size:11px; font-weight:800; color:#dbeafe; background:rgba(255,255,255,0.14); padding:5px 10px; border-radius:999px;">Browser View</span>
-  </div>
+<!-- BROWSER-ONLY SPLASH SCREEN -->
+<div id="splashScreen" class="splash-screen">
+  <button class="splash-top-menu-btn" onclick="openSideMenu()">
+    ☰ Members <span id="splashSideBellBadge" class="menu-bell-dot hidden">🔔 0</span>
+  </button>
 
   <div class="splash-badge">Builder Collaboration Network</div>
   <div class="splash-typewriter">
     <span id="splashTitleText"></span><span class="splash-cursor"></span>
   </div>
-  <div id="splashSubText" class="splash-sub">Работодатель99 · Employer99</div>
+  <div id="splashSubText" class="splash-sub">Подключение к сети разработчиков...</div>
 
-  <!-- Browser Profile Card Showing Present Users Count -->
-  <div id="splashProfileCard" class="splash-profile-card">
-    <div class="splash-profile-row">
+  <div class="splash-profile-card">
+    <div class="splash-card-left">
+      <div class="splash-card-avatar">E</div>
       <div>
-        <div id="splashUserName" class="splash-profile-title">Browser Builder</div>
-        <div class="splash-profile-sub">Open side menu to browse member profiles</div>
+        <div class="splash-card-title">Employer99 Community</div>
+        <div class="splash-card-sub">Red · Green · Blue Builder Clans</div>
       </div>
-      <div id="splashUsersPresentBadge" class="splash-users-pill">0 Users</div>
     </div>
+    <div id="splashUsersCountPill" class="splash-users-pill">0 Users</div>
   </div>
 
-  <a
-    id="splashTelegramBtn"
-    href="https://t.me/Employer99_bot"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="splash-tg-cta"
-  >
-    📲 Log into Telegram for best experience (access all features)
+  <a class="splash-tg-cta" href="https://t.me/Employer99_bot" target="_blank" rel="noopener">
+    Log into Telegram for best experience (access all features)
   </a>
-  <div class="splash-bar-wrap" aria-hidden="true">
-    <div id="splashBarFill" class="splash-bar-fill"></div>
-  </div>
 </div>
 
-<!-- LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU (BLUE THEME + SCROLLABLE) -->
+<!-- LEFT SLIDE-OVER GLOBAL MEMBERS SIDE MENU -->
 <div id="sideBackdrop" class="side-backdrop" onclick="closeSideMenu()"></div>
 <aside id="sideDrawer" class="side-drawer">
   <div class="side-header">
     <div>
       <div class="side-title">Global Builders (<span id="sideMemberCount">0</span>)</div>
-      <div class="side-sub">Member profiles & task overview</div>
+      <div class="side-sub">Sorted by tasks accepted · 🔴 Red = your task · 🔵 Blue = active task</div>
     </div>
     <button class="side-close-btn" onclick="closeSideMenu()">✕</button>
   </div>
-
-  <!-- Sort By Tasks Accepted -->
-  <div class="side-sort-bar">
-    <span class="side-sort-label">Sort by:</span>
-    <select id="memberSortSelect" class="side-sort-select" onchange="loadGlobalMembers()">
-      <option value="tasks_accepted">Tasks Accepted (Most)</option>
-      <option value="alerts_first">Alerts & Posts First</option>
-      <option value="points">Points (Highest)</option>
-    </select>
-  </div>
-
-  <!-- Blue Bell vs Red Bell Legend -->
-  <div class="side-legend">
-    <span>🔵 Bell = Has tasks</span>
-    <span>🔴 Bell = Accepted your URL task</span>
-  </div>
-
   <div id="sideMembersList" class="side-members-scroll"></div>
 </aside>
 
-<!-- MAIN TELEGRAM WEBAPP SCREEN -->
-<div id="mainAppShell" class="app-shell">
-  <!-- Animated Right-to-Left Milestone Headline -->
+<div id="appShell" class="app-shell">
   <div class="ticker-wrap" title="Tap or hover to pause">
     <div id="headlineTicker" class="ticker-track">
       Loading Employer99 community milestones...
     </div>
   </div>
 
-  <!-- STICKY TOP PROFILE & NAVIGATION HEADER (CLEARS TELEGRAM HUD) -->
+  <!-- STICKY TOP PROFILE & NAVIGATION HEADER -->
   <div class="sticky-header">
     <div class="card">
       <div class="profile-row">
         <div class="profile-left">
           <button class="menu-toggle-btn" onclick="openSideMenu()" title="Global Members & Task Alerts">
-            ☰
-            <span id="sideRedBellBadge" class="menu-bell-red hidden">🔴 0</span>
-            <span id="sideBlueBellBadge" class="menu-bell-blue hidden">🔵 0</span>
+            ☰ <span id="sideBellBadge" class="menu-bell-dot hidden">🔔 0</span>
           </button>
           <button id="avatarBtn" class="avatar-btn" onclick="toggleAvatarDrawer()" title="Set GitHub or Upload Photo">
             <span>E</span>
           </button>
           <div class="profile-info">
             <div id="displayNameLabel" class="brand-title">Employer99 Builder</div>
-            <div id="usernameLabel" class="username-sub">Telegram Mini App</div>
+            <div id="usernameLabel" class="username-sub">Connecting...</div>
           </div>
         </div>
         <div id="pointsBadge" class="points-pill">0 Pts</div>
+      </div>
+
+      <!-- Clan Quick Picker & Stack Pool Share -->
+      <div class="clan-strip">
+        <div class="clan-btns">
+          <button id="clanBtn_red" class="clan-chip red" onclick="chooseClan('red')">🔴 Red</button>
+          <button id="clanBtn_green" class="clan-chip green" onclick="chooseClan('green')">🟢 Green</button>
+          <button id="clanBtn_blue" class="clan-chip blue" onclick="chooseClan('blue')">🔵 Blue</button>
+        </div>
+        <div id="clanPoolMiniLabel" style="font-size:11px; font-weight:800; color:var(--primary);">
+          Pool: 50 Pts
+        </div>
       </div>
 
       <!-- Collapsible Avatar Settings -->
@@ -1078,15 +1052,16 @@
     <div class="nav-tabs">
       <button id="tabFeed" class="tab-btn active" onclick="switchTab('feed')">Feed</button>
       <button id="tabCreate" class="tab-btn" onclick="switchTab('create')">Edit / Post</button>
+      <button id="tabClans" class="tab-btn" onclick="switchTab('clans')">Clans</button>
       <button id="tabMessages" class="tab-btn" onclick="switchTab('messages')">
-        Messages <span id="msgUnreadBadge" class="badge-dot hidden">0</span>
+        Chats <span id="msgUnreadBadge" class="badge-dot hidden">0</span>
       </button>
     </div>
   </div>
 
   <!-- SCROLLABLE VIEWPORT -->
   <div class="scroll-viewport" id="scrollViewport">
-    <!-- Red Bell Notification Banner when someone accepts your URL post task -->
+    <!-- Red Bell Notification Banner -->
     <div id="taskBellBanner" class="bell-banner hidden">
       <span id="taskBellBannerText"></span>
       <button class="primary" style="padding:5px 9px; font-size:11px; flex-shrink:0;" onclick="switchTab('messages')">Open</button>
@@ -1102,7 +1077,6 @@
       <div style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary);">Create / Edit Project URL Card (7-Day TTL)</div>
       <textarea id="postDescInput" placeholder="Describe your project or tool (min 15 chars)..."></textarea>
 
-      <!-- URL Input Field with Live Embedded Favicon Icon -->
       <div id="urlInputWrap" class="url-input-wrap">
         <img id="urlFieldFavicon" class="url-input-icon" src="" alt="Favicon" />
         <input id="postUrlInput" type="text" placeholder="Paste project URL (e.g. https://github.com/user/repo)" oninput="previewDetectedUrl()" />
@@ -1121,7 +1095,21 @@
       <button id="publishBtn" class="primary full" onclick="submitPost()">Publish to Feed</button>
     </div>
 
-    <!-- TAB 3: 3-DAY TASK CONVERSATION THREADS & HANDSHAKES -->
+    <!-- TAB 3: RED / GREEN / BLUE CLANS & STACK POOL SHARE -->
+    <div id="clansScreen" class="hidden">
+      <div class="card">
+        <div style="font-size:14px; font-weight:900; color:var(--primary); margin-bottom:4px;">Red, Green & Blue Clans — Stack Pool</div>
+        <div style="font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:8px;">
+          Pick a clan to earn a percentage share of the <strong>Community Stack Pool</strong>. Every rewarded ad watched, post boosted, and task granted grows the pool!
+        </div>
+        <div id="myClanShareBox" style="background:var(--surface-soft); border:1px solid var(--border); border-radius:10px; padding:9px; font-size:12px; font-weight:700; color:var(--text);">
+          Select Red, Green, or Blue above to lock in your Stack Pool share.
+        </div>
+      </div>
+      <div id="clansBoardList"></div>
+    </div>
+
+    <!-- TAB 4: 3-DAY TASK CONVERSATION THREADS & HANDSHAKES -->
     <div id="messagesScreen" class="hidden">
       <div class="card" style="padding:10px 12px; margin-bottom:10px;">
         <div style="font-size:13px; font-weight:800; color:var(--primary);">Task Chats, Live Checklists & Team Handshakes</div>
@@ -1145,90 +1133,82 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const isTelegramEnv = Boolean(
     tg &&
-    tg.initDataUnsafe &&
-    tg.initDataUnsafe.user &&
-    tg.initDataUnsafe.user.id
+      ((tg.initData && tg.initData.length > 0) ||
+        (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id))
   );
-
-  // Detected Telegram WebApp goes straight to main content without login or splash
-  if (isTelegramEnv) {
-    document.getElementById("splashScreen").classList.add("hidden");
-    document.getElementById("mainAppShell").classList.remove("hidden");
-  } else {
-    document.getElementById("mainAppShell").classList.add("hidden");
-    document.getElementById("splashScreen").classList.remove("hidden");
-  }
-
-  function applyTelegramHudClearance() {
-    const safeTop = tg && tg.safeAreaInset && tg.safeAreaInset.top ? tg.safeAreaInset.top : 0;
-    const contentTop = tg && tg.contentSafeAreaInset && tg.contentSafeAreaInset.top ? tg.contentSafeAreaInset.top : 0;
-    const maxInset = Math.max(safeTop, contentTop);
-    const clearancePx = isTelegramEnv ? Math.max(56, maxInset + 12) : Math.max(8, maxInset);
-    document.documentElement.style.setProperty("--tg-hud-clearance", `${clearancePx}px`);
-  }
 
   if (tg) {
     tg.ready();
     tg.expand();
-    applyTelegramHudClearance();
-    if (typeof tg.onEvent === "function") {
-      tg.onEvent("safeAreaChanged", applyTelegramHudClearance);
-      tg.onEvent("contentSafeAreaChanged", applyTelegramHudClearance);
-    }
-  } else {
-    applyTelegramHudClearance();
   }
 
-  // === CONTINUOUS RUSSIAN <-> ENGLISH LOOPING SPLASH SCREEN FOR BROWSER (NO LOADING BAR) ===
-  function runBrowserSplashLoop() {
-    if (isTelegramEnv) return;
+  let splashLoopTimer = null;
 
+  function applyEnvironmentMode() {
+    const splashEl = document.getElementById("splashScreen");
+    const appShellEl = document.getElementById("appShell");
+
+    if (isTelegramEnv) {
+      splashEl.classList.add("hidden-splash");
+      appShellEl.classList.remove("hidden");
+    } else {
+      splashEl.classList.remove("hidden-splash");
+      appShellEl.classList.add("hidden");
+      startLoopingSplashTypewriter();
+    }
+  }
+
+  function startLoopingSplashTypewriter() {
+    if (splashLoopTimer) return;
     const titleEl = document.getElementById("splashTitleText");
     const subEl = document.getElementById("splashSubText");
 
     const phrases = [
-      { title: "Работодатель99", sub: "Сеть разработчиков · Открыть в Telegram" },
-      { title: "Employer99", sub: "Builder Network · Open in Telegram" },
+      { title: "Работодатель99", sub: "Сеть сотрудничества разработчиков..." },
+      { title: "Employer99", sub: "Builder Collaboration Network" },
     ];
 
     let phraseIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
 
-    function cyclePhrase() {
-      if (isTelegramEnv) return;
-      const current = phrases[phraseIdx % phrases.length];
+    function tick() {
+      const current = phrases[phraseIdx];
       subEl.textContent = current.sub;
 
-      let charIdx = 0;
-      const typeTimer = setInterval(() => {
+      if (!isDeleting) {
         charIdx++;
         titleEl.textContent = current.title.slice(0, charIdx);
         if (charIdx >= current.title.length) {
-          clearInterval(typeTimer);
-          setTimeout(() => {
-            const eraseTimer = setInterval(() => {
-              charIdx--;
-              titleEl.textContent = current.title.slice(0, Math.max(0, charIdx));
-              if (charIdx <= 0) {
-                clearInterval(eraseTimer);
-                phraseIdx++;
-                cyclePhrase();
-              }
-            }, 35);
-          }, 900);
+          isDeleting = true;
+          splashLoopTimer = setTimeout(tick, 1400);
+          return;
         }
-      }, 55);
+        splashLoopTimer = setTimeout(tick, 75);
+      } else {
+        charIdx--;
+        titleEl.textContent = current.title.slice(0, Math.max(0, charIdx));
+        if (charIdx <= 0) {
+          isDeleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          splashLoopTimer = setTimeout(tick, 320);
+          return;
+        }
+        splashLoopTimer = setTimeout(tick, 45);
+      }
     }
 
-    cyclePhrase();
+    tick();
   }
 
   function resolveActiveUser() {
     if (isTelegramEnv) {
+      const u = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
       return {
-        id: String(tg.initDataUnsafe.user.id),
-        username: tg.initDataUnsafe.user.username || "",
-        first_name: tg.initDataUnsafe.user.first_name || "Builder",
-        photo_url: tg.initDataUnsafe.user.photo_url || "",
+        id: String(u.id || "tg_member"),
+        username: u.username || "",
+        first_name: u.first_name || "Builder",
+        photo_url: u.photo_url || "",
         authSource: "telegram",
       };
     }
@@ -1237,13 +1217,10 @@
       browserId = "web_" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("employer99_browser_uid", browserId);
     }
-    const ua = navigator.userAgent || "";
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
-    const shortTag = browserId.slice(-4).toUpperCase();
     return {
       id: browserId,
       username: "",
-      first_name: isMobile ? `MobileWeb_${shortTag}` : `WebBuilder_${shortTag}`,
+      first_name: "WebVisitor",
       photo_url: "",
       authSource: "browser",
     };
@@ -1254,8 +1231,6 @@
   let AdController = null;
   let activeTab = "feed";
   let isCheckinMinimized = false;
-
-  document.getElementById("splashUserName").textContent = activeUser.first_name;
 
   function initAdsGram() {
     if (window.Adsgram && ADSGRAM_BLOCK_ID) {
@@ -1340,38 +1315,42 @@
   }
 
   async function loadGlobalMembers() {
-    const sortBy = document.getElementById("memberSortSelect")?.value || "tasks_accepted";
     try {
-      const res = await fetch(
-        `${WORKER_URL}/members?userId=${encodeURIComponent(activeUser.id)}&sortBy=${encodeURIComponent(sortBy)}`
-      );
+      const res = await fetch(`${WORKER_URL}/members?userId=${encodeURIComponent(activeUser.id)}`);
       const data = await res.json();
       if (!data.ok) return;
 
       const members = data.members || [];
       const totalCount = data.totalMembers || members.length;
       document.getElementById("sideMemberCount").textContent = totalCount;
-      document.getElementById("splashMenuCount").textContent = totalCount;
-      document.getElementById("splashUsersPresentBadge").textContent = `${totalCount} ${totalCount === 1 ? "User" : "Users"}`;
 
-      const redBellUsers = members.filter((m) => m.hasRedBell).length;
-      const blueBellUsers = members.filter((m) => m.hasBlueBell).length;
-
-      const redBadge = document.getElementById("sideRedBellBadge");
-      const blueBadge = document.getElementById("sideBlueBellBadge");
-
-      if (redBellUsers > 0) {
-        redBadge.textContent = `🔴 ${redBellUsers}`;
-        redBadge.classList.remove("hidden");
-      } else {
-        redBadge.classList.add("hidden");
+      const splashPill = document.getElementById("splashUsersCountPill");
+      if (splashPill) {
+        splashPill.textContent = `${totalCount} ${totalCount === 1 ? "User" : "Users"}`;
       }
 
-      if (blueBellUsers > 0) {
-        blueBadge.textContent = `🔵 ${blueBellUsers}`;
-        blueBadge.classList.remove("hidden");
+      const redBellCount = members.filter((m) => m.hasRedBell).length;
+      const blueBellCount = members.filter((m) => m.hasBlueBell).length;
+      const sideBell = document.getElementById("sideBellBadge");
+      const splashSideBell = document.getElementById("splashSideBellBadge");
+
+      if (redBellCount > 0) {
+        sideBell.textContent = `🔔 ${redBellCount}`;
+        sideBell.classList.remove("hidden");
+      } else if (blueBellCount > 0) {
+        sideBell.textContent = `🔵 ${blueBellCount}`;
+        sideBell.classList.remove("hidden");
       } else {
-        blueBadge.classList.add("hidden");
+        sideBell.classList.add("hidden");
+      }
+
+      if (splashSideBell) {
+        if (blueBellCount > 0) {
+          splashSideBell.textContent = `🔵 ${blueBellCount}`;
+          splashSideBell.classList.remove("hidden");
+        } else {
+          splashSideBell.classList.add("hidden");
+        }
       }
 
       const listEl = document.getElementById("sideMembersList");
@@ -1388,27 +1367,23 @@
             : `<span>${escapeHtml((m.firstName || "B").charAt(0).toUpperCase())}</span>`;
 
           const rowClass = m.hasRedBell
-            ? "has-red-bell"
+            ? "has-red-alert"
             : m.hasBlueBell
-            ? "has-blue-bell"
-            : "";
-
-          const postsCount = m.postsCount || 0;
-          const maxPosts = m.maxPosts || 5;
-          const tasksAcceptedCount = m.tasksAcceptedCount || 0;
+              ? "has-blue-alert"
+              : "";
 
           return `
             <div class="member-row ${rowClass}" onclick="handleMemberClick('${escapeHtml(m.activeThreadId)}')">
               <div class="member-left">
                 <div class="member-avatar">${avatarHtml}</div>
                 <div style="min-width:0;">
-                  <div class="member-name">${escapeHtml(m.displayHandle)} ${isMe ? "(You)" : ""}</div>
-                  <div class="member-meta">Posts: ${postsCount}/${maxPosts} · Accepted: ${tasksAcceptedCount} · ${m.points} Pts</div>
+                  <div class="member-name">${escapeHtml(m.displayHandle)} ${m.clanBadge ? escapeHtml(m.clanBadge) : ""} ${isMe ? "(You)" : ""}</div>
+                  <div class="member-meta">Tasks: ${m.tasksAccepted} · Posts: ${escapeHtml(m.postSlotRatio)} · ${m.points} Pts</div>
                 </div>
               </div>
               <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-                ${m.hasRedBell ? `<span class="bell-red-pill">🔴 Accepted</span>` : ""}
-                ${m.hasBlueBell ? `<span class="bell-blue-pill">🔵 ${tasksAcceptedCount} Tasks</span>` : ""}
+                ${m.hasRedBell ? `<span class="red-bell-pill">🔔 Your Task</span>` : ""}
+                ${m.hasBlueBell ? `<span class="blue-bell-pill">🔔 ${m.activeTasksCount} Active</span>` : ""}
                 ${m.isTeammate ? `<span class="team-pill">🤝 Team</span>` : ""}
               </div>
             </div>
@@ -1421,11 +1396,8 @@
   }
 
   function handleMemberClick(threadId) {
-    if (!isTelegramEnv) {
-      openSideMenu();
-      return;
-    }
     closeSideMenu();
+    if (!isTelegramEnv) return;
     if (threadId) {
       switchTab("messages");
     } else {
@@ -1438,17 +1410,21 @@
     activeTab = tabName;
     document.getElementById("feedScreen").classList.toggle("hidden", tabName !== "feed");
     document.getElementById("createScreen").classList.toggle("hidden", tabName !== "create");
+    document.getElementById("clansScreen").classList.toggle("hidden", tabName !== "clans");
     document.getElementById("messagesScreen").classList.toggle("hidden", tabName !== "messages");
 
     document.getElementById("tabFeed").classList.toggle("active", tabName === "feed");
     document.getElementById("tabCreate").classList.toggle("active", tabName === "create");
+    document.getElementById("tabClans").classList.toggle("active", tabName === "clans");
     document.getElementById("tabMessages").classList.toggle("active", tabName === "messages");
 
     document.getElementById("scrollViewport").scrollTop = 0;
     if (tabName === "messages") loadThreads();
+    if (tabName === "clans") loadClanStats();
   }
 
   function toggleAvatarDrawer() {
+    if (!isTelegramEnv) return;
     document.getElementById("avatarDrawer").classList.toggle("open");
   }
 
@@ -1460,10 +1436,6 @@
   function updateMilestoneUI(milestone) {
     if (!milestone) return;
     document.getElementById("headlineTicker").textContent = milestone.headline;
-    if (typeof milestone.memberCount === "number") {
-      document.getElementById("splashUsersPresentBadge").textContent = `${milestone.memberCount} ${milestone.memberCount === 1 ? "User" : "Users"}`;
-      document.getElementById("splashMenuCount").textContent = milestone.memberCount;
-    }
   }
 
   function renderSevenDayBlocks(user) {
@@ -1500,6 +1472,51 @@
     grid.innerHTML = html;
   }
 
+  function updateClanUI(clanSummary) {
+    if (!clanSummary) return;
+    document.getElementById("clanPoolMiniLabel").textContent = `Pool: ${clanSummary.poolTotalPts} Pts`;
+
+    const myClan = clanSummary.viewerClan || "";
+    ["red", "green", "blue"].forEach((c) => {
+      const btn = document.getElementById(`clanBtn_${c}`);
+      if (btn) btn.classList.toggle("active", myClan === c);
+    });
+
+    const shareBox = document.getElementById("myClanShareBox");
+    if (shareBox) {
+      if (myClan && clanSummary.clans[myClan]) {
+        const cObj = clanSummary.clans[myClan];
+        shareBox.innerHTML = `${escapeHtml(cObj.badge)} <strong>${escapeHtml(cObj.name)}</strong> · Clan Pool Share: <strong>${cObj.sharePct}%</strong> (${cObj.estPoolPts} Pts) · Your Est. Stack Share: <strong>${clanSummary.viewerSharePct}% (${clanSummary.viewerEstPayout} Pts)</strong>`;
+      } else {
+        shareBox.textContent = "Tap Red, Green, or Blue above to join a clan (+2 Pts welcome bonus) and claim your Stack Pool share!";
+      }
+    }
+
+    const boardEl = document.getElementById("clansBoardList");
+    if (boardEl && clanSummary.clans) {
+      boardEl.innerHTML = ["red", "green", "blue"]
+        .map((k) => {
+          const c = clanSummary.clans[k];
+          const isMine = myClan === k;
+          return `
+            <div class="clan-card ${k}">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <span style="font-size:14px; font-weight:900;">${escapeHtml(c.badge)} ${escapeHtml(c.name)} ${isMine ? "(Your Clan)" : ""}</span>
+                <span style="font-size:12px; font-weight:800; color:var(--primary);">${c.sharePct}% of Pool (${c.estPoolPts} Pts)</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+                Members: <strong>${c.members}</strong> · Combined Points: <strong>${c.points} Pts</strong> · Tasks Granted: <strong>${c.tasksCompleted}</strong>
+              </div>
+              <button class="${isMine ? "success" : "primary"} full" onclick="chooseClan('${k}')">
+                ${isMine ? "✓ Active Clan" : `Join ${escapeHtml(c.name)}`}
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+  }
+
   function updateUserUI(user) {
     if (!user) return;
     currentUser = user;
@@ -1507,12 +1524,12 @@
     document.getElementById("pointsBadge").textContent = `${pts} Pts`;
 
     const displayName = user.firstName || "Builder";
-    const handleText = user.username ? `@${user.username}` : `Telegram Mini App · ${pts} Pts`;
+    const clanSuffix = user.clan ? ` · ${user.clan.toUpperCase()} CLAN` : "";
+    const handleText = user.username ? `@${user.username}${clanSuffix}` : `Telegram · ${pts} Pts${clanSuffix}`;
     document.getElementById("displayNameLabel").textContent = displayName;
     document.getElementById("usernameLabel").textContent = user.githubUsername
       ? `${handleText} · github.com/${user.githubUsername}`
       : handleText;
-    document.getElementById("splashUserName").textContent = displayName;
 
     const avatarBtn = document.getElementById("avatarBtn");
     if (user.avatarUrl) {
@@ -1522,6 +1539,35 @@
     }
 
     renderSevenDayBlocks(user);
+  }
+
+  async function chooseClan(clanKey) {
+    const res = await fetch(`${WORKER_URL}/clan/join`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: activeUser.id, clan: clanKey }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      updateUserUI(data.user);
+      updateClanUI(data.clanSummary);
+      showToast(
+        data.isFirstPick
+          ? `Joined ${data.clan.badge} ${data.clan.name}! +2 Pts welcome bonus!`
+          : `Switched to ${data.clan.badge} ${data.clan.name}!`
+      );
+      loadGlobalMembers();
+    } else {
+      showToast(data.error || "Could not join clan");
+    }
+  }
+
+  async function loadClanStats() {
+    try {
+      const res = await fetch(`${WORKER_URL}/clan/stats?userId=${encodeURIComponent(activeUser.id)}`);
+      const data = await res.json();
+      if (data.ok) updateClanUI(data.clanSummary);
+    } catch (e) {}
   }
 
   function animateNumbersIntoPoints(dayCount, onComplete) {
@@ -1563,6 +1609,7 @@
   }
 
   async function loginUser() {
+    if (!isTelegramEnv) return;
     const visitKey = `employer99_visited_${activeUser.id}`;
     const isRepeatVisit = localStorage.getItem(visitKey) === "1";
 
@@ -1575,21 +1622,20 @@
           username: activeUser.username,
           firstName: activeUser.first_name,
           photoUrl: activeUser.photo_url,
-          authSource: activeUser.authSource,
+          authSource: "telegram",
         }),
       });
       const data = await res.json();
       if (data.ok) {
         updateUserUI(data.user);
         updateMilestoneUI(data.milestone);
+        updateClanUI(data.clanSummary);
 
-        if (isTelegramEnv) {
-          if (!isRepeatVisit) {
-            localStorage.setItem(visitKey, "1");
-            animateNumbersIntoPoints(Math.max(1, data.user.streakDays || 1));
-          } else {
-            triggerRepeatLoginPulse();
-          }
+        if (!isRepeatVisit) {
+          localStorage.setItem(visitKey, "1");
+          animateNumbersIntoPoints(Math.max(1, data.user.streakDays || 1));
+        } else {
+          triggerRepeatLoginPulse();
         }
       }
     } catch (e) {
@@ -1686,7 +1732,7 @@
         showToast("Published to Employer99 Feed!");
         switchTab("feed");
         await loadPosts();
-        await loadGlobalMembers();
+        loadGlobalMembers();
       } else {
         showToast(data.error || "Could not publish post");
       }
@@ -1731,11 +1777,12 @@
           const isOwnPost = p.authorId === activeUser.id;
           const rewardPts = p.taskRewardPts || 2;
           const completedCount = p.completedCount || 0;
+          const clanTag = p.authorClanBadge ? ` · ${escapeHtml(p.authorClanBadge)}` : "";
 
           return `
             <div class="post-card ${isHot ? "hot-trending" : ""}">
               <div class="post-meta">
-                <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}</span>
+                <span class="author-chip">${avatarHtml}${escapeHtml(p.authorName)}${clanTag}</span>
                 <span>${isHot ? `<span class="badge-fire">🔥 HOT TRENDING · ${escapeHtml(p.boostPlan || "Boosted")}</span>` : `${completedCount} granted`}</span>
               </div>
 
@@ -1771,9 +1818,7 @@
           `;
         })
         .join("");
-    } catch (e) {
-      // Silent retry
-    }
+    } catch (e) {}
   }
 
   async function acceptFeedTask(postId) {
@@ -1816,7 +1861,7 @@
         if (firstAlert) {
           document.getElementById("taskBellBannerText").innerHTML =
             firstAlert.ownerId === activeUser.id
-              ? `🔴 <strong>${escapeHtml(firstAlert.workerName)}</strong> accepted your URL task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`
+              ? `🔔 <strong>${escapeHtml(firstAlert.workerName)}</strong> accepted your URL task (<u>${escapeHtml(firstAlert.postPlatform)}</u>) — review checklist & Grant or Decline.`
               : `🤝 <strong>${escapeHtml(firstAlert.ownerName)}</strong> sent you a Team / Followers Handshake invite!`;
           bellBanner.classList.remove("hidden");
         }
@@ -1939,9 +1984,7 @@
           `;
         })
         .join("");
-    } catch (e) {
-      // Silent retry
-    }
+    } catch (e) {}
   }
 
   function insertCommand(threadId, cmd) {
@@ -1958,11 +2001,8 @@
       body: JSON.stringify({ userId: activeUser.id, threadId, itemId }),
     });
     const data = await res.json();
-    if (data.ok) {
-      loadThreads();
-    } else {
-      showToast(data.error || "Could not update checklist");
-    }
+    if (data.ok) loadThreads();
+    else showToast(data.error || "Could not update checklist");
   }
 
   async function sendThreadReply(threadId) {
@@ -1997,6 +2037,7 @@
       loadThreads();
       loadPosts();
       loadGlobalMembers();
+      loadClanStats();
     } else {
       showToast(data.error || "Action failed");
     }
@@ -2056,6 +2097,7 @@
         animateNumbersIntoPoints(data.dayNumber, () => {
           updateUserUI(data.user);
           triggerRepeatLoginPulse();
+          loadClanStats();
         });
         showToast(
           data.isSeventhDay
@@ -2087,6 +2129,7 @@
       const data = await res.json();
       if (data.ok) {
         updateUserUI(data.user);
+        if (data.clanSummary) updateClanUI(data.clanSummary);
         triggerRepeatLoginPulse();
         showToast(`+${data.awarded} Pts earned! (${data.remainingToday} left today)`);
       } else {
@@ -2110,6 +2153,7 @@
       updateUserUI(data.user);
       showToast(`🔥 Hot Trending (${data.plan.label}) activated!`);
       loadPosts();
+      loadClanStats();
     } else {
       showToast(data.error || "Boost failed");
     }
@@ -2123,22 +2167,26 @@
       .replace(/"/g, "&quot;");
   }
 
-  if (!isTelegramEnv) {
-    runBrowserSplashLoop();
-  }
+  applyEnvironmentMode();
   initAdsGram();
-  loginUser().then(() => {
-    loadGlobalMembers();
-    if (isTelegramEnv) {
+
+  if (isTelegramEnv) {
+    loginUser().then(() => {
       loadPosts();
       loadThreads();
-    }
-  });
+      loadGlobalMembers();
+      loadClanStats();
+    });
+  } else {
+    loadGlobalMembers();
+  }
+
   setInterval(() => {
     loadGlobalMembers();
     if (isTelegramEnv) {
       loadPosts();
       loadThreads();
+      loadClanStats();
     }
   }, AUTO_REFRESH_MS);
 </script>
