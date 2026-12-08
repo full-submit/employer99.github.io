@@ -35,20 +35,34 @@ summary{color:var(--blue);font-weight:700}
 .busy{animation:green 1.2s infinite alternate}
 @keyframes green{to{background:#d1fae5;border-color:#10b981}}
 .fav{width:16px;vertical-align:middle}
+body{background-size:cover;background-attachment:fixed;max-width:520px;margin:auto}
+header,nav,.pager{background:#fffd;border-radius:12px;padding:6px 8px}
+header{justify-content:flex-start!important}
+#pic{width:36px!important;height:36px!important}
+#hello{font-size:18px;animation:none!important;white-space:nowrap;overflow:hidden}
+#hello.glow{animation:glow 1.5s infinite alternate!important}
+.pager h3{flex:1;text-align:center}
+.tall{height:62vh;overflow:auto;border:2px solid var(--blue);box-shadow:0 0 14px #1452cc33}
+#board{padding-left:24px}
+#gear{position:fixed;right:calc(18% + 14px);bottom:18px;font-size:22px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div></div>
-<header class="row"><img id="pic" alt="" hidden><h2 id="hello">Employer99</h2><button onclick="rename()">Rename (5)</button></header>
-<input id="newName" maxlength="24" placeholder="New username, then tap Rename again" hidden>
+<header class="row"><img id="pic" alt="" hidden><h2 id="hello">Employer99</h2></header>
 <nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button class="main" onclick="ad()">Watch ad +3</button></nav>
-<button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button>
-<main id="feed" class="card">Loading…</main>
-<button onclick="vote.hidden=false">Vote for tutorials</button>
-<div id="vote" class="full glass" hidden><div class="row"><h3>Two votes, 1 point each</h3><button class="x" aria-label="Close" onclick="vote.hidden=true">✕</button></div><div id="votes"></div></div>
+<div class="row pager"><button aria-label="Back" onclick="go(-1)">‹</button><h3 id="pageTitle">Feed</h3><button aria-label="Forward" onclick="go(1)">›</button></div>
+<section class="page"><button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button><main id="feed">Loading…</main></section>
+<section class="page" hidden><div class="card tall"><p>Two votes at 1 point each, plus any pack votes.</p><div id="votes"></div></div></section>
+<section class="page" hidden><div class="card tall"><h3>Vote pack</h3><p id="packs"></p><button class="main" onclick="act('/perk',{})">Buy 2 extra votes (3 points)</button></div></section>
+<section class="page" hidden><div class="card tall"><ol id="board"></ol></div></section>
 <aside id="side" class="full" hidden>
 <div class="row"><h3 id="count"></h3><button class="x" aria-label="Close" onclick="side.hidden=true">✕</button></div>
 <select id="sort" onchange="drawMembers()"><option value="t">Task</option><option value="n">No task</option></select>
-<div id="members"></div></aside>
+<div id="members"></div><button id="gear" aria-label="Settings" onclick="side.hidden=true;settings.hidden=false">⚙️</button></aside>
+<div id="settings" class="full glass" hidden><div class="row"><h3>Settings</h3><button class="x" aria-label="Close" onclick="settings.hidden=true">✕</button></div>
+<div class="card"><input id="newName" maxlength="24" placeholder="New username"><button onclick="rename()">Rename (5 points)</button></div>
+<div class="card"><label><input type="checkbox" id="tw" onchange="style1()"> Typewriter name</label><br><label><input type="checkbox" id="gl" onchange="style1()"> Glowing name</label></div>
+<div class="card"><p>Background image or GIF</p><input type="file" accept="image/*" onchange="pickBg(this.files[0])"><button onclick="setBg('')">Remove background</button></div></div>
 <div id="editor" class="full glass" hidden>
 <div class="row"><h3>Edit post</h3><button class="x" aria-label="Close" onclick="editor.hidden=true">✕</button></div>
 <input id="title" maxlength="80" placeholder="Title">
@@ -65,12 +79,31 @@ const $=i=>document.getElementById(i),side=$('side'),editor=$('editor');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S,seen='',editing=null,adc,only=null,typed;
 const links=s=>esc(s).replace(/https?:\/\/[^\s<&]+/g,u=>{let h;try{h=new URL(u).hostname}catch(e){return u}return `<img class="fav" alt="" src="https://www.google.com/s2/favicons?domain=${h}"> <a href="${u}" target="_blank" rel="noopener">${u}</a>`});
+const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+let timer;
 function greet(){
-  const n=S.user.name,t='Welcome, '+n;if(typed===n)return;typed=n;
-  let i=0;const id=setInterval(()=>{$('hello').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(id)},60);
+  const n=S.user.name;if(typed===n)return;typed=n;clearInterval(timer);
+  const h=$('hello');h.textContent=n;
+  if(!$('tw').checked)return;
+  let i=0;timer=setInterval(()=>{i=(i+1)%(n.length+15);h.textContent=n.slice(0,i)||'\u00a0'},120);
 }
-async function rename(){const f=$('newName');if(f.hidden){f.hidden=false;f.focus();return}if(f.value&&await act('/rename',{name:f.value}))f.value='';f.hidden=true}
-function showTasks(id){only=id;drawFeed();side.hidden=true;$('back').hidden=false}
+function style1(){
+  mem.set('tw',+$('tw').checked);mem.set('gl',+$('gl').checked);
+  $('hello').classList.toggle('glow',$('gl').checked);typed=null;if(S)greet();
+}
+function setBg(u){
+  document.body.style.backgroundImage=u?`url("${u}")`:'';
+  if(!mem.set('bg',u))say('Too large to save. It will reset on reopen');
+}
+function pickBg(f){if(!f)return;const r=new FileReader();r.onload=()=>setBg(r.result);r.readAsDataURL(f)}
+async function rename(){if(await act('/rename',{name:$('newName').value})){$('newName').value='';say('Renamed')}}
+const PAGES=['Feed','Votes','Perks','Leaderboard'];let page=0;
+function go(d){
+  page=(page+d+PAGES.length)%PAGES.length;
+  document.querySelectorAll('.page').forEach((p,i)=>p.hidden=i!==page);
+  $('pageTitle').textContent=PAGES[page];$('plus').hidden=page!==0;
+}
+function showTasks(id){only=id;drawFeed();side.hidden=true;$('back').hidden=false;go(-page)}
 tg?.ready();tg?.expand();
 function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,3000)}
 async function api(path,body){
@@ -81,6 +114,8 @@ async function load(){
   S=await api('/state');
   $('pts').textContent=S.user.points+' points';
   greet();
+  $('packs').textContent=`Pack votes left: ${S.user.extra||0}. Used votes expire.`;
+  $('board').innerHTML=[...S.members].sort((a,b)=>b.p-a.p).slice(0,10).map(m=>`<li><b>${esc(m.n)}</b>: ${m.p} points</li>`).join('');
   const me=tg?.initDataUnsafe?.user;
   if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
   $('wait').hidden=S.live;
@@ -92,7 +127,7 @@ async function load(){
 }
 function drawFeed(){
   const open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
-  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)}</small><p>${links(p.intro)}</p>
+  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card tall"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)}</small><p>${links(p.intro)}</p>
 ${p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(p.guide)}</p></details>`:''}
 ${p.blocks.map(b=>{const done=S.user.done.includes(p.id+':'+b.k);return `<p>${links(b.text)}</p>`+(b.task?`<div class="row"><label><input type="checkbox" id="c${b.k}" ${done?'checked disabled':''}> ${esc(b.task)}</label><button ${done||p.by===S.user.id?'disabled':''} onclick="submitTask('${p.id}','${b.k}')">${done?'Done':'Submit'}</button></div>`:'')}).join('')}
 ${p.by===S.user.id?`<button onclick="edit('${p.id}')">Edit</button>`:''}</article>`).join('')||'No posts yet. Tap + to write the first one.';
@@ -127,6 +162,8 @@ async function publish(){
   const blocks=[...$('blocks').children].map(d=>({text:d.children[0].value,task:d.children[1].value}));
   if(await act('/post',{id:editing,title:$('title').value,intro:$('intro').value,guide:$('guide').value,blocks})){editor.hidden=true;say('Published')}
 }
+$('tw').checked=mem.get('tw')!=='0';$('gl').checked=mem.get('gl')!=='0';style1();
+if(mem.get('bg'))setBg(mem.get('bg'));
 // splash: typewriter through the languages while data loads
 (async()=>{
   const en='Employer99',words=[en,'Работодатель99',en,'Arbeitgeber99',en,'Kabomfya99',en];
