@@ -25,32 +25,52 @@ summary{color:var(--blue);font-weight:700}
 #side{right:18%;border-right:3px solid var(--blue);z-index:6}
 #plus{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:56px;height:56px;border-radius:50%;font-size:30px;padding:0}
 #toast{position:fixed;left:12px;right:86px;bottom:24px;background:var(--ink);color:#fff;border-radius:10px;padding:10px;z-index:10}
+.glass{background:#ffffffb3;backdrop-filter:blur(14px)}
+.x{background:none;border:2px solid var(--line);transition:.25s}
+.x:active{transform:rotate(90deg);border-color:#e11d48;box-shadow:0 0 12px #e11d48}
+#pic{width:44px;height:44px;border-radius:50%}
+#hello{flex:1;color:var(--blue);animation:glow 2s infinite alternate}
+@keyframes glow{to{text-shadow:0 0 12px #5b93ff}}
+.member{padding:10px;margin:8px 14px 0;border-block:2px solid var(--line);width:calc(100% - 28px);border-inline:0;border-radius:0;text-align:left}
+.busy{animation:green 1.2s infinite alternate}
+@keyframes green{to{background:#d1fae5;border-color:#10b981}}
+.fav{width:16px;vertical-align:middle}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div></div>
-<div class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button class="main" onclick="ad()">Watch ad +3</button></div>
-<h2 id="hello">Employer99</h2>
+<header class="row"><img id="pic" alt="" hidden><h2 id="hello">Employer99</h2><button onclick="rename()">Rename (5)</button></header>
+<input id="newName" maxlength="24" placeholder="New username, then tap Rename again" hidden>
+<nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button class="main" onclick="ad()">Watch ad +3</button></nav>
+<button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button>
 <main id="feed" class="card">Loading…</main>
-<section class="card"><h3>Vote for the next tutorial</h3><div id="votes"></div></section>
+<button onclick="vote.hidden=false">Vote for tutorials</button>
+<div id="vote" class="full glass" hidden><div class="row"><h3>Two votes, 1 point each</h3><button class="x" aria-label="Close" onclick="vote.hidden=true">✕</button></div><div id="votes"></div></div>
 <aside id="side" class="full" hidden>
-<div class="row"><h3 id="count"></h3><button onclick="side.hidden=true">Close</button></div>
-<div class="row"><input id="name" maxlength="24" placeholder="New username"><button onclick="act('/rename',{name:$('name').value})">Rename</button></div>
-<select id="sort" onchange="drawMembers()"><option value="t">Most tasks posted</option><option value="p">Most points</option></select>
+<div class="row"><h3 id="count"></h3><button class="x" aria-label="Close" onclick="side.hidden=true">✕</button></div>
+<select id="sort" onchange="drawMembers()"><option value="t">Task</option><option value="n">No task</option></select>
 <div id="members"></div></aside>
-<div id="editor" class="full" hidden>
-<div class="row"><h3>Edit post</h3><button onclick="editor.hidden=true">Close</button></div>
+<div id="editor" class="full glass" hidden>
+<div class="row"><h3>Edit post</h3><button class="x" aria-label="Close" onclick="editor.hidden=true">✕</button></div>
 <input id="title" maxlength="80" placeholder="Title">
 <textarea id="intro" placeholder="Paragraph"></textarea>
 <textarea id="guide" placeholder="Description guide (shown under Read more)"></textarea>
 <div id="blocks"></div>
 <div class="row"><button onclick="addBlock()">Add paragraph and task</button><button class="main" onclick="publish()">Publish</button></div></div>
 <button id="plus" class="main" aria-label="New post" onclick="edit()">+</button>
+<div id="wait" class="full" hidden><h2>Almost there</h2><p id="waitText"></p></div>
 <div id="toast" hidden></div>
 <script>
 const API='https://employer99.balandinoalex.workers.dev',tg=window.Telegram?.WebApp;
 const $=i=>document.getElementById(i),side=$('side'),editor=$('editor');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let S,seen='',editing=null,adc;
+let S,seen='',editing=null,adc,only=null,typed;
+const links=s=>esc(s).replace(/https?:\/\/[^\s<&]+/g,u=>{let h;try{h=new URL(u).hostname}catch(e){return u}return `<img class="fav" alt="" src="https://www.google.com/s2/favicons?domain=${h}"> <a href="${u}" target="_blank" rel="noopener">${u}</a>`});
+function greet(){
+  const n=S.user.name,t='Welcome, '+n;if(typed===n)return;typed=n;
+  let i=0;const id=setInterval(()=>{$('hello').textContent=t.slice(0,++i);if(i>=t.length)clearInterval(id)},60);
+}
+async function rename(){const f=$('newName');if(f.hidden){f.hidden=false;f.focus();return}if(f.value&&await act('/rename',{name:f.value}))f.value='';f.hidden=true}
+function showTasks(id){only=id;drawFeed();side.hidden=true;$('back').hidden=false}
 tg?.ready();tg?.expand();
 function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,3000)}
 async function api(path,body){
@@ -60,7 +80,11 @@ async function api(path,body){
 async function load(){
   S=await api('/state');
   $('pts').textContent=S.user.points+' points';
-  $('hello').textContent='Welcome, '+S.user.name;
+  greet();
+  const me=tg?.initDataUnsafe?.user;
+  if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
+  $('wait').hidden=S.live;
+  $('waitText').textContent=`${S.count} of ${S.need} members joined. We open when all ${S.need} are in.`;
   drawMembers();
   $('votes').innerHTML=S.votes.map((v,i)=>`<div class="row"><span>${v.n} (${v.c})</span><button class="${v.mine?'main':''}" onclick="act('/vote',{topic:S.votes[${i}].n})">${v.mine?'Voted':'Vote'}</button></div>`).join('');
   const now=JSON.stringify([S.posts,S.user.done]);
@@ -68,16 +92,16 @@ async function load(){
 }
 function drawFeed(){
   const open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
-  $('feed').innerHTML=S.posts.map(p=>`<article class="card"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)}</small><p>${esc(p.intro)}</p>
-${p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${esc(p.guide)}</p></details>`:''}
-${p.blocks.map(b=>{const done=S.user.done.includes(p.id+':'+b.k);return `<p>${esc(b.text)}</p>`+(b.task?`<div class="row"><label><input type="checkbox" id="c${b.k}" ${done?'checked disabled':''}> ${esc(b.task)}</label><button ${done||p.by===S.user.id?'disabled':''} onclick="submitTask('${p.id}','${b.k}')">${done?'Done':'Submit'}</button></div>`:'')}).join('')}
+  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)}</small><p>${links(p.intro)}</p>
+${p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(p.guide)}</p></details>`:''}
+${p.blocks.map(b=>{const done=S.user.done.includes(p.id+':'+b.k);return `<p>${links(b.text)}</p>`+(b.task?`<div class="row"><label><input type="checkbox" id="c${b.k}" ${done?'checked disabled':''}> ${esc(b.task)}</label><button ${done||p.by===S.user.id?'disabled':''} onclick="submitTask('${p.id}','${b.k}')">${done?'Done':'Submit'}</button></div>`:'')}).join('')}
 ${p.by===S.user.id?`<button onclick="edit('${p.id}')">Edit</button>`:''}</article>`).join('')||'No posts yet. Tap + to write the first one.';
   open.forEach(i=>$(i)&&($(i).open=true));
 }
 function drawMembers(){
   const k=$('sort').value;
   $('count').textContent=S.members.length+' members';
-  $('members').innerHTML=[...S.members].sort((a,b)=>b[k]-a[k]).map(m=>`<div class="card"><b>${esc(m.n)}</b><br><small>${m.t} tasks posted, ${m.p} points</small></div>`).join('');
+  $('members').innerHTML=S.members.filter(m=>k==='t'?m.t>0:!m.t).map(m=>`<button class="member ${m.t?'busy':''}" onclick="showTasks('${m.id}')"><b>${esc(m.n)}</b><br><small>${m.t} tasks, ${m.p} points</small></button>`).join('');
 }
 async function act(path,body){try{await api(path,body);await load();return true}catch(e){say(e.message)}}
 async function submitTask(id,k){
