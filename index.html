@@ -45,9 +45,18 @@ header{justify-content:flex-start!important}
 .tall{height:62vh;overflow:auto;border:2px solid var(--blue);box-shadow:0 0 14px #1452cc33}
 #board{padding-left:24px}
 #gear{position:fixed;right:calc(18% + 14px);bottom:18px;font-size:22px}
+#splash{animation:sky 4s ease-in forwards}
+@keyframes sky{from{background:#fff;color:#1452cc}to{background:#1452cc;color:#fff}}
+#bar{background:#8884}#bar i{background:currentColor}
+.pulse{animation:fade 2.4s ease-in-out infinite;font-weight:700;text-align:center}
+@keyframes fade{0%,100%{opacity:.15}50%{opacity:1}}
+#pop{color:var(--ink);width:100%;max-width:340px;margin-top:16px;text-align:center}
 [hidden]{display:none!important}
 </style></head><body>
-<div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div></div>
+<div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div>
+<p id="joined" class="pulse"></p>
+<div id="pop" class="card" hidden><h3>Subscribe for updates</h3><p>Your username will be announced in employerchannel and to members. Your email stays private.</p>
+<input id="email" type="email" placeholder="Your email"><button class="main" onclick="subscribe()">Subscribe</button> <button id="enter" onclick="splash.hidden=true">Enter app</button></div></div>
 <header class="row"><img id="pic" alt="" hidden><h2 id="hello">Employer99</h2></header>
 <nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button class="main" onclick="ad()">Watch ad +3</button></nav>
 <div class="row pager"><button aria-label="Back" onclick="go(-1)">‹</button><h3 id="pageTitle">Feed</h3><button aria-label="Forward" onclick="go(1)">›</button></div>
@@ -71,11 +80,10 @@ header{justify-content:flex-start!important}
 <div id="blocks"></div>
 <div class="row"><button onclick="addBlock()">Add paragraph and task</button><button class="main" onclick="publish()">Publish</button></div></div>
 <button id="plus" class="main" aria-label="New post" onclick="edit()">+</button>
-<div id="wait" class="full" hidden><h2>Almost there</h2><p id="waitText"></p></div>
 <div id="toast" hidden></div>
 <script>
 const API='https://employer99.balandinoalex.workers.dev',tg=window.Telegram?.WebApp;
-const $=i=>document.getElementById(i),side=$('side'),editor=$('editor');
+const $=i=>document.getElementById(i),splash=document.getElementById('splash'),side=$('side'),editor=$('editor');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S,seen='',editing=null,adc,only=null,typed;
 const links=s=>esc(s).replace(/https?:\/\/[^\s<&]+/g,u=>{let h;try{h=new URL(u).hostname}catch(e){return u}return `<img class="fav" alt="" src="https://www.google.com/s2/favicons?domain=${h}"> <a href="${u}" target="_blank" rel="noopener">${u}</a>`});
@@ -97,6 +105,15 @@ function setBg(u){
 }
 function pickBg(f){if(!f)return;const r=new FileReader();r.onload=()=>setBg(r.result);r.readAsDataURL(f)}
 async function rename(){if(await act('/rename',{name:$('newName').value})){$('newName').value='';say('Renamed')}}
+function showJoined(){
+  $('joined').textContent=`${S.count} of ${S.need} members joined`+(S.live?'':'. Check back soon!');
+  $('enter').hidden=!S.live;
+}
+async function subscribe(){
+  if(!await act('/subscribe',{email:$('email').value}))return;
+  say('Subscribed. Welcome!');
+  if(S.live)splash.hidden=true;else $('pop').innerHTML='<h3>You are in</h3><p>Check back soon.</p>';
+}
 const PAGES=['Feed','Votes','Perks','Leaderboard'];let page=0;
 function go(d){
   page=(page+d+PAGES.length)%PAGES.length;
@@ -118,8 +135,7 @@ async function load(){
   $('board').innerHTML=[...S.members].sort((a,b)=>b.p-a.p).slice(0,10).map(m=>`<li><b>${esc(m.n)}</b>: ${m.p} points</li>`).join('');
   const me=tg?.initDataUnsafe?.user;
   if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
-  $('wait').hidden=S.live;
-  $('waitText').textContent=`${S.count} of ${S.need} members joined. We open when all ${S.need} are in.`;
+  showJoined();
   drawMembers();
   $('votes').innerHTML=S.votes.map((v,i)=>`<div class="row"><span>${v.n} (${v.c})</span><button class="${v.mine?'main':''}" onclick="act('/vote',{topic:S.votes[${i}].n})">${v.mine?'Voted':'Vote'}</button></div>`).join('');
   const now=JSON.stringify([S.posts,S.user.done]);
@@ -174,8 +190,13 @@ if(mem.get('bg'))setBg(mem.get('bg'));
     await wait(250);
     if(n<words.length-1)for(let i=w.length;i>=0;i--){$('type').textContent=w.slice(0,i);await wait(18)}
   }
-  await first;$('splash').hidden=true;
-  if(S)say('Hi '+S.user.name+', welcome!');
-  setInterval(()=>load().catch(()=>{}),15000);
+  await first;
+  if(!S)$('joined').textContent='Check back soon!';
+  else if(S.live&&S.user.email){splash.hidden=true;say('Hi '+S.user.name+', welcome!')}
+  else{
+    if(S.user.email)$('pop').innerHTML='<h3>You are subscribed</h3><p>Check back soon.</p>';
+    $('pop').hidden=false;
+  }
+  setInterval(()=>load().then(()=>{if(S.live&&S.user.email&&!splash.hidden&&!$('email'))splash.hidden=true}).catch(()=>{}),15000);
 })();
 </script></body></html>
