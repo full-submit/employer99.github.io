@@ -7,7 +7,7 @@
 <style>
 :root{--blue:#1452cc;--ink:#10264d;--sky:#eaf1ff;--line:#cbdcff}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--sky);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 56px) 12px 90px}
+body{background:var(--sky);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + var(--tg-content-safe-area-inset-top,0px) + 8px) 12px 12px}
 button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
 input:not([type=checkbox]),textarea{width:100%;margin-bottom:8px}
 textarea{min-height:70px}
@@ -17,7 +17,7 @@ button{color:var(--blue);font-weight:700}
 p{white-space:pre-wrap;margin:6px 0}
 summary{color:var(--blue);font-weight:700}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
-.full{position:fixed;inset:0;overflow:auto;background:#fff;z-index:5;padding:calc(env(safe-area-inset-top) + 64px) 16px 30px}
+.full{position:fixed;inset:0;overflow:auto;background:#fff;z-index:5;padding:calc(env(safe-area-inset-top) + var(--tg-content-safe-area-inset-top,0px) + 14px) 16px 30px}
 #splash{z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--blue)}
 #type{font-size:30px;min-height:46px}
 #bar{width:220px;height:6px;background:var(--sky);margin-top:20px}
@@ -42,7 +42,7 @@ header{justify-content:flex-start!important}
 #hello{font-size:18px;animation:none!important;white-space:nowrap;overflow:hidden}
 #hello.glow{animation:glow 1.5s infinite alternate!important}
 .pager h3{flex:1;text-align:center}
-.tall{height:62vh;overflow:auto;border:2px solid var(--blue);box-shadow:0 0 14px #1452cc33}
+.tall{overflow:auto;border:2px solid var(--blue);box-shadow:0 0 14px #1452cc33}
 #board{padding-left:24px}
 #gear{position:fixed;right:calc(18% + 14px);bottom:18px;font-size:22px}
 #splash{animation:sky 4s ease-in forwards}
@@ -54,7 +54,13 @@ header{justify-content:flex-start!important}
 #jc,#survey,#pop,#rules{color:var(--ink);width:100%;max-width:340px;margin-top:16px;text-align:center}
 body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;width:100%}
 header,nav,.pager,#back{flex:none}
-.page{flex:1;min-height:0;overflow:auto}
+.page{flex:1;min-height:0;display:flex;flex-direction:column}
+.page>.tall{flex:1}
+#feed{flex:1;min-height:0;overflow:auto;padding-bottom:76px}
+#feed .tall{height:100%;margin-bottom:12px}
+nav button{padding:6px 8px;font-size:13px}
+.end{display:flex;justify-content:flex-end}
+.sticky{position:sticky;bottom:0;background:#fffe;padding:8px 0}
 #rules{color:var(--ink);text-align:left;max-width:340px;max-height:80vh;overflow:auto}
 [hidden]{display:none!important}
 </style></head><body>
@@ -64,7 +70,7 @@ header,nav,.pager,#back{flex:none}
 <p><b>Points:</b> you start with 5. Posters risk points as rewards. Do a task, enter its secret code, send your code string and the poster approves to pay you. Finish 10 tasks to unlock 1 ad (+3 points, 3 a day).</p>
 <p><b>Ranks:</b> 🔴 under 50% of tasks done: no posting. 🟢 50% or more: 1 post. 🔵 80% and 20 points: more posts as your points grow. No post for 3 days drops you one rank.</p>
 <p><b>Terms:</b> posts last 3 days and unclaimed points go to the prize pool. Approve proofs before a post expires. Fake codes or cheating can get you removed. Points have no cash value yet.</p>
-<button class="main" onclick="rulesOk()">Got it</button></div>
+<div class="end"><button class="main" onclick="rulesOk()">Got it</button></div></div>
 <div id="survey" class="card" hidden></div>
 <div id="pop" class="card" hidden><h3>Subscribe for updates</h3><p>Your username will be announced in employerchannel and to members. Your email stays private.</p>
 <input id="email" type="email" placeholder="Your email" oninput="$('sub').disabled=!this.value||!this.validity.valid"><button id="sub" class="main" disabled onclick="subscribe()">Subscribe</button></div></div>
@@ -147,7 +153,7 @@ let seenV='';
 function drawVotes(){
   const R=S.round,k=JSON.stringify(R);if(k===seenV)return;seenV=k;
   $('votes').innerHTML=Object.entries(R.groups).map(([g,a])=>`<b>${g}</b>`+a.map(x=>{const v=g+': '+x;return `<label class="row"><span><input type="checkbox" value="${v}" ${R.mine.includes(v)?'checked':''} ${R.mine.length||!R.open?'disabled':''} onchange="capVotes(this)"> ${x}</span></label>`}).join('')).join('')
-   +(R.open&&!R.mine.length?'<button class="main" onclick="sendVotes()">Submit votes</button>':'')
+   +(R.open&&!R.mine.length?'<div class="sticky end"><button class="main" onclick="sendVotes()">Submit votes</button></div>':'')
    +(R.top?'<h4>Top topics</h4>'+R.top.map(([n,c])=>`<p>${esc(n)}: ${c}</p>`).join(''):'<p>Results appear on Saturday.</p>');
 }
 function capVotes(el){if(document.querySelectorAll('#votes input:checked').length>S.round.cap){el.checked=false;say('Up to '+S.round.cap+' boxes')}}
