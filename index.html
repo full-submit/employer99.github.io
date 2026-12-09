@@ -55,7 +55,7 @@ header{justify-content:flex-start!important}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div>
-<div id="jc" class="card" hidden><p id="joined" class="pulse"></p><button id="enter" class="main" hidden onclick="splash.hidden=true">Enter app</button></div>
+<div id="jc" class="card" hidden><p id="joined" class="pulse"></p><button id="cont" class="main" hidden onclick="next()">Continue</button><button id="enter" class="main" hidden onclick="splash.hidden=true">Enter app</button></div>
 <div id="survey" class="card" hidden></div>
 <div id="pop" class="card" hidden><h3>Subscribe for updates</h3><p>Your username will be announced in employerchannel and to members. Your email stays private.</p>
 <input id="email" type="email" placeholder="Your email" oninput="$('sub').disabled=!this.value||!this.validity.valid"><button id="sub" class="main" disabled onclick="subscribe()">Subscribe</button></div></div>
@@ -65,7 +65,7 @@ header{justify-content:flex-start!important}
 <section class="page"><button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button><main id="feed">Loading…</main></section>
 <section class="page" hidden><div class="card tall"><p>Pick up to 3 topics, 1 point each. Voting is open on Fridays (UTC) only. Results show from Saturday.</p><div id="votes"></div></div></section>
 <section class="page" hidden><div class="card tall"><h3>Vote pack</h3><p id="packs"></p><button class="main" onclick="act('/perk',{})">Buy +2 vote boxes (3 points)</button></div></section>
-<section class="page" hidden><div class="card tall"><h4>Tasks completed by others</h4><ol id="board"></ol></div></section>
+<section class="page" hidden><div class="card tall"><h4>Top posters: points paid out + completion %</h4><ol id="board"></ol></div></section>
 <aside id="side" class="full" hidden>
 <div class="row"><h3 id="count"></h3><button class="x" aria-label="Close" onclick="side.hidden=true">✕</button></div>
 <select id="sort" onchange="drawMembers()"><option value="t">Task</option><option value="n">No task</option></select>
@@ -79,7 +79,7 @@ header{justify-content:flex-start!important}
 <div class="row"><h3>Edit post</h3><button class="x" aria-label="Close" onclick="editor.hidden=true">✕</button></div>
 <input id="title" maxlength="80" placeholder="Title">
 <textarea id="intro" placeholder="Paragraph"></textarea>
-<textarea id="guide" placeholder="Description guide (shown under Read more)"></textarea>
+<input id="stake" type="number" min="0" placeholder="Points to stake (the pool)"><input id="reward" type="number" min="1" max="10" placeholder="Points per completed task">
 <div id="blocks"></div>
 <div class="row"><button onclick="addBlock()">Add paragraph and task</button><button class="main" onclick="publish()">Publish</button></div></div>
 <button id="plus" class="main" aria-label="New post" onclick="edit()">+</button>
@@ -111,23 +111,26 @@ async function rename(){if(await act('/rename',{name:$('newName').value})){$('ne
 function showJoined(){
   $('joined').textContent=`${S.count} of ${S.need} members joined`+(S.live?'':'. Check back soon!');
   $('enter').hidden=!(S.live&&S.user.email);
+  $('cont').hidden=!!(S.user.survey&&S.user.email);
 }
 async function subscribe(){
   if(!await act('/subscribe',{email:$('email').value}))return;
   $('pop').innerHTML='<h3>✅ Subscribed</h3>';say('Welcome!');
-  setTimeout(()=>$('pop').hidden=true,1200);
+  setTimeout(()=>screen('jc'),1200);
 }
 const QS=[['What best describes you?','Freelancer','Blogger','Code tester'],['How often will you use Employer99?','Daily','Weekly','Sometimes'],['What do you want most?','Earn points','Learn tutorials','Post tasks'],['Which topic first?','Apps','Ads','Crypto'],['Your level?','Beginner','Intermediate','Advanced']];
 let qi=0,ans=[];
 function showQ(){
-  const q=QS[qi];$('survey').hidden=false;
+  const q=QS[qi];screen('survey');
   $('survey').innerHTML=`<small>Question ${qi+1} of 5</small><h3>${q[0]}</h3>`+q.slice(1).map((a,i)=>`<button onclick="answer(${i})">${a}</button>`).join('');
 }
 async function answer(i){
   ans.push(i);if(++qi<QS.length)return showQ();
   if(await act('/survey',{a:ans})){$('survey').hidden=true;afterSurvey()}else{qi=0;ans=[];showQ()}
 }
-function afterSurvey(){if(S.user.email)$('pop').innerHTML='<h3>✅ Subscribed</h3>';$('pop').hidden=false}
+function screen(n){for(const i of ['jc','survey','pop'])$(i).hidden=i!==n}
+function next(){if(!S.user.survey)showQ();else screen(S.user.email?'jc':'pop')}
+function afterSurvey(){screen(S.user.email?'jc':'pop')}
 let seenV='';
 function drawVotes(){
   const R=S.round,k=JSON.stringify(R);if(k===seenV)return;seenV=k;
@@ -156,7 +159,7 @@ async function load(){
   $('pts').textContent=S.user.points+' points';
   greet();
   $('packs').textContent=`Extra vote boxes: ${S.user.extra||0}. They expire after you vote.`;
-  $('board').innerHTML=[...S.members].sort((a,b)=>(b.g||0)-(a.g||0)).slice(0,10).map(m=>`<li><b>${esc(m.n)}</b>: ${m.g||0} done</li>`).join('');
+  $('board').innerHTML=[...S.members].sort((a,b)=>(b.s||0)-(a.s||0)).slice(0,10).map(m=>`<li><b>${esc(m.n)}</b>: ${m.s||0} score (${m.paid||0} paid, ${m.st?Math.round(100*m.paid/m.st):0}% completed)</li>`).join('');
   const me=tg?.initDataUnsafe?.user;
   if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
   showJoined();
@@ -165,11 +168,12 @@ async function load(){
   const now=JSON.stringify([S.posts,S.user.done]);
   if(now!==seen){seen=now;drawFeed()}
 }
+const ttl=p=>{const l=Math.max(0,p.at+2592e5-Date.now());return Math.floor(l/864e5)+'d '+Math.floor(l%864e5/36e5)+'h left'};
 function drawFeed(){
   const open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
-  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card tall"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)}</small><p>${links(p.intro)}</p>
+  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card tall"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)} · pool ${p.pool||0}, ${p.reward||2} per task · ${p.paid||0} paid out · ${ttl(p)}</small><p>${links(p.intro)}</p>
 ${p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(p.guide)}</p></details>`:''}
-${p.blocks.map(b=>{const done=S.user.done.includes(p.id+':'+b.k);return `<p>${links(b.text)}</p>`+(b.task?`<div class="row"><label><input type="checkbox" id="c${b.k}" ${done?'checked disabled':''}> ${esc(b.task)}</label><button ${done||p.by===S.user.id?'disabled':''} onclick="submitTask('${p.id}','${b.k}')">${done?'Done':'Submit'}</button></div>`:'')}).join('')}
+${p.blocks.map((b,i)=>{const t=b.text?(i===0&&!p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(b.text)}</p></details>`:`<p>${links(b.text)}</p>`):'';const done=S.user.done.includes(p.id+':'+b.k);return t+(b.task?`<div class="row"><label><input type="checkbox" id="c${b.k}" ${done?'checked disabled':''}> ${esc(b.task)}</label><button ${done||p.by===S.user.id?'disabled':''} onclick="submitTask('${p.id}','${b.k}')">${done?'Done':'Submit'}</button></div>`:'')}).join('')}
 ${p.by===S.user.id?`<button onclick="edit('${p.id}')">Edit</button>`:''}</article>`).join('')||'No posts yet. Tap + to write the first one.';
   open.forEach(i=>$(i)&&($(i).open=true));
 }
@@ -191,16 +195,16 @@ function addBlock(b={}){
   if($('blocks').children.length>=5)return say('Up to 5 blocks');
   const d=document.createElement('div');d.className='card';
   d.innerHTML='<textarea placeholder="Paragraph"></textarea><input placeholder="Tutorial task (gets a checkbox)">';
-  d.children[0].value=b.text||'';d.children[1].value=b.task||'';$('blocks').append(d);
+  if(!$('blocks').children.length)d.children[0].placeholder='Second paragraph (shown under Read more)';d.children[0].value=b.text||'';d.children[1].value=b.task||'';$('blocks').append(d);
 }
 function edit(id){
   const p=S?.posts.find(p=>p.id===id)||{blocks:[{}]};editing=p.id;
-  for(const f of ['title','intro','guide'])$(f).value=p[f]||'';
+  for(const f of ['title','intro'])$(f).value=p[f]||'';$('stake').value='';$('reward').value=p.reward||2;$('stake').placeholder=id?'Add points to the pool':'Points to stake (the pool)';
   $('blocks').innerHTML='';p.blocks.forEach(addBlock);editor.hidden=false;
 }
 async function publish(){
   const blocks=[...$('blocks').children].map(d=>({text:d.children[0].value,task:d.children[1].value}));
-  if(await act('/post',{id:editing,title:$('title').value,intro:$('intro').value,guide:$('guide').value,blocks})){editor.hidden=true;say('Published')}
+  if(await act('/post',{id:editing,title:$('title').value,intro:$('intro').value,stake:$('stake').value,reward:$('reward').value,blocks})){editor.hidden=true;say('Published')}
 }
 $('tw').checked=mem.get('tw')!=='0';$('gl').checked=mem.get('gl')!=='0';style1();
 if(mem.get('bg'))setBg(mem.get('bg'));
@@ -214,11 +218,9 @@ if(mem.get('bg'))setBg(mem.get('bg'));
     await wait(250);
     if(n<words.length-1)for(let i=w.length;i>=0;i--){$('type').textContent=w.slice(0,i);await wait(18)}
   }
-  await first;$('jc').hidden=false;
+  await first;screen('jc');
   if(!S)$('joined').textContent='Check back soon!';
   else if(S.live&&S.user.email&&S.user.survey){splash.hidden=true;say('Hi '+S.user.name+', welcome!')}
-  else if(!S.user.survey)showQ();
-  else afterSurvey();
   setInterval(()=>load().catch(()=>{}),15000);
 })();
 </script></body></html>
