@@ -59,7 +59,7 @@ header{justify-content:flex-start!important}
 <div id="survey" class="card" hidden></div>
 <div id="pop" class="card" hidden><h3>Subscribe for updates</h3><p>Your username will be announced in employerchannel and to members. Your email stays private.</p>
 <input id="email" type="email" placeholder="Your email" oninput="$('sub').disabled=!this.value||!this.validity.valid"><button id="sub" class="main" disabled onclick="subscribe()">Subscribe</button></div></div>
-<header class="row"><img id="pic" alt="" hidden><h2 id="hello">Employer99</h2></header>
+<header class="row"><img id="pic" alt="" hidden onclick="inbox.hidden=false"><button id="bell" aria-label="Inbox" onclick="inbox.hidden=false">🔔<sup id="nb"></sup></button><h2 id="hello">Employer99</h2></header>
 <nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button onclick="say('Prize pool: in maintenance ('+(S?.test?'test':'real')+' mode)')">🏆 Pool</button><button class="main" onclick="ad()">Watch ad +3</button></nav>
 <div class="row pager"><button aria-label="Back" onclick="go(-1)">‹</button><h3 id="pageTitle">Feed</h3><button aria-label="Forward" onclick="go(1)">›</button></div>
 <section class="page"><button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button><main id="feed">Loading…</main></section>
@@ -72,15 +72,16 @@ header{justify-content:flex-start!important}
 <div id="members"></div><button id="gear" aria-label="Settings" onclick="side.hidden=true;settings.hidden=false">⚙️</button></aside>
 <div id="settings" class="full glass" hidden><div class="row"><h3>Settings</h3><button class="x" aria-label="Close" onclick="settings.hidden=true">✕</button></div>
 <div class="card"><input id="newName" maxlength="24" placeholder="New username"><button onclick="rename()">Rename (5 points)</button></div>
-<div class="card"><label><input type="checkbox" id="tw" onchange="style1()"> Typewriter name</label><br><label><input type="checkbox" id="gl" onchange="style1()"> Glowing name</label></div>
 <div class="card"><input id="setEmail" type="email" placeholder="Change your email"><button onclick="act('/subscribe',{email:$('setEmail').value}).then(ok=>ok&&say('Email updated'))">Update email</button></div>
+<div class="card"><label><input type="checkbox" id="tw" onchange="style1()"> Typewriter name</label><br><label><input type="checkbox" id="gl" onchange="style1()"> Glowing name</label></div>
 <div class="card"><p>Background image or GIF</p><input type="file" accept="image/*" onchange="pickBg(this.files[0])"><button onclick="setBg('')">Remove background</button></div></div>
+<div id="inbox" class="full glass" hidden><div class="row"><h3>Inbox</h3><button class="x" aria-label="Close" onclick="inbox.hidden=true">✕</button></div><div id="msgs"></div></div>
 <div id="editor" class="full glass" hidden>
 <div class="row"><h3>Edit post</h3><button class="x" aria-label="Close" onclick="editor.hidden=true">✕</button></div>
 <input id="title" maxlength="80" placeholder="Title">
 <textarea id="intro" placeholder="Paragraph"></textarea>
-<input id="stake" type="number" min="0" placeholder="Points to stake (the pool)"><input id="reward" type="number" min="1" max="10" placeholder="Points per completed task">
 <div id="blocks"></div>
+<h3>Risk points</h3><small>Points risked for higher reward</small><input id="risk" type="number" min="0" oninput="riskCheck()"><p id="riskMsg"></p>
 <div class="row"><button onclick="addBlock()">Add paragraph and task</button><button class="main" onclick="publish()">Publish</button></div></div>
 <button id="plus" class="main" aria-label="New post" onclick="edit()">+</button>
 <div id="toast" hidden></div>
@@ -163,17 +164,19 @@ async function load(){
   const me=tg?.initDataUnsafe?.user;
   if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
   showJoined();
+  $('nb').textContent=S.inbox.filter(m=>m.status==='pending').length||'';
+  $('msgs').innerHTML=S.inbox.map(m=>`<div class="card"><b>${esc(m.name)}</b> sent a secret code string for "${esc(m.title)}"<p>${esc(m.proof)}</p><small>${m.pts} pts · ${m.status}</small>${m.status==='pending'?`<div class="row"><button class="main" onclick="act('/approve',{mid:'${m.id}'})">Approve</button><button onclick="act('/reject',{mid:'${m.id}'})">Reject</button></div>`:''}</div>`).join('')||'No messages yet.';
   drawMembers();
   drawVotes();
-  const now=JSON.stringify([S.posts,S.user.done]);
+  const now=JSON.stringify([S.posts,S.user.done,S.user.prog]);
   if(now!==seen){seen=now;drawFeed()}
 }
 const ttl=p=>{const l=Math.max(0,p.at+2592e5-Date.now());return Math.floor(l/864e5)+'d '+Math.floor(l%864e5/36e5)+'h left'};
 function drawFeed(){
   const open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
-  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card tall"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)} · pool ${p.pool||0}, ${p.reward||2} per task · ${p.paid||0} paid out · ${ttl(p)}</small><p>${links(p.intro)}</p>
+  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card tall"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)} · pool ${p.pool||0} pts left · ${p.paid||0} paid out · ${ttl(p)}</small><p>${links(p.intro)}</p>
 ${p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(p.guide)}</p></details>`:''}
-${p.blocks.map((b,i)=>{const t=b.text?(i===0&&!p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(b.text)}</p></details>`:`<p>${links(b.text)}</p>`):'';const done=S.user.done.includes(p.id+':'+b.k);return t+(b.task?`<div class="row"><label><input type="checkbox" id="c${b.k}" ${done?'checked disabled':''}> ${esc(b.task)}</label><button ${done||p.by===S.user.id?'disabled':''} onclick="submitTask('${p.id}','${b.k}')">${done?'Done':'Submit'}</button></div>`:'')}).join('')}
+${p.blocks.map((b,i)=>{const t=b.text?(i===0&&!p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(b.text)}</p></details>`:`<p>${links(b.text)}</p>`):'';const got=S.user.prog?.[p.id]?.[b.k],mine=p.by===S.user.id;return t+(b.task?`<div class="row"><span>${esc(b.task)} <small>(+${b.pts||0} pts${mine&&b.code?', code '+b.code:''})</small></span>${got?'<b>✅ '+got+'</b>':mine?'':`<span><input id="c${b.k}" placeholder="Code" size="8"><button onclick="sendCode('${p.id}','${b.k}')">Submit</button></span>`}</div>`:'')}).join('')}${proofBtn(p)}
 ${p.by===S.user.id?`<button onclick="edit('${p.id}')">Edit</button>`:''}</article>`).join('')||'No posts yet. Tap + to write the first one.';
   open.forEach(i=>$(i)&&($(i).open=true));
 }
@@ -183,9 +186,11 @@ function drawMembers(){
   $('members').innerHTML=S.members.filter(m=>k==='t'?m.t>0:!m.t).map(m=>`<button class="member ${m.t?'busy':''}" onclick="showTasks('${m.id}')"><b>${esc(m.n)}</b><br><small>${m.t} tasks, ${m.p} points</small></button>`).join('');
 }
 async function act(path,body){try{await api(path,body);await load();return true}catch(e){say(e.message)}}
-async function submitTask(id,k){
-  if(!$('c'+k).checked)return say('Tick the box first');
-  if(await act('/submit',{id,k}))say('Task done. Points updated');
+async function sendCode(id,k){if(await act('/code',{id,k,code:$('c'+k).value}))say('Code accepted')}
+function proofBtn(p){
+  const t=p.blocks.filter(x=>x.task),g=S.user.prog?.[p.id]||{};
+  if(p.by===S.user.id||!t.length||S.user.done.includes(p.id)||t.some(x=>!g[x.k]))return '';
+  return `<p>Your code string: <b>${t.map(x=>g[x.k]).join('-')}</b></p><button class="main" onclick="act('/proof',{id:'${p.id}'}).then(ok=>ok&&say('Sent to the poster'))">Send code string</button>`;
 }
 async function ad(){
   try{adc||=window.Adsgram.init({blockId:'63792'});await adc.show()}catch(e){return say('Ad not completed or not available')}
@@ -194,17 +199,19 @@ async function ad(){
 function addBlock(b={}){
   if($('blocks').children.length>=5)return say('Up to 5 blocks');
   const d=document.createElement('div');d.className='card';
-  d.innerHTML='<textarea placeholder="Paragraph"></textarea><input placeholder="Tutorial task (gets a checkbox)">';
-  if(!$('blocks').children.length)d.children[0].placeholder='Second paragraph (shown under Read more)';d.children[0].value=b.text||'';d.children[1].value=b.task||'';$('blocks').append(d);
+  d.innerHTML='<textarea placeholder="Paragraph"></textarea><input placeholder="Task description (needs a code)"><input type="number" min="1" max="10" placeholder="Points for this paragraph"><small></small>';
+  if(!$('blocks').children.length)d.children[0].placeholder='Second paragraph (shown under Read more)';d.children[0].value=b.text||'';d.children[1].value=b.task||'';d.children[2].value=b.pts||'';d.children[3].textContent=b.code?'Secret code: '+b.code:'The secret code is made when you publish';$('blocks').append(d);
 }
 function edit(id){
   const p=S?.posts.find(p=>p.id===id)||{blocks:[{}]};editing=p.id;
-  for(const f of ['title','intro'])$(f).value=p[f]||'';$('stake').value='';$('reward').value=p.reward||2;$('stake').placeholder=id?'Add points to the pool':'Points to stake (the pool)';
+  for(const f of ['title','intro'])$(f).value=p[f]||'';$('risk').value='';$('riskMsg').textContent='';$('risk').placeholder=(id?'Add more points. Pool: '+(p.pool||0):'Points to risk')+' (you have '+S.user.points+')';
   $('blocks').innerHTML='';p.blocks.forEach(addBlock);editor.hidden=false;
 }
+function riskCheck(){const bad=+$('risk').value>S.user.points;$('riskMsg').textContent=bad?'Not enough points':'';return bad}
 async function publish(){
-  const blocks=[...$('blocks').children].map(d=>({text:d.children[0].value,task:d.children[1].value}));
-  if(await act('/post',{id:editing,title:$('title').value,intro:$('intro').value,stake:$('stake').value,reward:$('reward').value,blocks})){editor.hidden=true;say('Published')}
+  if(riskCheck())return;
+  const blocks=[...$('blocks').children].map(d=>({text:d.children[0].value,task:d.children[1].value,pts:d.children[2].value}));
+  if(await act('/post',{id:editing,title:$('title').value,intro:$('intro').value,risk:$('risk').value,blocks})){editor.hidden=true;say('Published')}
 }
 $('tw').checked=mem.get('tw')!=='0';$('gl').checked=mem.get('gl')!=='0';style1();
 if(mem.get('bg'))setBg(mem.get('bg'));
