@@ -6,7 +6,8 @@
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
 :root{--blue:#1452cc;--ink:#10264d;--sky:#eaf1ff;--line:#cbdcff}
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 body{background:var(--sky);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + var(--tg-content-safe-area-inset-top,0px) + 8px) 12px 12px}
 button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
 input:not([type=checkbox]),textarea{width:100%;margin-bottom:8px}
@@ -158,6 +159,7 @@ function drawVotes(){
 }
 function capVotes(el){if(document.querySelectorAll('#votes input:checked').length>S.round.cap){el.checked=false;say('Up to '+S.round.cap+' boxes')}}
 function sendVotes(){act('/vote',{picks:[...document.querySelectorAll('#votes input:checked')].map(i=>i.value)}).then(ok=>ok&&say('Votes submitted'))}
+for(const ev of ['copy','cut','contextmenu','dragstart'])document.addEventListener(ev,e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a){e.preventDefault();tg?.openLink?tg.openLink(a.href):window.open(a.href,'_blank')}});
 const PAGES=['Feed','Votes','Perks','Leaderboard'];let page=0;
 function go(d){
@@ -220,8 +222,8 @@ async function ad(){
 function addBlock(b={}){
   if($('blocks').children.length>=5)return say('Up to 5 blocks');
   const d=document.createElement('div');d.className='card';
-  d.innerHTML='<textarea placeholder="Paragraph"></textarea><input placeholder="Task description (needs a code)"><input type="number" min="1" max="10" placeholder="Points for this paragraph"><small></small>';
-  if(!$('blocks').children.length)d.children[0].placeholder='Second paragraph (shown under Read more)';d.children[0].value=b.text||'';d.children[1].value=b.task||'';d.children[2].value=b.pts||'';d.children[3].textContent=b.code?'Secret code: '+b.code:'The secret code is made when you publish';$('blocks').append(d);
+  d.innerHTML='<textarea placeholder="Paragraph"></textarea><input placeholder="Task description (needs a code)"><input type="number" min="1" max="10" placeholder="Points for this paragraph"><input readonly placeholder="Secret code is made when you publish">';
+  if(!$('blocks').children.length)d.children[0].placeholder='Second paragraph (shown under Read more)';d.children[0].value=b.text||'';d.children[1].value=b.task||'';d.children[2].value=b.pts||'';d.children[3].value=b.code||'';$('blocks').append(d);
 }
 function edit(id){
   const p=S?.posts.find(p=>p.id===id)||{blocks:[{}]};editing=p.id;
