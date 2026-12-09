@@ -51,21 +51,30 @@ header{justify-content:flex-start!important}
 #survey button{display:block;width:100%;margin:6px 0}
 .pulse{animation:fade 2.4s ease-in-out infinite;font-weight:700;text-align:center}
 @keyframes fade{0%,100%{opacity:.15}50%{opacity:1}}
-#jc,#survey,#pop{color:var(--ink);width:100%;max-width:340px;margin-top:16px;text-align:center}
+#jc,#survey,#pop,#rules{color:var(--ink);width:100%;max-width:340px;margin-top:16px;text-align:center}
+body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;width:100%}
+header,nav,.pager,#back{flex:none}
+.page{flex:1;min-height:0;overflow:auto}
+#rules{color:var(--ink);text-align:left;max-width:340px;max-height:80vh;overflow:auto}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div>
 <div id="jc" class="card" hidden><p id="joined" class="pulse"></p><button id="cont" class="main" hidden onclick="next()">Continue</button><button id="enter" class="main" hidden onclick="splash.hidden=true">Enter app</button></div>
+<div id="rules" class="card" hidden><h3>How Employer99 works</h3>
+<p><b>Points:</b> you start with 5. Posters risk points as rewards. Do a task, enter its secret code, send your code string and the poster approves to pay you. Finish 10 tasks to unlock 1 ad (+3 points, 3 a day).</p>
+<p><b>Ranks:</b> 🔴 under 50% of tasks done: no posting. 🟢 50% or more: 1 post. 🔵 80% and 20 points: more posts as your points grow. No post for 3 days drops you one rank.</p>
+<p><b>Terms:</b> posts last 3 days and unclaimed points go to the prize pool. Approve proofs before a post expires. Fake codes or cheating can get you removed. Points have no cash value yet.</p>
+<button class="main" onclick="rulesOk()">Got it</button></div>
 <div id="survey" class="card" hidden></div>
 <div id="pop" class="card" hidden><h3>Subscribe for updates</h3><p>Your username will be announced in employerchannel and to members. Your email stays private.</p>
 <input id="email" type="email" placeholder="Your email" oninput="$('sub').disabled=!this.value||!this.validity.valid"><button id="sub" class="main" disabled onclick="subscribe()">Subscribe</button></div></div>
-<header class="row"><img id="pic" alt="" hidden onclick="inbox.hidden=false"><button id="bell" aria-label="Inbox" onclick="inbox.hidden=false">🔔<sup id="nb"></sup></button><h2 id="hello">Employer99</h2></header>
-<nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button onclick="say('Prize pool: in maintenance ('+(S?.test?'test':'real')+' mode)')">🏆 Pool</button><button class="main" onclick="ad()">Watch ad +3</button></nav>
+<header class="row"><img id="pic" alt="" hidden onclick="inbox.hidden=false"><button id="bell" aria-label="Inbox" hidden onclick="inbox.hidden=false">🔔<sup id="nb"></sup></button><h2 id="hello">Employer99</h2><small id="rk"></small></header>
+<nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button onclick="say('Prize pool: '+(S?.prize||0)+' pts. Payouts are in maintenance ('+(S?.test?'test':'real')+' mode)')">🏆 Pool</button><button id="adBtn" class="main" onclick="ad()">Watch ad +3</button></nav>
 <div class="row pager"><button aria-label="Back" onclick="go(-1)">‹</button><h3 id="pageTitle">Feed</h3><button aria-label="Forward" onclick="go(1)">›</button></div>
 <section class="page"><button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button><main id="feed">Loading…</main></section>
 <section class="page" hidden><div class="card tall"><p>Pick up to 3 topics, 1 point each. Voting is open on Fridays (UTC) only. Results show from Saturday.</p><div id="votes"></div></div></section>
 <section class="page" hidden><div class="card tall"><h3>Vote pack</h3><p id="packs"></p><button class="main" onclick="act('/perk',{})">Buy +2 vote boxes (3 points)</button></div></section>
-<section class="page" hidden><div class="card tall"><h4>Top posters: points paid out + completion %</h4><ol id="board"></ol></div></section>
+<section class="page" hidden><div class="card tall"><h4>Top posters: points paid out + completion %</h4><div id="board"></div></div></section>
 <aside id="side" class="full" hidden>
 <div class="row"><h3 id="count"></h3><button class="x" aria-label="Close" onclick="side.hidden=true">✕</button></div>
 <select id="sort" onchange="drawMembers()"><option value="t">Task</option><option value="n">No task</option></select>
@@ -129,8 +138,10 @@ async function answer(i){
   ans.push(i);if(++qi<QS.length)return showQ();
   if(await act('/survey',{a:ans})){$('survey').hidden=true;afterSurvey()}else{qi=0;ans=[];showQ()}
 }
-function screen(n){for(const i of ['jc','survey','pop'])$(i).hidden=i!==n}
-function next(){if(!S.user.survey)showQ();else screen(S.user.email?'jc':'pop')}
+function screen(n){for(const i of ['jc','rules','survey','pop'])$(i).hidden=i!==n}
+let seenRules=false;
+function rulesOk(){seenRules=true;if(S.live&&S.user.email&&S.user.survey){splash.hidden=true;say('Hi '+S.user.name+', welcome!')}else next()}
+function next(){if(!seenRules)return screen('rules');if(!S.user.survey)showQ();else screen(S.user.email?'jc':'pop')}
 function afterSurvey(){screen(S.user.email?'jc':'pop')}
 let seenV='';
 function drawVotes(){
@@ -160,11 +171,14 @@ async function load(){
   $('pts').textContent=S.user.points+' points';
   greet();
   $('packs').textContent=`Extra vote boxes: ${S.user.extra||0}. They expire after you vote.`;
-  $('board').innerHTML=[...S.members].sort((a,b)=>(b.s||0)-(a.s||0)).slice(0,10).map(m=>`<li><b>${esc(m.n)}</b>: ${m.s||0} score (${m.paid||0} paid, ${m.st?Math.round(100*m.paid/m.st):0}% completed)</li>`).join('');
+  const top=[...S.members].sort((a,b)=>(b.s||0)-(a.s||0)).slice(0,10),w=top.map((_,i)=>Math.pow(1-S.drop/100,i)),tw=w.reduce((a,b)=>a+b,0)||1;
+  $('board').innerHTML=`<div class="row"><b>Prize pool</b><b>${S.prize} pts</b></div>`+top.map((m,i)=>`<div class="row"><span>#${i+1} <b>${esc(m.n)}</b> ${m.s||0} score (${m.paid||0} paid, ${m.st?Math.round(100*m.paid/m.st):0}%)</span><b>+${(S.prize*w[i]/tw).toFixed(1)}</b></div>`).join('');
   const me=tg?.initDataUnsafe?.user;
   if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
   showJoined();
-  $('nb').textContent=S.inbox.filter(m=>m.status==='pending').length||'';
+  const pend=S.inbox.filter(m=>m.status==='pending').length;$('nb').textContent=pend||'';$('bell').hidden=!pend;
+  $('rk').textContent=({red:'🔴',green:'🟢',blue:'🔵'})[S.rank.color]+' '+S.rank.pct+'%';
+  $('adBtn').textContent=(S.user.tc||0)>=S.adNeed?'Watch ad +3':'Ad '+(S.user.tc||0)+'/'+S.adNeed;
   $('msgs').innerHTML=S.inbox.map(m=>`<div class="card"><b>${esc(m.name)}</b> sent a secret code string for "${esc(m.title)}"<p>${esc(m.proof)}</p><small>${m.pts} pts · ${m.status}</small>${m.status==='pending'?`<div class="row"><button class="main" onclick="act('/approve',{mid:'${m.id}'})">Approve</button><button onclick="act('/reject',{mid:'${m.id}'})">Reject</button></div>`:''}</div>`).join('')||'No messages yet.';
   drawMembers();
   drawVotes();
@@ -193,6 +207,7 @@ function proofBtn(p){
   return `<p>Your code string: <b>${t.map(x=>g[x.k]).join('-')}</b></p><button class="main" onclick="act('/proof',{id:'${p.id}'}).then(ok=>ok&&say('Sent to the poster'))">Send code string</button>`;
 }
 async function ad(){
+  if((S.user.tc||0)<S.adNeed)return say('Complete '+S.adNeed+' tasks to unlock an ad ('+(S.user.tc||0)+'/'+S.adNeed+')');
   try{adc||=window.Adsgram.init({blockId:'63792'});await adc.show()}catch(e){return say('Ad not completed or not available')}
   if(await act('/ad',{}))say('+3 points');
 }
@@ -227,7 +242,7 @@ if(mem.get('bg'))setBg(mem.get('bg'));
   }
   await first;screen('jc');
   if(!S)$('joined').textContent='Check back soon!';
-  else if(S.live&&S.user.email&&S.user.survey){splash.hidden=true;say('Hi '+S.user.name+', welcome!')}
+  else if(S.live&&S.user.email&&S.user.survey)screen('rules');
   setInterval(()=>load().catch(()=>{}),15000);
 })();
 </script></body></html>
