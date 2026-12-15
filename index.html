@@ -1,256 +1,418 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employer99</title>
+<meta name="description" content="Employer99: proof of work, bots and featured posts.">
+<meta name="theme-color" content="#05070d">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
-:root{--blue:#1452cc;--ink:#10264d;--sky:#eaf1ff;--line:#cbdcff}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,textarea{-webkit-user-select:text;user-select:text}
-body{background:var(--sky);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + var(--tg-content-safe-area-inset-top,0px) + 8px) 12px 12px}
-button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
-input:not([type=checkbox]),textarea{width:100%;margin-bottom:8px}
-textarea{min-height:70px}
-button{color:var(--blue);font-weight:700}
-.main{background:var(--blue);color:#fff;border-color:var(--blue)}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
-p{white-space:pre-wrap;margin:6px 0}
-summary{color:var(--blue);font-weight:700}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
-.full{position:fixed;inset:0;overflow:auto;background:#fff;z-index:5;padding:calc(env(safe-area-inset-top) + var(--tg-content-safe-area-inset-top,0px) + 14px) 16px 30px}
-#splash{z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--blue)}
-#type{font-size:30px;min-height:46px}
-#bar{width:220px;height:6px;background:var(--sky);margin-top:20px}
-#bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
-#side{right:18%;border-right:3px solid var(--blue);z-index:6}
-#plus{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:56px;height:56px;border-radius:50%;font-size:30px;padding:0}
-#toast{position:fixed;left:12px;right:86px;bottom:24px;background:var(--ink);color:#fff;border-radius:10px;padding:10px;z-index:10}
-.glass{background:#ffffffb3;backdrop-filter:blur(14px)}
-.x{background:none;border:2px solid var(--line);transition:.25s}
-.x:active{transform:rotate(90deg);border-color:#e11d48;box-shadow:0 0 12px #e11d48}
-#pic{width:44px;height:44px;border-radius:50%}
-#hello{flex:1;color:var(--blue);animation:glow 2s infinite alternate}
-@keyframes glow{to{text-shadow:0 0 12px #5b93ff}}
-.member{padding:10px;margin:8px 14px 0;border-block:2px solid var(--line);width:calc(100% - 28px);border-inline:0;border-radius:0;text-align:left}
-.busy{animation:green 1.2s infinite alternate}
-@keyframes green{to{background:#d1fae5;border-color:#10b981}}
-.fav{width:16px;vertical-align:middle}
-body{background-size:cover;background-attachment:fixed;max-width:520px;margin:auto}
-header,nav,.pager{background:#fffd;border-radius:12px;padding:6px 8px}
-header{justify-content:flex-start!important}
-#pic{width:36px!important;height:36px!important}
-#hello{font-size:18px;animation:none!important;white-space:nowrap;overflow:hidden}
-#hello.glow{animation:glow 1.5s infinite alternate!important}
-.pager h3{flex:1;text-align:center}
-.tall{overflow:auto;border:2px solid var(--blue);box-shadow:0 0 14px #1452cc33}
-#board{padding-left:24px}
-#gear{position:fixed;right:calc(18% + 14px);bottom:18px;font-size:22px}
-#splash{animation:sky 4s ease-in forwards}
-@keyframes sky{from{background:#fff;color:#1452cc}to{background:#1452cc;color:#fff}}
-#bar{background:#8884}#bar i{background:currentColor}
-#survey button{display:block;width:100%;margin:6px 0}
-.pulse{animation:fade 2.4s ease-in-out infinite;font-weight:700;text-align:center}
-@keyframes fade{0%,100%{opacity:.15}50%{opacity:1}}
-#jc,#survey,#pop,#rules{color:var(--ink);width:100%;max-width:340px;margin-top:16px;text-align:center}
-body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;width:100%}
-header,nav,.pager,#back{flex:none}
-.page{flex:1;min-height:0;display:flex;flex-direction:column}
-.page>.tall{flex:1}
-#feed{flex:1;min-height:0;overflow:auto;padding-bottom:76px}
-#feed .tall{height:100%;margin-bottom:12px}
-nav button{padding:6px 8px;font-size:13px}
-.end{display:flex;justify-content:flex-end}
-.sticky{position:sticky;bottom:0;background:#fffe;padding:8px 0}
-#rules{color:var(--ink);text-align:left;max-width:340px;max-height:80vh;overflow:auto}
+:root{--bg:#05070d;--ink:#e6eefc;--muted:#8da2c8;--accent:#2f7bff;--accent-ink:#fff;--line:#1b2a4a}
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-</style></head><body>
-<div id="splash" class="full"><h1><span id="type"></span>|</h1><div id="bar"><i></i></div>
-<div id="jc" class="card" hidden><p id="joined" class="pulse"></p><button id="cont" class="main" hidden onclick="next()">Continue</button><button id="enter" class="main" hidden onclick="splash.hidden=true">Enter app</button></div>
-<div id="rules" class="card" hidden><h3>How Employer99 works</h3>
-<p><b>Points:</b> you start with 5. Posters risk points as rewards. Do a task, enter its secret code, send your code string and the poster approves to pay you. Finish 10 tasks to unlock 1 ad (+3 points, 3 a day).</p>
-<p><b>Ranks:</b> 🔴 under 50% of tasks done: no posting. 🟢 50% or more: 1 post. 🔵 80% and 20 points: more posts as your points grow. No post for 3 days drops you one rank.</p>
-<p><b>Terms:</b> posts last 3 days and unclaimed points go to the prize pool. Approve proofs before a post expires. Fake codes or cheating can get you removed. Points have no cash value yet.</p>
-<div class="end"><button class="main" onclick="rulesOk()">Got it</button></div></div>
-<div id="survey" class="card" hidden></div>
-<div id="pop" class="card" hidden><h3>Subscribe for updates</h3><p>Your username will be announced in employerchannel and to members. Your email stays private.</p>
-<input id="email" type="email" placeholder="Your email" oninput="$('sub').disabled=!this.value||!this.validity.valid"><button id="sub" class="main" disabled onclick="subscribe()">Subscribe</button></div></div>
-<header class="row"><img id="pic" alt="" hidden onclick="inbox.hidden=false"><button id="bell" aria-label="Inbox" hidden onclick="inbox.hidden=false">🔔<sup id="nb"></sup></button><h2 id="hello">Employer99</h2><small id="rk"></small></header>
-<nav class="row"><button onclick="side.hidden=false">☰ Members</button><b id="pts"></b><button onclick="say('Prize pool: '+(S?.prize||0)+' pts. Payouts are in maintenance ('+(S?.test?'test':'real')+' mode)')">🏆 Pool</button><button id="adBtn" class="main" onclick="ad()">Watch ad +3</button></nav>
-<div class="row pager"><button aria-label="Back" onclick="go(-1)">‹</button><h3 id="pageTitle">Feed</h3><button aria-label="Forward" onclick="go(1)">›</button></div>
-<section class="page"><button id="back" hidden onclick="only=null;drawFeed();this.hidden=true">Show all posts</button><main id="feed">Loading…</main></section>
-<section class="page" hidden><div class="card tall"><p>Pick up to 3 topics, 1 point each. Voting is open on Fridays (UTC) only. Results show from Saturday.</p><div id="votes"></div></div></section>
-<section class="page" hidden><div class="card tall"><h3>Vote pack</h3><p id="packs"></p><button class="main" onclick="act('/perk',{})">Buy +2 vote boxes (3 points)</button></div></section>
-<section class="page" hidden><div class="card tall"><h4>Top posters: points paid out + completion %</h4><div id="board"></div></div></section>
-<aside id="side" class="full" hidden>
-<div class="row"><h3 id="count"></h3><button class="x" aria-label="Close" onclick="side.hidden=true">✕</button></div>
-<select id="sort" onchange="drawMembers()"><option value="t">Task</option><option value="n">No task</option></select>
-<div id="members"></div><button id="gear" aria-label="Settings" onclick="side.hidden=true;settings.hidden=false">⚙️</button></aside>
-<div id="settings" class="full glass" hidden><div class="row"><h3>Settings</h3><button class="x" aria-label="Close" onclick="settings.hidden=true">✕</button></div>
-<div class="card"><input id="newName" maxlength="24" placeholder="New username"><button onclick="rename()">Rename (5 points)</button></div>
-<div class="card"><input id="setEmail" type="email" placeholder="Change your email"><button onclick="act('/subscribe',{email:$('setEmail').value}).then(ok=>ok&&say('Email updated'))">Update email</button></div>
-<div class="card"><label><input type="checkbox" id="tw" onchange="style1()"> Typewriter name</label><br><label><input type="checkbox" id="gl" onchange="style1()"> Glowing name</label></div>
-<div class="card"><p>Background image or GIF</p><input type="file" accept="image/*" onchange="pickBg(this.files[0])"><button onclick="setBg('')">Remove background</button></div></div>
-<div id="inbox" class="full glass" hidden><div class="row"><h3>Inbox</h3><button class="x" aria-label="Close" onclick="inbox.hidden=true">✕</button></div><div id="msgs"></div></div>
-<div id="editor" class="full glass" hidden>
-<div class="row"><h3>Edit post</h3><button class="x" aria-label="Close" onclick="editor.hidden=true">✕</button></div>
-<input id="title" maxlength="80" placeholder="Title">
-<textarea id="intro" placeholder="Paragraph"></textarea>
-<div id="blocks"></div>
-<h3>Risk points</h3><small>Points risked for higher reward</small><input id="risk" type="number" min="0" oninput="riskCheck()"><p id="riskMsg"></p>
-<div class="row"><button onclick="addBlock()">Add paragraph and task</button><button class="main" onclick="publish()">Publish</button></div></div>
-<button id="plus" class="main" aria-label="New post" onclick="edit()">+</button>
-<div id="toast" hidden></div>
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+h2.brand{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.05;margin:0;letter-spacing:-.02em}
+h2.brand.sm{font-size:1.35rem}
+.sub{margin:6px 0 0;font:600 .9rem system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+h3{font-size:1.5rem;margin:6px 0 14px}
+.muted{color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font:600 1rem system-ui,sans-serif;text-decoration:none;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:none;color:var(--accent);padding:12px 0}
+.btn:disabled{opacity:.6}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a{color:var(--accent)}
+input,select,textarea{width:100%;background:none;color:var(--ink);border:0;border-bottom:2px solid var(--line);padding:10px 2px;margin:0 0 14px;font:1rem system-ui,sans-serif;border-radius:0}
+select option{background:#0c1424}
+label{display:block;font:600 .8rem system-ui,sans-serif;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+/* full-screen steps: splash, members joined, login, sign-up */
+.screen{position:fixed;inset:0;z-index:50;background:var(--bg);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
+.screen .form{width:100%;max-width:380px;text-align:left}
+.typed{font-size:1.5rem;min-height:2.2em;margin:28px 0 14px}
+.typed.typing::after{content:"|";margin-left:2px;color:var(--accent);animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.load{width:200px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.load i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+.big{font-size:3.4rem;font-weight:700;line-height:1}
+.jn{opacity:0;animation:fade .6s forwards;margin:6px 0;font-family:system-ui,sans-serif}
+@keyframes fade{to{opacity:1}}
+/* app: top bar, left side menu, pages (no card borders or backgrounds) */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:14px;padding:12px 18px}
+.top .t{flex:1}
+.hb{background:none;border:0;color:var(--ink);font-size:1.7rem;line-height:1;cursor:pointer;padding:4px 6px}
+.pts{font:700 .95rem system-ui,sans-serif;color:var(--accent)}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;z-index:40;background:var(--bg);transform:translateX(-102%);transition:transform .25s;padding:26px 22px;overflow:auto;box-shadow:6px 0 30px rgba(0,0,0,.6)}
+#drawer.open{transform:none}
+#veil{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55)}
+.mi{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:600 1.1rem system-ui,sans-serif;padding:13px 0;cursor:pointer}
+.mi.on{color:var(--accent)}
+.page{max-width:640px;margin:0 auto;padding:8px 20px 80px}
+.item{margin:0 0 30px}
+.item .meta{font:.85rem system-ui,sans-serif;color:var(--muted);margin-bottom:8px}
+.embed{min-height:60px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font:700 1.05rem system-ui,sans-serif;color:var(--accent);flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0;font-family:system-ui,sans-serif}
+.info b{display:block}
+.info small{color:var(--muted);display:block;word-break:break-all}
+.tut{margin:0 0 26px}
+.tut h4{margin:0 0 4px;font-size:1.15rem}
+.tut p{margin:0 0 4px;white-space:pre-wrap}
+ol.steps{padding-left:20px;font-family:system-ui,sans-serif}
+ol.steps li{margin:0 0 8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:80}
+#toast.show{opacity:1}
+#adLayer{z-index:70}
+</style>
+</head>
+<body>
+
+<!-- 1. Splash: typewriter greetings and loading bar -->
+<section id="splash" class="screen">
+  <h2 class="brand">Employer99</h2>
+  <p class="sub">Proof of work</p>
+  <p class="typed" id="spText"></p>
+  <div class="load"><i id="loadBar"></i></div>
+</section>
+
+<!-- 2. Members joined -->
+<section id="joined" class="screen" hidden>
+  <div class="big" id="jCount">0</div>
+  <p class="muted" style="margin:6px 0 20px">members joined</p>
+  <div id="jNames"></div>
+  <button class="btn" id="jGo" style="margin-top:22px">Continue</button>
+</section>
+
+<!-- 3. Login -->
+<section id="login" class="screen" hidden>
+  <h2 class="brand">Employer99</h2>
+  <p class="sub">Proof of work</p>
+  <p class="muted" style="margin:26px 0 16px">Log in with Telegram to sign up.</p>
+  <div id="tgBox"></div>
+  <button class="btn" id="fakeBtn" hidden style="margin-top:14px">Test login (fake)</button>
+</section>
+
+<!-- 4. Sign up -->
+<section id="signup" class="screen" hidden>
+  <div class="form">
+    <h3>Sign up</h3>
+    <label for="suHandle">Username</label><input id="suHandle" maxlength="24" autocomplete="off">
+    <label for="suChannel">Your channel (optional)</label><input id="suChannel" placeholder="@yourchannel" autocomplete="off">
+    <label for="suLink">Repo or website (optional)</label><input id="suLink" placeholder="https://github.com/you/repo" autocomplete="off">
+    <p class="muted" id="suErr" style="color:#ff7a7a"></p>
+    <button class="btn" id="suGo">Join</button>
+  </div>
+</section>
+
+<!-- Test ad -->
+<section id="adLayer" class="screen" hidden>
+  <p class="muted">Test ad</p>
+  <div class="big" id="adCount">5</div>
+</section>
+
+<!-- App -->
+<div id="app" hidden>
+  <div class="top">
+    <button class="hb" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="t"><h2 class="brand sm">Employer99</h2></div>
+    <span class="pts"><span id="pts">0</span> pts</span>
+  </div>
+  <div id="veil" hidden></div>
+  <nav id="drawer">
+    <h2 class="brand sm">Employer99</h2>
+    <p class="sub" style="margin-bottom:18px">Proof of work</p>
+    <button class="mi" data-p="featured">Featured</button>
+    <button class="mi" data-p="ads">Watch ads</button>
+    <button class="mi" data-p="members">Members <span id="mCount"></span></button>
+    <button class="mi" data-p="bot">My bot</button>
+    <button class="mi" data-p="tut">Tutorials</button>
+    <button class="mi" data-p="profile">Profile</button>
+  </nav>
+
+  <section class="page" id="pg-featured">
+    <h3>Featured</h3>
+    <div id="featList"></div>
+    <h3 style="margin-top:34px">Feature my post</h3>
+    <label for="fUrl">Post link from your channel</label><input id="fUrl" placeholder="https://t.me/yourchannel/12" autocomplete="off">
+    <label for="fHours">How long</label>
+    <select id="fHours"><option value="6">6 hours (15 pts)</option><option value="24" selected>24 hours (40 pts)</option><option value="72">3 days (100 pts)</option></select>
+    <button class="btn" id="fGo">Feature with points</button>
+    <p class="muted" style="margin-top:10px">Watch ads to earn points.</p>
+  </section>
+
+  <section class="page" id="pg-ads" hidden>
+    <h3>Watch ads</h3>
+    <p>Finish an ad to earn points. Spend them to feature your posts.</p>
+    <p class="muted" id="adInfo"></p>
+    <button class="btn" id="adGo">Watch ad</button>
+  </section>
+
+  <section class="page" id="pg-members" hidden>
+    <h3>Members</h3>
+    <p class="muted" id="mTotal"></p>
+    <div id="mList"></div>
+  </section>
+
+  <section class="page" id="pg-bot" hidden>
+    <h3>My bot</h3>
+    <div id="botBox"></div>
+    <h3 style="margin-top:34px">Network</h3>
+    <p class="muted" id="netInfo"></p>
+    <div id="netList"></div>
+  </section>
+
+  <section class="page" id="pg-tut" hidden>
+    <h3>Tutorials</h3>
+    <div id="tutList"></div>
+  </section>
+
+  <section class="page" id="pg-profile" hidden>
+    <h3>Profile</h3>
+    <div class="row"><div class="av" id="pAv"></div><div class="info"><b id="pName"></b><small id="pPts"></small></div></div>
+    <label for="pHandle">Username</label><input id="pHandle" maxlength="24" autocomplete="off">
+    <label for="pChannel">Your channel</label><input id="pChannel" placeholder="@yourchannel" autocomplete="off">
+    <label for="pLink">Repo or website</label><input id="pLink" placeholder="https://github.com/you/repo" autocomplete="off">
+    <p class="muted" id="pErr" style="color:#ff7a7a"></p>
+    <button class="btn" id="pSave">Save</button>
+    <p><button class="btn ghost" id="logout">Log out</button></p>
+  </section>
+</div>
+<div id="toast"></div>
+
 <script>
-const API='https://employer99.balandinoalex.workers.dev',tg=window.Telegram?.WebApp;
-const $=i=>document.getElementById(i),splash=document.getElementById('splash'),side=$('side'),editor=$('editor');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let S,seen='',editing=null,adc,only=null,typed;
-const links=s=>esc(s).replace(/https?:\/\/[^\s<&]+/g,u=>{let h;try{h=new URL(u).hostname}catch(e){return u}return `<img class="fav" alt="" src="https://www.google.com/s2/favicons?domain=${h}"> <a href="${u}" target="_blank" rel="noopener">${u}</a>`});
-const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-let timer;
-function greet(){
-  const n=S.user.name;if(typed===n)return;typed=n;clearInterval(timer);
-  const h=$('hello');h.textContent=n;
-  if(!$('tw').checked)return;
-  let i=0;timer=setInterval(()=>{i=(i+1)%(n.length+15);h.textContent=n.slice(0,i)||'\u00a0'},120);
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TG = window.Telegram && window.Telegram.WebApp, inTg = !!(TG && TG.initData);
+let cfg = {}, auth = null, me = null, feed = { featured: [], members: [], count: 0, tutorials: [], net: { bots: 0, members: 0, list: [] } }, page = "featured";
+const ERR = { handle: "Use 3 to 24 letters, numbers or _", taken: "That username is taken", channel: "Channel looks wrong. Use @yourchannel", link: "Link must start with https://" };
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+function typeText(node, text, done){
+  clearInterval(node._t); node.classList.remove("typing");
+  if (reduce){ node.textContent = text; done(); return; }
+  node.textContent = ""; node.classList.add("typing"); let i = 0;
+  node._t = setInterval(() => { node.textContent = text.slice(0, ++i); if (i >= text.length){ clearInterval(node._t); node.classList.remove("typing"); done(); } }, 30);
 }
-function style1(){
-  mem.set('tw',+$('tw').checked);mem.set('gl',+$('gl').checked);
-  $('hello').classList.toggle('glow',$('gl').checked);typed=null;if(S)greet();
+function api(path, body){
+  return fetch(cfg.api + path, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign(inTg ? { initData: TG.initData } : { auth }, body)) })
+    .then(r => r.json())
+    .then(r => { if (r && r.error === "login"){ if (inTg) toast("Reopen the app"); else { ls.del("e99_auth"); location.reload(); } } return r; });
 }
-function setBg(u){
-  document.body.style.backgroundImage=u?`url("${u}")`:'';
-  if(!mem.set('bg',u))say('Too large to save. It will reset on reopen');
+const get = path => fetch(cfg.api + path, { cache: "no-store" }).then(r => r.json());
+
+/* ---------- splash, members joined ---------- */
+function runSplash(){
+  const words = ["Welcome", "Добро пожаловать", "Welcome", "Willkommen", "Welcome", "Mwaiseni", "Welcome"];
+  return new Promise(done => {
+    let i = 0;
+    const next = () => {
+      $("loadBar").style.width = Math.round(i / words.length * 100) + "%";
+      if (i >= words.length){ setTimeout(done, 300); return; }
+      typeText($("spText"), words[i++], () => setTimeout(next, reduce ? 100 : 400));
+    };
+    next();
+  });
 }
-function pickBg(f){if(!f)return;const r=new FileReader();r.onload=()=>setBg(r.result);r.readAsDataURL(f)}
-async function rename(){if(await act('/rename',{name:$('newName').value})){$('newName').value='';say('Renamed')}}
-function showJoined(){
-  $('joined').textContent=`${S.count} of ${S.need} members joined`+(S.live?'':'. Check back soon!');
-  $('enter').hidden=!(S.live&&S.user.email);
-  $('cont').hidden=!!(S.user.survey&&S.user.email);
+function showJoined(h){
+  return new Promise(done => {
+    $("splash").hidden = true; $("joined").hidden = false;
+    let names = (h.recent || []).map(x => x.name), count = h.count || 0;
+    if (cfg.fake && !names.length){ names = ["mwila", "alex", "sasha", "jonas", "chanda", "lena"]; count = Math.max(count, 25); }
+    $("jCount").textContent = count;
+    names.forEach((n, i) => { const s = el("div", "jn", "@" + n); s.style.animationDelay = (reduce ? 0 : i * 0.45) + "s"; $("jNames").appendChild(s); });
+    $("jGo").onclick = () => { $("joined").hidden = true; done(); };
+  });
 }
-async function subscribe(){
-  if(!await act('/subscribe',{email:$('email').value}))return;
-  $('pop').innerHTML='<h3>✅ Subscribed</h3>';say('Welcome!');
-  setTimeout(()=>screen('jc'),1200);
+
+/* ---------- login and sign up ---------- */
+window.onTelegramAuth = u => { auth = u; ls.set("e99_auth", JSON.stringify(u)); $("login").hidden = true; enter(); };
+function showLogin(){
+  $("login").hidden = false;
+  if (cfg.fake){ $("fakeBtn").hidden = false; $("fakeBtn").onclick = () => { auth = { fake: true }; ls.set("e99_auth", JSON.stringify(auth)); $("login").hidden = true; enter(); }; }
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://telegram.org/js/telegram-widget.js?22";
+  s.setAttribute("data-telegram-login", cfg.botUsername); s.setAttribute("data-size", "large");
+  s.setAttribute("data-radius", "10"); s.setAttribute("data-request-access", "write"); s.setAttribute("data-onauth", "onTelegramAuth(user)");
+  $("tgBox").appendChild(s);
 }
-const QS=[['What best describes you?','Freelancer','Blogger','Code tester'],['How often will you use Employer99?','Daily','Weekly','Sometimes'],['What do you want most?','Earn points','Learn tutorials','Post tasks'],['Which topic first?','Apps','Ads','Crypto'],['Your level?','Beginner','Intermediate','Advanced']];
-let qi=0,ans=[];
-function showQ(){
-  const q=QS[qi];screen('survey');
-  $('survey').innerHTML=`<small>Question ${qi+1} of 5</small><h3>${q[0]}</h3>`+q.slice(1).map((a,i)=>`<button onclick="answer(${i})">${a}</button>`).join('');
+function enter(){
+  api("/me", {}).then(r => {
+    if (r.error){ if (!inTg) showLogin(); return; }
+    me = r;
+    if (r.registered) openApp(); else showSignup();
+  }).catch(() => toast("Could not connect. Try again."));
 }
-async function answer(i){
-  ans.push(i);if(++qi<QS.length)return showQ();
-  if(await act('/survey',{a:ans})){$('survey').hidden=true;afterSurvey()}else{qi=0;ans=[];showQ()}
+function showSignup(){
+  $("signup").hidden = false;
+  $("suHandle").value = me.user.username || "user" + String(me.user.id).slice(-4);
+  $("suGo").onclick = () => saveProfile($("suHandle").value, $("suChannel").value, $("suLink").value, $("suErr"), () => { $("signup").hidden = true; openApp(); });
 }
-function screen(n){for(const i of ['jc','rules','survey','pop'])$(i).hidden=i!==n}
-let seenRules=false;
-function rulesOk(){seenRules=true;if(S.live&&S.user.email&&S.user.survey){splash.hidden=true;say('Hi '+S.user.name+', welcome!')}else next()}
-function next(){if(!seenRules)return screen('rules');if(!S.user.survey)showQ();else screen(S.user.email?'jc':'pop')}
-function afterSurvey(){screen(S.user.email?'jc':'pop')}
-let seenV='';
-function drawVotes(){
-  const R=S.round,k=JSON.stringify(R);if(k===seenV)return;seenV=k;
-  $('votes').innerHTML=Object.entries(R.groups).map(([g,a])=>`<b>${g}</b>`+a.map(x=>{const v=g+': '+x;return `<label class="row"><span><input type="checkbox" value="${v}" ${R.mine.includes(v)?'checked':''} ${R.mine.length||!R.open?'disabled':''} onchange="capVotes(this)"> ${x}</span></label>`}).join('')).join('')
-   +(R.open&&!R.mine.length?'<div class="sticky end"><button class="main" onclick="sendVotes()">Submit votes</button></div>':'')
-   +(R.top?'<h4>Top topics</h4>'+R.top.map(([n,c])=>`<p>${esc(n)}: ${c}</p>`).join(''):'<p>Results appear on Saturday.</p>');
+function saveProfile(handle, channel, link, errBox, ok){
+  errBox.textContent = "";
+  api("/profile", { handle, channel, link }).then(r => {
+    if (r.error){ errBox.textContent = ERR[r.error] || "Could not save"; return; }
+    me.registered = true; me.user = Object.assign(me.user, r.user); ok();
+  }).catch(() => { errBox.textContent = "Could not save"; });
 }
-function capVotes(el){if(document.querySelectorAll('#votes input:checked').length>S.round.cap){el.checked=false;say('Up to '+S.round.cap+' boxes')}}
-function sendVotes(){act('/vote',{picks:[...document.querySelectorAll('#votes input:checked')].map(i=>i.value)}).then(ok=>ok&&say('Votes submitted'))}
-for(const ev of ['copy','cut','contextmenu','dragstart'])document.addEventListener(ev,e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault()});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a){e.preventDefault();tg?.openLink?tg.openLink(a.href):window.open(a.href,'_blank')}});
-const PAGES=['Feed','Votes','Perks','Leaderboard'];let page=0;
-function go(d){
-  page=(page+d+PAGES.length)%PAGES.length;
-  document.querySelectorAll('.page').forEach((p,i)=>p.hidden=i!==page);
-  $('pageTitle').textContent=PAGES[page];$('plus').hidden=page!==0;
+
+/* ---------- app shell and left menu ---------- */
+function openApp(){
+  $("app").hidden = false;
+  paintMe(); load(); go("featured");
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden){ load(); if (page === "bot") refreshMe(); } });
 }
-function showTasks(id){only=id;drawFeed();side.hidden=true;$('back').hidden=false;go(-page)}
-tg?.ready();tg?.expand();
-function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,3000)}
-async function api(path,body){
-  const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Init-Data':tg?.initData||''},body:body&&JSON.stringify(body)});
-  const d=await r.json();if(!r.ok)throw Error(d.error);return d;
+function menu(open){ $("drawer").classList.toggle("open", open); $("veil").hidden = !open; }
+$("menuBtn").onclick = () => menu(true);
+$("veil").onclick = () => menu(false);
+document.querySelectorAll(".mi").forEach(b => b.onclick = () => go(b.dataset.p));
+function go(p){
+  page = p; menu(false);
+  document.querySelectorAll(".page").forEach(s => s.hidden = s.id !== "pg-" + p);
+  document.querySelectorAll(".mi").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  window.scrollTo(0, 0);
+  if (p === "bot") refreshMe();
 }
-async function load(){
-  S=await api('/state');
-  $('pts').textContent=S.user.points+' points';
-  greet();
-  $('packs').textContent=`Extra vote boxes: ${S.user.extra||0}. They expire after you vote.`;
-  const top=[...S.members].sort((a,b)=>(b.s||0)-(a.s||0)).slice(0,10),w=top.map((_,i)=>Math.pow(1-S.drop/100,i)),tw=w.reduce((a,b)=>a+b,0)||1;
-  $('board').innerHTML=`<div class="row"><b>Prize pool</b><b>${S.prize} pts</b></div>`+top.map((m,i)=>`<div class="row"><span>#${i+1} <b>${esc(m.n)}</b> ${m.s||0} score (${m.paid||0} paid, ${m.st?Math.round(100*m.paid/m.st):0}%)</span><b>+${(S.prize*w[i]/tw).toFixed(1)}</b></div>`).join('');
-  const me=tg?.initDataUnsafe?.user;
-  if(me?.photo_url){$('pic').src=me.photo_url;$('pic').hidden=false}
-  showJoined();
-  const pend=S.inbox.filter(m=>m.status==='pending').length;$('nb').textContent=pend||'';$('bell').hidden=!pend;
-  $('rk').textContent=({red:'🔴',green:'🟢',blue:'🔵'})[S.rank.color]+' '+S.rank.pct+'%';
-  $('adBtn').textContent=(S.user.tc||0)>=S.adNeed?'Watch ad +3':'Ad '+(S.user.tc||0)+'/'+S.adNeed;
-  $('msgs').innerHTML=S.inbox.map(m=>`<div class="card"><b>${esc(m.name)}</b> sent a secret code string for "${esc(m.title)}"<p>${esc(m.proof)}</p><small>${m.pts} pts · ${m.status}</small>${m.status==='pending'?`<div class="row"><button class="main" onclick="act('/approve',{mid:'${m.id}'})">Approve</button><button onclick="act('/reject',{mid:'${m.id}'})">Reject</button></div>`:''}</div>`).join('')||'No messages yet.';
-  drawMembers();
-  drawVotes();
-  const now=JSON.stringify([S.posts,S.user.done,S.user.prog]);
-  if(now!==seen){seen=now;drawFeed()}
+function refreshMe(){ api("/me", {}).then(r => { if (!r.error && r.registered){ me = r; paintMe(); renderBot(); } }); }
+function paintMe(){
+  const u = me.user;
+  $("pts").textContent = u.points || 0;
+  $("pName").textContent = "@" + u.handle; $("pPts").textContent = (u.points || 0) + " points";
+  $("pHandle").value = u.handle || ""; $("pChannel").value = u.channel ? "@" + u.channel : ""; $("pLink").value = u.link || "";
+  const av = $("pAv"); av.innerHTML = "";
+  if (u.photo){ const i = document.createElement("img"); i.src = u.photo; i.alt = ""; av.appendChild(i); } else av.textContent = (u.handle || "?").charAt(0).toUpperCase();
+  $("adInfo").textContent = "Ads left today: " + (u.adsLeft != null ? u.adsLeft : "-");
+  $("logout").hidden = inTg;
 }
-const ttl=p=>{const l=Math.max(0,p.at+2592e5-Date.now());return Math.floor(l/864e5)+'d '+Math.floor(l%864e5/36e5)+'h left'};
-function drawFeed(){
-  const open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
-  $('feed').innerHTML=S.posts.filter(p=>!only||p.by===only).map(p=>`<article class="card tall"><h3>${esc(p.title)}</h3><small>by ${esc(p.author)} · pool ${p.pool||0} pts left · ${p.paid||0} paid out · ${ttl(p)}</small><p>${links(p.intro)}</p>
-${p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(p.guide)}</p></details>`:''}
-${p.blocks.map((b,i)=>{const t=b.text?(i===0&&!p.guide?`<details id="g${p.id}"><summary>Read more</summary><p>${links(b.text)}</p></details>`:`<p>${links(b.text)}</p>`):'';const got=S.user.prog?.[p.id]?.[b.k],mine=p.by===S.user.id;return t+(b.task?`<div class="row"><span>${esc(b.task)} <small>(+${b.pts||0} pts${mine&&b.code?', code '+b.code:''})</small></span>${got?'<b>✅ '+got+'</b>':mine?'':`<span><input id="c${b.k}" placeholder="Code" size="8"><button onclick="sendCode('${p.id}','${b.k}')">Submit</button></span>`}</div>`:'')}).join('')}${proofBtn(p)}
-${p.by===S.user.id?`<button onclick="edit('${p.id}')">Edit</button>`:''}</article>`).join('')||'No posts yet. Tap + to write the first one.';
-  open.forEach(i=>$(i)&&($(i).open=true));
+function load(){ get("/feed").then(f => { feed = f; renderFeatured(); renderMembers(); renderBot(); renderTut(); }).catch(() => {}); }
+
+/* ---------- featured posts (spend points) ---------- */
+function renderFeatured(){
+  const box = $("featList"); box.innerHTML = "";
+  if (!feed.featured.length){ box.appendChild(el("p", "muted", "No featured posts yet. Be the first.")); return; }
+  feed.featured.forEach(f => {
+    const it = el("div", "item");
+    const left = Math.max(0, Math.round((f.until - Date.now()) / 3600000));
+    it.appendChild(el("div", "meta", "@" + f.handle + " · " + left + "h left"));
+    const host = el("div", "embed"); it.appendChild(host);
+    const s = document.createElement("script");
+    s.async = true; s.src = "https://telegram.org/js/telegram-widget.js?22";
+    s.setAttribute("data-telegram-post", f.channel + "/" + f.post); s.setAttribute("data-width", "100%"); s.setAttribute("data-dark", "1");
+    host.appendChild(s);
+    const a = el("a", "", "Open post"); a.href = f.url; a.target = "_blank"; a.rel = "noopener"; it.appendChild(a);
+    box.appendChild(it);
+  });
 }
-function drawMembers(){
-  const k=$('sort').value;
-  $('count').textContent=S.members.length+' members';
-  $('members').innerHTML=S.members.filter(m=>k==='t'?m.t>0:!m.t).map(m=>`<button class="member ${m.t?'busy':''}" onclick="showTasks('${m.id}')"><b>${esc(m.n)}</b><br><small>${m.t} tasks, ${m.p} points</small></button>`).join('');
+$("fGo").onclick = () => {
+  const m = { url: "Use a link like https://t.me/yourchannel/12", channel: "That post must be from your channel. Set it in Profile.", points: "Not enough points. Watch ads to earn more.", limit: "You can have 3 featured at once.", signup: "Sign up first." };
+  $("fGo").disabled = true;
+  api("/feature", { url: $("fUrl").value, hours: Number($("fHours").value) }).then(r => {
+    $("fGo").disabled = false;
+    if (r.error){ toast(m[r.error] || "Could not feature"); return; }
+    me.user.points = r.points; paintMe(); $("fUrl").value = ""; toast("Featured ✓"); load();
+  }).catch(() => { $("fGo").disabled = false; toast("Could not feature"); });
+};
+
+/* ---------- ads give points (real AdsGram or a fake test ad) ---------- */
+function fakeAd(){
+  return new Promise(done => {
+    let n = 5; $("adCount").textContent = n; $("adLayer").hidden = false;
+    const t = setInterval(() => { n--; $("adCount").textContent = n; if (n <= 0){ clearInterval(t); $("adLayer").hidden = true; done(true); } }, 1000);
+  });
 }
-async function act(path,body){try{await api(path,body);await load();return true}catch(e){say(e.message)}}
-async function sendCode(id,k){if(await act('/code',{id,k,code:$('c'+k).value}))say('Code accepted')}
-function proofBtn(p){
-  const t=p.blocks.filter(x=>x.task),g=S.user.prog?.[p.id]||{};
-  if(p.by===S.user.id||!t.length||S.user.done.includes(p.id)||t.some(x=>!g[x.k]))return '';
-  return `<p>Your code string: <b>${t.map(x=>g[x.k]).join('-')}</b></p><button class="main" onclick="act('/proof',{id:'${p.id}'}).then(ok=>ok&&say('Sent to the poster'))">Send code string</button>`;
+async function realAd(){
+  try {
+    if (!window.Adsgram){ await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://sad.adsgram.ai/js/sad.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+    const r = await window.Adsgram.init({ blockId: cfg.adsBlockId }).show();
+    return !!(r && r.done);
+  } catch (e) { return false; }
 }
-async function ad(){
-  if((S.user.tc||0)<S.adNeed)return say('Complete '+S.adNeed+' tasks to unlock an ad ('+(S.user.tc||0)+'/'+S.adNeed+')');
-  try{adc||=window.Adsgram.init({blockId:'63792'});await adc.show()}catch(e){return say('Ad not completed or not available')}
-  if(await act('/ad',{}))say('+3 points');
+$("adGo").onclick = async () => {
+  $("adGo").disabled = true;
+  try {
+    await api("/ads/start", {});
+    const ok = (inTg && cfg.adsBlockId) ? await realAd() : await fakeAd();
+    if (!ok){ toast("Ad not finished"); return; }
+    let r = await api("/ads/claim", {});
+    if (r.error === "callback"){ await new Promise(x => setTimeout(x, 3000)); refreshMe(); toast("Checking your points…"); return; }
+    if (r.error === "cap"){ toast("No ads left today"); return; }
+    if (r.error){ toast("Try again"); return; }
+    me.user.points = r.points; me.user.adsLeft = r.adsLeft; paintMe(); toast("+" + r.gain + " points");
+  } finally { $("adGo").disabled = false; }
+};
+
+/* ---------- members with their repo or website ---------- */
+function renderMembers(){
+  $("mCount").textContent = feed.count ? "(" + feed.count + ")" : "";
+  $("mTotal").textContent = feed.count + " members";
+  const box = $("mList"); box.innerHTML = "";
+  feed.members.forEach(m => {
+    const r = el("div", "row"); r.appendChild(el("div", "av", (m.handle || "?").charAt(0).toUpperCase()));
+    const info = el("div", "info"); info.appendChild(el("b", "", "@" + m.handle));
+    if (m.channel){ const a = el("a", "", "t.me/" + m.channel); a.href = "https://t.me/" + m.channel; a.target = "_blank"; a.rel = "noopener"; info.appendChild(a); }
+    if (m.link){ const a = el("a", "", m.link.replace(/^https:\/\//, "")); a.href = m.link; a.target = "_blank"; a.rel = "noopener"; a.style.display = "block"; a.style.wordBreak = "break-all"; info.appendChild(a); }
+    r.appendChild(info); box.appendChild(r);
+  });
 }
-function addBlock(b={}){
-  if($('blocks').children.length>=5)return say('Up to 5 blocks');
-  const d=document.createElement('div');d.className='card';
-  d.innerHTML='<textarea placeholder="Paragraph"></textarea><input placeholder="Task description (needs a code)"><input type="number" min="1" max="10" placeholder="Points for this paragraph"><input readonly placeholder="Secret code is made when you publish">';
-  if(!$('blocks').children.length)d.children[0].placeholder='Second paragraph (shown under Read more)';d.children[0].value=b.text||'';d.children[1].value=b.task||'';d.children[2].value=b.pts||'';d.children[3].value=b.code||'';$('blocks').append(d);
-}
-function edit(id){
-  const p=S?.posts.find(p=>p.id===id)||{blocks:[{}]};editing=p.id;
-  for(const f of ['title','intro'])$(f).value=p[f]||'';$('risk').value='';$('riskMsg').textContent='';$('risk').placeholder=(id?'Add more points. Pool: '+(p.pool||0):'Points to risk')+' (you have '+S.user.points+')';
-  $('blocks').innerHTML='';p.blocks.forEach(addBlock);editor.hidden=false;
-}
-function riskCheck(){const bad=+$('risk').value>S.user.points;$('riskMsg').textContent=bad?'Not enough points':'';return bad}
-async function publish(){
-  if(riskCheck())return;
-  const blocks=[...$('blocks').children].map(d=>({text:d.children[0].value,task:d.children[1].value,pts:d.children[2].value}));
-  if(await act('/post',{id:editing,title:$('title').value,intro:$('intro').value,risk:$('risk').value,blocks})){editor.hidden=true;say('Published')}
-}
-$('tw').checked=mem.get('tw')!=='0';$('gl').checked=mem.get('gl')!=='0';style1();
-if(mem.get('bg'))setBg(mem.get('bg'));
-// splash: typewriter through the languages while data loads
-(async()=>{
-  const en='Employer99',words=[en,'Работодатель99',en,'Arbeitgeber99',en,'Kabomfya99',en];
-  const wait=ms=>new Promise(r=>setTimeout(r,ms)),first=load().catch(e=>say(e.message));
-  for(const [n,w] of words.entries()){
-    for(let i=1;i<=w.length;i++){$('type').textContent=w.slice(0,i);await wait(45)}
-    document.querySelector('#bar i').style.width=(n+1)/words.length*100+'%';
-    await wait(250);
-    if(n<words.length-1)for(let i=w.length;i>=0;i--){$('type').textContent=w.slice(0,i);await wait(18)}
+
+/* ---------- my bot: create it, install guide, network members ---------- */
+function renderBot(){
+  const box = $("botBox"); box.innerHTML = "";
+  const bot = me && me.user && me.user.bot;
+  if (bot){
+    box.appendChild(el("p", "", "Your bot @" + bot.username + " is live."));
+    const mine = (feed.net.list || []).find(x => x.username === bot.username);
+    box.appendChild(el("p", "muted", (mine ? mine.members : 0) + " members in your bot"));
+    const o = el("a", "btn", "Open my bot"); o.href = "https://t.me/" + bot.username; o.target = "_blank"; o.rel = "noopener"; box.appendChild(o);
+    box.appendChild(el("h3", "", "Share a tutorial")); box.lastChild.style.marginTop = "28px";
+    const t = document.createElement("input"); t.placeholder = "Title"; t.maxLength = 80; box.appendChild(t);
+    const x = document.createElement("textarea"); x.placeholder = "Steps or tips. Shown in my bot, your bot and the app."; x.rows = 4; x.maxLength = 800; box.appendChild(x);
+    const s = el("button", "btn", "Share"); s.onclick = () => api("/tutorial", { title: t.value, text: x.value }).then(r => { if (r.error){ toast("Add a title and text"); return; } t.value = ""; x.value = ""; toast("Shared ✓"); load(); }); box.appendChild(s);
+  } else {
+    const ol = el("ol", "steps");
+    ["Tap Create my bot.", "Confirm in Telegram.", "Come back here. Your bot answers /start with the guide and tutorials."].forEach(x => ol.appendChild(el("li", "", x)));
+    box.appendChild(ol);
+    const h = (me && me.user.handle || "my").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 22);
+    const b = el("a", "btn", "Create my bot");
+    b.href = "https://t.me/newbot/" + cfg.botUsername + "/" + h + "_e99_bot?name=" + encodeURIComponent((me && me.user.handle || "My") + " Bot");
+    b.target = "_blank"; b.rel = "noopener"; box.appendChild(b);
+    box.appendChild(el("p", "muted", "After you confirm, tap My bot again to refresh."));
   }
-  await first;screen('jc');
-  if(!S)$('joined').textContent='Check back soon!';
-  else if(S.live&&S.user.email&&S.user.survey)screen('rules');
-  setInterval(()=>load().catch(()=>{}),15000);
-})();
-</script></body></html>
+  const n = feed.net || { bots: 0, members: 0, list: [] };
+  $("netInfo").textContent = n.members + " members across " + n.bots + " bots";
+  const nl = $("netList"); nl.innerHTML = "";
+  (n.list || []).forEach(x => { const r = el("div", "row"); const i = el("div", "info"); i.appendChild(el("b", "", "@" + x.username)); i.appendChild(el("small", "", x.members + " members")); r.appendChild(i); nl.appendChild(r); });
+}
+
+/* ---------- tutorials from my bot and members' bots ---------- */
+function renderTut(){
+  const box = $("tutList"); box.innerHTML = "";
+  feed.tutorials.forEach(t => {
+    const d = el("div", "tut"); d.appendChild(el("h4", "", t.title)); d.appendChild(el("p", "", t.text));
+    d.appendChild(el("div", "muted", "by " + t.by + " via @" + t.bot)); box.appendChild(d);
+  });
+}
+
+/* ---------- profile ---------- */
+$("pSave").onclick = () => saveProfile($("pHandle").value, $("pChannel").value, $("pLink").value, $("pErr"), () => { paintMe(); toast("Saved"); load(); });
+$("logout").onclick = () => { ls.del("e99_auth"); location.reload(); };
+
+/* ---------- boot ---------- */
+fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).catch(() => {}).then(() => {
+  if (TG){ TG.ready(); TG.expand(); }
+  return Promise.all([runSplash(), get("/hello").catch(() => ({ count: 0, recent: [] }))]);
+}).then(([_, h]) => showJoined(h)).then(() => {
+  try { auth = JSON.parse(ls.get("e99_auth")); } catch(e){}
+  if (inTg || auth) enter(); else showLogin();
+});
+</script>
+</body>
+</html>
