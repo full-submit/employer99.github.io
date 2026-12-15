@@ -2,6 +2,6 @@
   "api": "https://employer99.balandinoalex.workers.dev",
   "botUsername": "Employer99_bot",
   "channel": "https://t.me/employerchannel",
-  "fake": true,
+  "fake": false,
   "adsBlockId": "63792"
 }
