@@ -38,6 +38,10 @@
       padding: 24px;
       text-align: center;
       background-color: #0b1936;
+      background-image: linear-gradient(rgba(6, 14, 34, 0.72), rgba(6, 14, 34, 0.72)), url("https://raw.githubusercontent.com/full-submit/employer99.github.io/refs/heads/main/1797590674120.jpg");
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
       transition: opacity 0.35s ease;
     }
     #splash-screen.hidden {
@@ -138,7 +142,7 @@
     .member-avatar {
       width: 52px;
       height: 52px;
-      border-radius: 14px; /* Rounded square box */
+      border-radius: 14px;
       object-fit: cover;
       background: #24344d;
       flex-shrink: 0;
@@ -243,7 +247,6 @@
   </style>
 </head>
 <body>
-  <!-- Splash Screen (visual structure preserved; background loaded by splash-bg.js) -->
   <div id="splash-screen">
     <div id="splash-content">
       <h1>Mafia's Online</h1>
@@ -252,10 +255,8 @@
     <p id="browser-telegram-notice"></p>
   </div>
 
-  <!-- Swipe Edge Zone -->
   <div id="edge-swipe-zone" style="position:fixed;top:0;left:0;bottom:0;width:24px;z-index:35;"></div>
 
-  <!-- Drawer Backdrop & Left Sliding Member Drawer -->
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
   <aside id="member-drawer" class="member-drawer" aria-label="Mafia Members">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -265,7 +266,6 @@
     <div id="member-list"></div>
   </aside>
 
-  <!-- App Shell -->
   <div id="app-root" style="display:none;">
     <header class="top-header">
       <button id="open-drawer-btn" class="menu-btn">☰ Members</button>
@@ -305,7 +305,6 @@
     </main>
   </div>
 
-  <!-- Monthly Calendar Modal -->
   <div id="calendar-modal" class="modal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -320,6 +319,6 @@
     import { applySplashBackground } from "./splash-bg.js";
     applySplashBackground("splash-screen");
   </script>
-  <script src="/mafia-app.js"></script>
+  <script src="/index.js"></script>
 </body>
 </html>
