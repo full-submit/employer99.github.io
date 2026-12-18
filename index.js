@@ -22,3 +22,49 @@ if (typeof window !== "undefined") {
   window.applySplashBackground = applySplashBackground;
   document.addEventListener("DOMContentLoaded", () => applySplashBackground("splash-screen"));
 }
+
+let adsgramController = null;
+
+function getAdsgramController(blockId, debug = false) {
+  if (!blockId || !window.Adsgram || typeof window.Adsgram.init !== "function") {
+    return null;
+  }
+  if (!adsgramController) {
+    adsgramController = window.Adsgram.init({
+      blockId: String(blockId),
+      debug: Boolean(debug),
+      debugConsole: Boolean(debug)
+    });
+  }
+  return adsgramController;
+}
+
+async function handleWatchAd() {
+  const btn = document.getElementById("watch-ad-btn");
+  if (btn) btn.disabled = true;
+
+  try {
+    const cfgRes = await fetch("/api/config").catch(() => null);
+    const cfg = cfgRes && cfgRes.ok ? await cfgRes.json().catch(() => ({})) : {};
+    const controller = getAdsgramController(cfg.adsgramBlockId, cfg.adsgramDebug);
+
+    if (controller) {
+      await controller.show();
+    }
+
+    const res = await fetch("/api/ad/claim", {
+      method: "POST",
+      headers: { "X-Telegram-Init-Data": getInitData() }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && typeof data.triesLeft === "number") {
+      state.triesLeft = data.triesLeft;
+      document.getElementById("tries-left").textContent = String(state.triesLeft);
+      await loadMembersAndLeaderboard();
+    }
+  } catch (err) {
+    console.warn("AdsGram ad skipped or failed:", err);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
