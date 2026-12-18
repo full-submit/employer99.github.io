@@ -1,419 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Employer99</title>
-<meta name="description" content="Employer99: proof of work, bots and featured posts.">
-<meta name="theme-color" content="#05070d">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-<style>
-:root{--bg:#05070d;--ink:#e6eefc;--muted:#8da2c8;--accent:#2f7bff;--accent-ink:#fff;--line:#1b2a4a}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
-h2.brand{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.05;margin:0;letter-spacing:-.02em}
-h2.brand.sm{font-size:1.35rem}
-.sub{margin:6px 0 0;font:600 .9rem system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
-h3{font-size:1.5rem;margin:6px 0 14px}
-.muted{color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem}
-.btn{display:inline-block;padding:12px 20px;border-radius:10px;font:600 1rem system-ui,sans-serif;text-decoration:none;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
-.btn.ghost{background:none;color:var(--accent);padding:12px 0}
-.btn:disabled{opacity:.6}
-.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-a{color:var(--accent)}
-input,select,textarea{width:100%;background:none;color:var(--ink);border:0;border-bottom:2px solid var(--line);padding:10px 2px;margin:0 0 14px;font:1rem system-ui,sans-serif;border-radius:0}
-select option{background:#0c1424}
-label{display:block;font:600 .8rem system-ui,sans-serif;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-/* full-screen steps: splash, members joined, login, sign-up */
-.screen{position:fixed;inset:0;z-index:50;background:var(--bg);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
-.screen .form{width:100%;max-width:380px;text-align:left}
-.typed{font-size:1.5rem;min-height:2.2em;margin:28px 0 14px}
-.typed.typing::after{content:"|";margin-left:2px;color:var(--accent);animation:blink .8s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.load{width:200px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-.load i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
-.big{font-size:3.4rem;font-weight:700;line-height:1}
-.jn{opacity:0;animation:fade .6s forwards;margin:6px 0;font-family:system-ui,sans-serif}
-@keyframes fade{to{opacity:1}}
-/* app: top bar, left side menu, pages (no card borders or backgrounds) */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:14px;padding:12px 18px}
-.top .t{flex:1}
-.hb{background:none;border:0;color:var(--ink);font-size:1.7rem;line-height:1;cursor:pointer;padding:4px 6px}
-.pts{font:700 .95rem system-ui,sans-serif;color:var(--accent)}
-#drawer{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:300px;z-index:40;background:var(--bg);transform:translateX(-102%);transition:transform .25s;padding:26px 22px;overflow:auto;box-shadow:6px 0 30px rgba(0,0,0,.6)}
-#drawer.open{transform:none}
-#veil{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55)}
-.mi{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:600 1.1rem system-ui,sans-serif;padding:13px 0;cursor:pointer}
-.mi.on{color:var(--accent)}
-.page{max-width:640px;margin:0 auto;padding:8px 20px 80px}
-.item{margin:0 0 30px}
-.item .meta{font:.85rem system-ui,sans-serif;color:var(--muted);margin-bottom:8px}
-.embed{min-height:60px}
-.row{display:flex;align-items:center;gap:12px;padding:12px 0}
-.av{width:42px;height:42px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font:700 1.05rem system-ui,sans-serif;color:var(--accent);flex:none;overflow:hidden}
-.av img{width:100%;height:100%;object-fit:cover}
-.info{flex:1;min-width:0;font-family:system-ui,sans-serif}
-.info b{display:block}
-.info small{color:var(--muted);display:block;word-break:break-all}
-.tut{margin:0 0 26px}
-.tut h4{margin:0 0 4px;font-size:1.15rem}
-.tut p{margin:0 0 4px;white-space:pre-wrap}
-ol.steps{padding-left:20px;font-family:system-ui,sans-serif}
-ol.steps li{margin:0 0 8px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:600 .95rem system-ui,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:80}
-#toast.show{opacity:1}
-#adLayer{z-index:70}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mafia's Online</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #101827;
+      --card: #162235;
+      --text: #f3f6fb;
+      --muted: #9fb0c9;
+      --accent: #d4af37;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Preserved Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background-color: #0b1936;
+      transition: opacity 0.35s ease;
+    }
+    #splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+    #browser-telegram-notice {
+      display: none;
+      margin-top: 16px;
+      max-width: 360px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    /* Top Header with Prize Pool */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(16, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .menu-btn, .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background: var(--accent);
+      color: #090d16;
+      border: none;
+    }
+    .prize-pool {
+      text-align: right;
+      line-height: 1.2;
+    }
+    .prize-pool span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .prize-pool strong {
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    /* Swipeable Left Member Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .member-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(84vw, 340px);
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      z-index: 70;
+      padding: 16px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      touch-action: pan-y;
+    }
+    .member-drawer.open { transform: translateX(0); }
+
+    .member-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .member-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px; /* Rounded square box */
+      object-fit: cover;
+      background: #24344d;
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .survey-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .survey-card.fade-out {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .option-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+
+    /* Leaderboard & Calendar Modal */
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .month-cell {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+  </style>
 </head>
 <body>
-
-<!-- 1. Splash: typewriter greetings and loading bar -->
-<section id="splash" class="screen">
-  <h2 class="brand">Employer99</h2>
-  <p class="sub">Proof of work</p>
-  <p class="typed" id="spText"></p>
-  <div class="load"><i id="loadBar"></i></div>
-</section>
-
-<!-- 2. Members joined -->
-<section id="joined" class="screen" hidden>
-  <div class="big" id="jCount">0</div>
-  <p class="muted" style="margin:6px 0 20px">members joined</p>
-  <div id="jNames"></div>
-  <button class="btn" id="jGo" style="margin-top:22px">Continue</button>
-</section>
-
-<!-- 3. Login -->
-<section id="login" class="screen" hidden>
-  <h2 class="brand">Employer99</h2>
-  <p class="sub">Proof of work</p>
-  <p class="muted" style="margin:26px 0 16px">Log in with Telegram to sign up.</p>
-  <div id="tgBox"></div>
-  <button class="btn" id="fakeBtn" hidden style="margin-top:14px">Test login (fake)</button>
-</section>
-
-<!-- 4. Sign up -->
-<section id="signup" class="screen" hidden>
-  <div class="form">
-    <h3>Sign up</h3>
-    <label for="suHandle">Username</label><input id="suHandle" maxlength="24" autocomplete="off">
-    <label for="suChannel">Your channel (optional)</label><input id="suChannel" placeholder="@yourchannel" autocomplete="off">
-    <label for="suLink">Repo or website (optional)</label><input id="suLink" placeholder="https://github.com/you/repo" autocomplete="off">
-    <p class="muted" id="suErr" style="color:#ff7a7a"></p>
-    <button class="btn" id="suGo">Join</button>
+  <!-- Splash Screen (visual structure preserved; background loaded by splash-bg.js) -->
+  <div id="splash-screen">
+    <div id="splash-content">
+      <h1>Mafia's Online</h1>
+      <p id="splash-status">Loading syndicate briefing...</p>
+    </div>
+    <p id="browser-telegram-notice"></p>
   </div>
-</section>
 
-<!-- Test ad -->
-<section id="adLayer" class="screen" hidden>
-  <p class="muted">Test ad</p>
-  <div class="big" id="adCount">5</div>
-</section>
+  <!-- Swipe Edge Zone -->
+  <div id="edge-swipe-zone" style="position:fixed;top:0;left:0;bottom:0;width:24px;z-index:35;"></div>
 
-<!-- App -->
-<div id="app" hidden>
-  <div class="top">
-    <button class="hb" id="menuBtn" aria-label="Menu">☰</button>
-    <div class="t"><h2 class="brand sm">Employer99</h2></div>
-    <span class="pts"><span id="pts">0</span> pts</span>
+  <!-- Drawer Backdrop & Left Sliding Member Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="member-drawer" class="member-drawer" aria-label="Mafia Members">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:18px;">Syndicate Members</h2>
+      <button id="close-drawer-btn" class="btn">✕</button>
+    </div>
+    <div id="member-list"></div>
+  </aside>
+
+  <!-- App Shell -->
+  <div id="app-root" style="display:none;">
+    <header class="top-header">
+      <button id="open-drawer-btn" class="menu-btn">☰ Members</button>
+      <div class="prize-pool">
+        <span>Top Mafia Prize Pool</span>
+        <strong id="prize-pool-amount">$2,500</strong>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="status-bar">
+        <div>Weekly Ad Tries Left: <strong id="tries-left">3</strong> / 3</div>
+        <div>Current Score: <strong id="session-points">0</strong> pts</div>
+        <button id="watch-ad-btn" class="btn btn-gold">Watch Ad (+1 Try)</button>
+      </div>
+
+      <section id="survey-view" class="survey-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <small id="question-counter" style="color:var(--muted);">Question 1 of 30</small>
+          <small style="color:var(--accent);">Select 1 reply</small>
+        </div>
+        <h2 id="question-text" style="margin:6px 0 16px;font-size:20px;line-height:1.4;"></h2>
+        <form id="options-list"></form>
+        <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+          <button id="submit-answer-btn" class="btn btn-gold">Submit &amp; Next</button>
+        </div>
+      </section>
+
+      <section id="leaderboard-view" class="survey-card" style="display:none;">
+        <h2 style="margin-top:0;">Top Mafia Leaderboard</h2>
+        <p id="final-summary" style="color:var(--muted);"></p>
+        <div id="leaderboard-list"></div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="refresh-leaderboard-btn" class="btn btn-gold">Refresh Live Leaderboard</button>
+        </div>
+      </section>
+    </main>
   </div>
-  <div id="veil" hidden></div>
-  <nav id="drawer">
-    <h2 class="brand sm">Employer99</h2>
-    <p class="sub" style="margin-bottom:18px">Proof of work</p>
-    <button class="mi" data-p="featured">Featured</button>
-    <button class="mi" data-p="ads">Watch ads</button>
-    <button class="mi" data-p="members">Members <span id="mCount"></span></button>
-    <button class="mi" data-p="bot">My bot</button>
-    <button class="mi" data-p="tut">Tutorials</button>
-    <button class="mi" data-p="profile">Profile</button>
-  </nav>
 
-  <section class="page" id="pg-featured">
-    <h3>Featured</h3>
-    <div id="featList"></div>
-    <h3 style="margin-top:34px">Feature my post</h3>
-    <label for="fUrl">Post link from your channel</label><input id="fUrl" placeholder="https://t.me/yourchannel/12" autocomplete="off">
-    <label for="fHours">How long</label>
-    <select id="fHours"><option value="6">6 hours (15 pts)</option><option value="24" selected>24 hours (40 pts)</option><option value="72">3 days (100 pts)</option></select>
-    <button class="btn" id="fGo">Feature with points</button>
-    <p class="muted" style="margin-top:10px">Watch ads to earn points.</p>
-  </section>
+  <!-- Monthly Calendar Modal -->
+  <div id="calendar-modal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="calendar-title" style="margin:0;">Member Calendar</h3>
+        <button id="close-calendar-btn" class="btn">✕</button>
+      </div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </div>
+  </div>
 
-  <section class="page" id="pg-ads" hidden>
-    <h3>Watch ads</h3>
-    <p>Finish an ad to earn points. Spend them to feature your posts.</p>
-    <p class="muted" id="adInfo"></p>
-    <button class="btn" id="adGo">Watch ad</button>
-  </section>
-
-  <section class="page" id="pg-members" hidden>
-    <h3>Members</h3>
-    <p class="muted" id="mTotal"></p>
-    <div id="mList"></div>
-  </section>
-
-  <section class="page" id="pg-bot" hidden>
-    <h3>My bot</h3>
-    <div id="botBox"></div>
-    <h3 style="margin-top:34px">Network</h3>
-    <p class="muted" id="netInfo"></p>
-    <div id="netList"></div>
-  </section>
-
-  <section class="page" id="pg-tut" hidden>
-    <h3>Tutorials</h3>
-    <div id="tutList"></div>
-  </section>
-
-  <section class="page" id="pg-profile" hidden>
-    <h3>Profile</h3>
-    <div class="row"><div class="av" id="pAv"></div><div class="info"><b id="pName"></b><small id="pPts"></small></div></div>
-    <label for="pHandle">Username</label><input id="pHandle" maxlength="24" autocomplete="off">
-    <label for="pChannel">Your channel</label><input id="pChannel" placeholder="@yourchannel" autocomplete="off">
-    <label for="pLink">Repo or website</label><input id="pLink" placeholder="https://github.com/you/repo" autocomplete="off">
-    <p class="muted" id="pErr" style="color:#ff7a7a"></p>
-    <button class="btn" id="pSave">Save</button>
-    <p><button class="btn ghost" id="logout">Log out</button></p>
-  </section>
-</div>
-<div id="toast"></div>
-
-<script>
-const $ = id => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const ls = {
-  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
-  del(k){ try { localStorage.removeItem(k); } catch(e){} }
-};
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TG = window.Telegram && window.Telegram.WebApp, inTg = !!(TG && TG.initData);
-let cfg = {}, auth = null, me = null, feed = { featured: [], members: [], count: 0, tutorials: [], net: { bots: 0, members: 0, list: [] } }, page = "featured";
-const ERR = { handle: "Use 3 to 24 letters, numbers or _", taken: "That username is taken", channel: "Channel looks wrong. Use @yourchannel", link: "Link must start with https://" };
-
-function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
-function typeText(node, text, done){
-  clearInterval(node._t); node.classList.remove("typing");
-  if (reduce){ node.textContent = text; done(); return; }
-  node.textContent = ""; node.classList.add("typing"); let i = 0;
-  node._t = setInterval(() => { node.textContent = text.slice(0, ++i); if (i >= text.length){ clearInterval(node._t); node.classList.remove("typing"); done(); } }, 30);
-}
-function api(path, body){
-  return fetch(cfg.api + path, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(Object.assign(inTg ? { initData: TG.initData } : { auth }, body)) })
-    .then(r => r.json())
-    .then(r => { if (r && r.error === "login"){ if (inTg) toast("Reopen the app"); else { ls.del("e99_auth"); location.reload(); } } return r; });
-}
-const get = path => fetch(cfg.api + path, { cache: "no-store" }).then(r => r.json());
-
-/* ---------- splash, members joined ---------- */
-function runSplash(){
-  const words = ["Welcome", "Добро пожаловать", "Welcome", "Willkommen", "Welcome", "Mwaiseni", "Welcome"];
-  return new Promise(done => {
-    let i = 0;
-    const next = () => {
-      $("loadBar").style.width = Math.round(i / words.length * 100) + "%";
-      if (i >= words.length){ setTimeout(done, 300); return; }
-      typeText($("spText"), words[i++], () => setTimeout(next, reduce ? 100 : 400));
-    };
-    next();
-  });
-}
-function showJoined(h){
-  return new Promise(done => {
-    $("splash").hidden = true; $("joined").hidden = false;
-    let names = (h.recent || []).map(x => x.name), count = h.count || 0;
-    if (cfg.fake && !names.length){ names = ["mwila", "alex", "sasha", "jonas", "chanda", "lena"]; count = Math.max(count, 25); }
-    $("jCount").textContent = count;
-    names.forEach((n, i) => { const s = el("div", "jn", "@" + n); s.style.animationDelay = (reduce ? 0 : i * 0.45) + "s"; $("jNames").appendChild(s); });
-    $("jGo").onclick = () => { $("joined").hidden = true; done(); };
-  });
-}
-
-/* ---------- login and sign up ---------- */
-window.onTelegramAuth = u => { auth = u; ls.set("e99_auth", JSON.stringify(u)); $("login").hidden = true; enter(); };
-function showLogin(){
-  $("login").hidden = false;
-  if (cfg.fake){ $("fakeBtn").hidden = false; $("fakeBtn").onclick = () => { auth = { fake: true }; ls.set("e99_auth", JSON.stringify(auth)); $("login").hidden = true; enter(); }; }
-  const s = document.createElement("script");
-  s.async = true; s.src = "https://telegram.org/js/telegram-widget.js?22";
-  s.setAttribute("data-telegram-login", cfg.botUsername); s.setAttribute("data-size", "large");
-  s.setAttribute("data-radius", "10"); s.setAttribute("data-request-access", "write"); s.setAttribute("data-onauth", "onTelegramAuth(user)");
-  $("tgBox").appendChild(s);
-}
-function enter(){
-  api("/me", {}).then(r => {
-    if (r.error){ if (!inTg) showLogin(); return; }
-    me = r;
-    if (r.registered) openApp(); else showSignup();
-  }).catch(() => toast("Could not connect. Try again."));
-}
-function showSignup(){
-  $("signup").hidden = false;
-  $("suHandle").value = me.user.username || "user" + String(me.user.id).slice(-4);
-  $("suGo").onclick = () => saveProfile($("suHandle").value, $("suChannel").value, $("suLink").value, $("suErr"), () => { $("signup").hidden = true; openApp(); });
-}
-function saveProfile(handle, channel, link, errBox, ok){
-  errBox.textContent = "";
-  api("/profile", { handle, channel, link }).then(r => {
-    if (r.error){ errBox.textContent = ERR[r.error] || "Could not save"; return; }
-    me.registered = true; me.user = Object.assign(me.user, r.user); ok();
-  }).catch(() => { errBox.textContent = "Could not save"; });
-}
-
-/* ---------- app shell and left menu ---------- */
-function openApp(){
-  $("app").hidden = false;
-  paintMe(); load(); go("featured");
-  setInterval(() => { if (!document.hidden) load(); }, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden){ load(); if (page === "bot") refreshMe(); } });
-}
-function menu(open){ $("drawer").classList.toggle("open", open); $("veil").hidden = !open; }
-$("menuBtn").onclick = () => menu(true);
-$("veil").onclick = () => menu(false);
-document.querySelectorAll(".mi").forEach(b => b.onclick = () => go(b.dataset.p));
-function go(p){
-  page = p; menu(false);
-  document.querySelectorAll(".page").forEach(s => s.hidden = s.id !== "pg-" + p);
-  document.querySelectorAll(".mi").forEach(b => b.classList.toggle("on", b.dataset.p === p));
-  window.scrollTo(0, 0);
-  if (p === "bot") refreshMe();
-}
-function refreshMe(){ api("/me", {}).then(r => { if (!r.error && r.registered){ me = r; paintMe(); renderBot(); } }); }
-function paintMe(){
-  const u = me.user;
-  $("pts").textContent = u.points || 0;
-  $("pName").textContent = "@" + u.handle; $("pPts").textContent = (u.points || 0) + " points";
-  $("pHandle").value = u.handle || ""; $("pChannel").value = u.channel ? "@" + u.channel : ""; $("pLink").value = u.link || "";
-  const av = $("pAv"); av.innerHTML = "";
-  if (u.photo){ const i = document.createElement("img"); i.src = u.photo; i.alt = ""; av.appendChild(i); } else av.textContent = (u.handle || "?").charAt(0).toUpperCase();
-  $("adInfo").textContent = "Ads left today: " + (u.adsLeft != null ? u.adsLeft : "-");
-  $("logout").hidden = inTg;
-}
-function load(){ get("/feed").then(f => { feed = f; renderFeatured(); renderMembers(); renderBot(); renderTut(); }).catch(() => {}); }
-
-/* ---------- featured posts (spend points) ---------- */
-function renderFeatured(){
-  const box = $("featList"); box.innerHTML = "";
-  if (!feed.featured.length){ box.appendChild(el("p", "muted", "No featured posts yet. Be the first.")); return; }
-  feed.featured.forEach(f => {
-    const it = el("div", "item");
-    const left = Math.max(0, Math.round((f.until - Date.now()) / 3600000));
-    it.appendChild(el("div", "meta", "@" + f.handle + " · " + left + "h left"));
-    const host = el("div", "embed"); it.appendChild(host);
-    const s = document.createElement("script");
-    s.async = true; s.src = "https://telegram.org/js/telegram-widget.js?22";
-    s.setAttribute("data-telegram-post", f.channel + "/" + f.post); s.setAttribute("data-width", "100%"); s.setAttribute("data-dark", "1");
-    host.appendChild(s);
-    const a = el("a", "", "Open post"); a.href = f.url; a.target = "_blank"; a.rel = "noopener"; it.appendChild(a);
-    box.appendChild(it);
-  });
-}
-$("fGo").onclick = () => {
-  const m = { url: "Use a link like https://t.me/yourchannel/12", channel: "That post must be from your channel. Set it in Profile.", points: "Not enough points. Watch ads to earn more.", limit: "You can have 3 featured at once.", signup: "Sign up first." };
-  $("fGo").disabled = true;
-  api("/feature", { url: $("fUrl").value, hours: Number($("fHours").value) }).then(r => {
-    $("fGo").disabled = false;
-    if (r.error){ toast(m[r.error] || "Could not feature"); return; }
-    me.user.points = r.points; paintMe(); $("fUrl").value = ""; toast("Featured ✓"); load();
-  }).catch(() => { $("fGo").disabled = false; toast("Could not feature"); });
-};
-
-/* ---------- ads give points (real AdsGram or a fake test ad) ---------- */
-function fakeAd(){
-  return new Promise(done => {
-    let n = 5; $("adCount").textContent = n; $("adLayer").hidden = false;
-    const t = setInterval(() => { n--; $("adCount").textContent = n; if (n <= 0){ clearInterval(t); $("adLayer").hidden = true; done(true); } }, 1000);
-  });
-}
-async function realAd(){
-  try {
-    if (!window.Adsgram){ await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://sad.adsgram.ai/js/sad.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
-    const r = await window.Adsgram.init({ blockId: cfg.adsBlockId }).show();
-    return !!(r && r.done);
-  } catch (e) { return false; }
-}
-$("adGo").onclick = async () => {
-  $("adGo").disabled = true;
-  try {
-    await api("/ads/start", {});
-    const ok = (inTg && cfg.adsBlockId) ? await realAd() : await fakeAd();
-    if (!ok){ toast("Ad not finished"); return; }
-    let r = await api("/ads/claim", {});
-    if (r.error === "callback"){ await new Promise(x => setTimeout(x, 3000)); refreshMe(); toast("Checking your points…"); return; }
-    if (r.error === "cap"){ toast("No ads left today"); return; }
-    if (r.error){ toast("Try again"); return; }
-    me.user.points = r.points; me.user.adsLeft = r.adsLeft; paintMe(); toast("+" + r.gain + " points");
-  } finally { $("adGo").disabled = false; }
-};
-
-/* ---------- members with their repo or website ---------- */
-function renderMembers(){
-  $("mCount").textContent = feed.count ? "(" + feed.count + ")" : "";
-  $("mTotal").textContent = feed.count + " members";
-  const box = $("mList"); box.innerHTML = "";
-  feed.members.forEach(m => {
-    const r = el("div", "row"); r.appendChild(el("div", "av", (m.handle || "?").charAt(0).toUpperCase()));
-    const info = el("div", "info"); info.appendChild(el("b", "", "@" + m.handle));
-    if (m.channel){ const a = el("a", "", "t.me/" + m.channel); a.href = "https://t.me/" + m.channel; a.target = "_blank"; a.rel = "noopener"; info.appendChild(a); }
-    if (m.link){ const a = el("a", "", m.link.replace(/^https:\/\//, "")); a.href = m.link; a.target = "_blank"; a.rel = "noopener"; a.style.display = "block"; a.style.wordBreak = "break-all"; info.appendChild(a); }
-    r.appendChild(info); box.appendChild(r);
-  });
-}
-
-/* ---------- my bot: create it, install guide, network members ---------- */
-function renderBot(){
-  const box = $("botBox"); box.innerHTML = "";
-  const bot = me && me.user && me.user.bot;
-  if (bot){
-    box.appendChild(el("p", "", "Your bot @" + bot.username + " is live."));
-    const mine = (feed.net.list || []).find(x => x.username === bot.username);
-    box.appendChild(el("p", "muted", (mine ? mine.members : 0) + " members in your bot"));
-    const o = el("a", "btn", "Open my bot"); o.href = "https://t.me/" + bot.username; o.target = "_blank"; o.rel = "noopener"; box.appendChild(o);
-    box.appendChild(el("h3", "", "Share a tutorial")); box.lastChild.style.marginTop = "28px";
-    const t = document.createElement("input"); t.placeholder = "Title"; t.maxLength = 80; box.appendChild(t);
-    const x = document.createElement("textarea"); x.placeholder = "Steps or tips. Shown in my bot, your bot and the app."; x.rows = 4; x.maxLength = 800; box.appendChild(x);
-    const s = el("button", "btn", "Share"); s.onclick = () => api("/tutorial", { title: t.value, text: x.value }).then(r => { if (r.error){ toast("Add a title and text"); return; } t.value = ""; x.value = ""; toast("Shared ✓"); load(); }); box.appendChild(s);
-  } else {
-    const ol = el("ol", "steps");
-    ["Tap Create my bot.", "Confirm in Telegram.", "Come back here. Your bot answers /start with the guide and tutorials."].forEach(x => ol.appendChild(el("li", "", x)));
-    box.appendChild(ol);
-    const h = (me && me.user.handle || "my").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 22);
-    const b = el("a", "btn", "Create my bot");
-    b.href = "https://t.me/newbot/" + cfg.botUsername + "/" + h + "_e99_bot?name=" + encodeURIComponent((me && me.user.handle || "My") + " Bot");
-    b.target = "_blank"; b.rel = "noopener"; box.appendChild(b);
-    box.appendChild(el("p", "muted", "After you confirm, tap My bot again to refresh."));
-  }
-  const n = feed.net || { bots: 0, members: 0, list: [] };
-  $("netInfo").textContent = n.members + " members across " + n.bots + " bots";
-  const nl = $("netList"); nl.innerHTML = "";
-  (n.list || []).forEach(x => { const r = el("div", "row"); const i = el("div", "info"); i.appendChild(el("b", "", "@" + x.username)); i.appendChild(el("small", "", x.members + " members")); r.appendChild(i); nl.appendChild(r); });
-}
-
-/* ---------- tutorials from my bot and members' bots ---------- */
-function renderTut(){
-  const box = $("tutList"); box.innerHTML = "";
-  feed.tutorials.forEach(t => {
-    const d = el("div", "tut"); d.appendChild(el("h4", "", t.title)); d.appendChild(el("p", "", t.text));
-    d.appendChild(el("div", "muted", "by " + t.by + " via @" + t.bot)); box.appendChild(d);
-  });
-}
-
-/* ---------- profile ---------- */
-$("pSave").onclick = () => saveProfile($("pHandle").value, $("pChannel").value, $("pLink").value, $("pErr"), () => { paintMe(); toast("Saved"); load(); });
-$("logout").onclick = () => { ls.del("e99_auth"); location.reload(); };
-
-/* ---------- boot ---------- */
-fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { cfg = d; }).catch(() => {}).then(() => {
-  if (TG){ TG.ready(); TG.expand(); }
-  return Promise.all([runSplash(), get("/hello").catch(() => ({ count: 0, recent: [] }))]);
-}).then(([_, h]) => showJoined(h)).then(() => {
-  try { auth = JSON.parse(ls.get("e99_auth")); } catch(e){}
-  if (inTg || auth) enter(); else showLogin();
-});
-</script>
+  <script type="module">
+    import { applySplashBackground } from "./splash-bg.js";
+    applySplashBackground("splash-screen");
+  </script>
+  <script src="/mafia-app.js"></script>
 </body>
 </html>
